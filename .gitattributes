@@ -1,0 +1,2 @@
+# Keep bash scripts with Unix line endings so run.sh / test.sh work on every computer
+*.sh text eol=lf
