@@ -1,0 +1,210 @@
+// The whole game. House owns the rooms, the inventory and the objectives, checks every rule,
+// and changes the world. Each action returns the message to show the player.
+import java.util.ArrayList;
+
+public class House {
+    public static final String PLAYING = "Playing";
+    public static final String SHOT = "Shot";
+    public static final String ESCAPED = "Escaped";
+
+    private ArrayList<Room> rooms;
+    private ArrayList<Item> inventory;
+    private ArrayList<Objective> objectives;
+    private int currentRoom;
+    private String gameState;
+    private boolean frontDoorLocked;
+
+    // Builds a brand-new game: 5 rooms, the ink on room 2's shelf, objective 1 showing.
+    public House() {
+        rooms = new ArrayList<Room>();
+        inventory = new ArrayList<Item>();
+        objectives = new ArrayList<Objective>();
+        currentRoom = 1;
+        gameState = PLAYING;
+        frontDoorLocked = false;
+        buildRooms();
+        buildObjectives();
+    }
+
+    private void buildRooms() {
+        Room library = new Room(1, "The Living Library", "Bookshelves, books, knick knacks, a safe and silky pink curtains. This home was lived in.");
+        library.setDoorStatus(Room.OPEN);
+        library.addObject(new RoomObject("Bookshelves", "Tall shelves, packed tight. Some books lean like they're tired.", false));
+        library.addObject(new RoomObject("Books", "Old spines, cracked from being read over and over.", false));
+        library.addObject(new RoomObject("Knick knacks", "Tiny ceramic animals. One cat is missing an ear.", false));
+        library.addObject(new RoomObject("Safe", "A heavy safe with a keyhole. It doesn't open.", false));
+        library.addObject(new RoomObject("Pink curtains", "Silky pink curtains. They sway a little, but there's no window draft.", false));
+        rooms.add(library);
+
+        Room gallery = new Room(2, "The Gallery", "A tall room. Paintings cover every wall. One shelf hangs on the wall.");
+        gallery.addObject(new RoomObject("Woman's painting", "A blonde woman wearing a birthday hat. She's smiling at you.", true));
+        gallery.addObject(new RoomObject("Stick figure painting", "Three people and a dog, drawn by a little kid.", true));
+        gallery.addObject(new RoomObject("Ferris wheel painting", "A ferris wheel at sunset.", true));
+        gallery.addObject(new RoomObject("Christmas tree painting", "A Christmas tree with too many ornaments.", true));
+        gallery.addObject(new RoomObject("Shelf", "A small wall shelf.", false));
+        gallery.addItem(new Item("Neon Ink and Brush", "A jar of glowing neon ink and a small brush."));
+        rooms.add(gallery);
+
+        buildLaterRooms();
+    }
+
+    private void buildLaterRooms() {
+        Room kitchen = new Room(3, "The Kitchen", "Sparkly pink backsplash, tan countertops, flower and lace patterns everywhere. On the dining table: a color palette and an unfinished canvas.");
+        kitchen.addObject(new RoomObject("Backsplash", "Pink tiles that sparkle when you move.", false));
+        kitchen.addObject(new RoomObject("Countertops", "Tan and spotless.", false));
+        kitchen.addObject(new RoomObject("Canvas", "A landscape with blank spots where grass and shrubs should be.", false));
+        kitchen.addObject(new RoomObject("Sink", "A deep farmhouse sink.", false));
+        kitchen.addObject(new RoomObject("Cabinet", "A cabinet under the sink, painted with lace flowers.", false));
+        rooms.add(kitchen);
+
+        Room childsRoom = new Room(4, "The Child's Room", "A dollhouse, a white framed bed, and a closet full of children's clothes. A shape-sorter board sits on the floor.");
+        childsRoom.addObject(new RoomObject("Dollhouse", "A dollhouse with a tiny front door.", false));
+        childsRoom.addObject(new RoomObject("White framed bed", "A small bed with a white frame, neatly made.", false));
+        childsRoom.addObject(new RoomObject("Closet", "Little dresses and tiny shoes.", false));
+        rooms.add(childsRoom);
+
+        Room familiar = new Room(5, "The Familiar Room", "A very familiar room: a worn couch, a TV, a night stand with a pretty lamp, the only light.");
+        familiar.addObject(new RoomObject("Worn couch", "The cushions sag in exactly the right places.", false));
+        familiar.addObject(new RoomObject("TV", "An old TV. Your reflection looks back.", false));
+        familiar.addObject(new RoomObject("Lamp", "The only light in the room.", false));
+        familiar.addObject(new RoomObject("Light switch", "A light switch on the wall. Flipping it does nothing... for now.", false));
+        rooms.add(familiar);
+    }
+
+    private void buildObjectives() {
+        objectives.add(new Objective(1, "Solve the Wordle", "Room 1 puzzle", true));
+        objectives.add(new Objective(2, "Find your way out", "Room 2 puzzle", true));
+        objectives.add(new Objective(3, "Mix mix mix", "Room 3 puzzle", true));
+        objectives.add(new Objective(4, "Sort the blocks", "Room 4 puzzle", true));
+        objectives.add(new Objective(5, "Complete the picture 0/4", "Room 5 puzzle", true));
+        objectives.add(new Objective(6, "Escape the house", "Final objective", false));
+        objectives.add(new Objective(7, "???", "???", false));
+        objectives.get(0).reveal();
+    }
+
+    // ---------- Getters and lookups ----------
+
+    public Room getCurrentRoom() {
+        return getRoom(currentRoom);
+    }
+
+    // Room numbers start at 1, but ArrayList positions start at 0.
+    public Room getRoom(int roomNumber) {
+        return rooms.get(roomNumber - 1);
+    }
+
+    public ArrayList<Item> getInventory() {
+        return inventory;
+    }
+
+    public String getGameState() {
+        return gameState;
+    }
+
+    public boolean isFrontDoorLocked() {
+        return frontDoorLocked;
+    }
+
+    // Returns the objective with this id, or null if there isn't one.
+    public Objective findObjective(int id) {
+        for (Objective objective : objectives) {
+            if (objective.getId() == id) {
+                return objective;
+            }
+        }
+        return null;
+    }
+
+    public boolean hasItem(String itemName) {
+        for (Item item : inventory) {
+            if (item.getName().equals(itemName)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    // The exit buttons for the current room: back a room, forward if that door is open,
+    // and the front door in room 1.
+    public ArrayList<String> getExits() {
+        ArrayList<String> exits = new ArrayList<String>();
+        if (currentRoom == 1) {
+            exits.add("Front door");
+        } else {
+            exits.add("Room " + (currentRoom - 1));
+        }
+        if (currentRoom < rooms.size() && getRoom(currentRoom + 1).getDoorStatus().equals(Room.OPEN)) {
+            exits.add("Room " + (currentRoom + 1));
+        }
+        return exits;
+    }
+
+    // ---------- Actions ----------
+
+    // Looks at an object in this room or an item you carry. Never changes the game.
+    public String inspect(String name) {
+        RoomObject object = getCurrentRoom().findObject(name);
+        if (object != null) {
+            return object.getDescription();
+        }
+        for (Item item : inventory) {
+            if (item.getName().equals(name)) {
+                return item.getDescription();
+            }
+        }
+        return "You don't see that here.";
+    }
+
+    // You can always go back one room. Going forward needs that room's door to be open.
+    public String moveTo(int roomNumber) {
+        boolean goingBack = roomNumber == currentRoom - 1;
+        boolean goingForward = roomNumber == currentRoom + 1;
+        if (roomNumber < 1 || roomNumber > rooms.size() || (!goingBack && !goingForward)) {
+            return "You can't get there from here.";
+        }
+        if (goingForward && !getRoom(roomNumber).getDoorStatus().equals(Room.OPEN)) {
+            return "That door isn't open.";
+        }
+        currentRoom = roomNumber;
+        return "You walk into " + getCurrentRoom().getName() + ".";
+    }
+
+    // The Unlock button. Needs the Master Key and must be used from the room just before the door.
+    public String unlockDoor(int doorNumber) {
+        if (doorNumber < 2 || doorNumber > rooms.size() || doorNumber != currentRoom + 1) {
+            return "There's no door like that here.";
+        }
+        Room room = getRoom(doorNumber);
+        if (room.getDoorStatus().equals(Room.HIDDEN)) {
+            return "There's no door like that here.";
+        }
+        if (room.getDoorStatus().equals(Room.OPEN)) {
+            return "Completed";
+        }
+        if (!hasItem("Master Key")) {
+            return "The door is locked. You need a key.";
+        }
+        room.setDoorStatus(Room.OPEN);
+        findObjective(doorNumber).reveal();
+        if (doorNumber == 2) {
+            frontDoorLocked = true;
+            return "Unlocked! Front door status: Locked. The game begins.";
+        }
+        return "Unlocked!";
+    }
+
+    // Moves an item from the current room into the inventory.
+    public String pickUp(String itemName) {
+        Room room = getCurrentRoom();
+        Item item = room.findItem(itemName);
+        if (item == null) {
+            return "There's no " + itemName + " here.";
+        }
+        room.removeItem(itemName);
+        inventory.add(item);
+        if (itemName.equals("Heart Key")) {
+            findObjective(6).reveal();
+        }
+        return "You picked up the " + itemName + ".";
+    }
+}

@@ -56,3 +56,15 @@ You'll use these in your write-up and slides. Template:
   - Kept the intro, ending, and item wording to rewrite myself later; added per-puzzle hints and more color to the Could list.
 - **What I learned:** A prototype is a cheap rough draft for finding problems before writing Java; some prototype fixes changed the real design (new `House.unlockDoor` method, the family painting is added at 4/4).
 - **Next:** Fix manual test #3 ("abc" isn't a real word), then `/build-feature` to build the real Swing window.
+
+## Nov 30, 2026 — Model skeleton (House, Room, Item, Objective)
+- **Goal:** Build the first model classes so the game has rooms, doors, items, and objectives.
+- **What I asked for:** Show me my next steps, then start /build-feature on the model classes.
+- **How I steered / corrected Claude:**
+  - Approved the mini-plan (model only, no window yet) and kept "Escape the house" as objective 6's wording for now.
+  - Asked whether to add an "Enter the house" button; agreed to skip it because the intro story screen already does that job.
+- **What I learned:** You can always walk back a room because you came in through that door, which is already open.
+  Going forward needs a check because the next door must be solved and then unlocked with the Master Key.
+  The front door is different: it gets its own method later.
+- **Next:** /build-feature for the Swing window (room panel, inspect, pick up, move, pop-ups).
+  Still to fix: manual test #3 ("abc" isn't a real word).
