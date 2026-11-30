@@ -24,3 +24,20 @@ You'll use these in your write-up and slides. Template:
   - Replaced Claude's "You already did that." with a "Completed" message for redone puzzles.
 - **What I learned:** An inventory is just the list of collected items; the escape must need every puzzle solved; `&&` means both must be true; Java and JavaScript are different languages.
 - **Next:** `/class-design` and the clickable HTML prototype (due Nov 30).
+
+## Nov 30, 2026 — Class design
+- **Goal:** Design the classes, rules, and save file for Hidden in the Colors (due Nov 30).
+- **What I asked for:** Run /class-design from my project plan.
+- **How I steered / corrected Claude:**
+  - Picked my own 6 shapes (circle, square, star, heart, triangle, trapezoid) instead of Claude's diamond set.
+  - Chose to save progress in the middle of a puzzle (guesses, placed shapes, canvas clicks) instead of
+    Claude's idea to restart canvas clicks, because a player who saves and quits should keep their progress.
+  - Came up with the "temp cache" rule: anything half-done (an unsubmitted guess, a first color pick) isn't saved.
+  - Suggested "RoomItem" for things that stay in a room; after Claude's example of the name clash with Item,
+    chose RoomObject because a dollhouse and a cabinet are both objects.
+  - Asked to start with only two puzzle classes and change it later if it feels bad.
+  - Asked that the Easter egg objective stay a dark placeholder until the player finds it.
+- **What I learned:** Only House changes its own private fields; other classes ask House to do things.
+  Each House action checks first (key? door status?) and then changes the world. One `else` catches
+  every wrong color mix, so I don't have to list every combination.
+- **Next:** /ui-prototype (clickable HTML prototype, due Nov 30).

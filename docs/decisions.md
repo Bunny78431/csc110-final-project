@@ -70,3 +70,36 @@ Newest at the bottom. Template:
 **Decided:** The player can guess as many times as they need. Green/yellow/gray work like Wordle, but a letter that turned gray can't be used in later guesses.
 **Why:** An escape room shouldn't trap the player on the very first puzzle. Blocking gray letters guides them toward the answer, so the puzzle always gets solved.
 **Other options:** 6 guesses, and the board clears when they run out (closer to real Wordle).
+
+## D14: Door status is a String on each Room
+**Decided:** Each room keeps a `doorStatus` of `Hidden`, `Locked`, or `Open` (String constants) for the door that leads into it. No separate Door class.
+**Why:** Every door leads to the next room, so a Door class would hold just one field. It's less code to build and to save.
+**Other options:** A `Door` class (we can switch if it starts to feel crowded).
+
+## D15: Only two puzzles get their own class (try it, change if it feels bad)
+**Decided:** `WordPuzzle` and `ShapeBoard` are classes. The neon ink, color mixing, and family photo are a few fields and methods inside `House`. We'll revisit this if `House` gets too long.
+**Why:** Those three are one `if`, a `yellow && black` check, and a 0–4 counter. Their own classes would be nearly empty.
+**Other options:** A class for each of the five puzzles; one generic Puzzle class.
+
+## D16: Shapes are circle, square, star, heart, triangle, trapezoid
+**Decided:** The shape board uses those six shapes, one hole each.
+**Why:** They are easy to tell apart and easy to draw, and the heart hints at the Heart Key.
+
+## D17: Save keeps progress in the middle of a puzzle
+**Decided:** Continue brings back everything, including word guesses (and the blocked gray letters), placed shapes, and canvas clicks (like 1/3).
+**Why:** If a player saves and quits, they should get back exactly the progress they had.
+**Other options:** Restart canvas clicks at 0/3; only save solved puzzles.
+
+## D18: Real-word list is built into WordPuzzle
+**Decided:** About 150 common 3-letter words in a `String[]` inside `WordPuzzle`. We can add more later.
+**Why:** No file reading in a model class, and it's easy to test.
+**Other options:** A `data/words.txt` file read at startup.
+
+## D19: Mixing yellow + black gives a Green Paint item
+**Decided:** The right mix adds **Green Paint** to the Inventory, and the player uses it on the canvas. Only one combination is checked (yellow + black, in either order). Every other pair falls into one `else` with the error message.
+**Why:** It matches the "use an item on a thing" pattern (like the ink) and counts as another usable item.
+**Other options:** No item; mixing right just unlocks the canvas.
+
+## D20: Half-done actions are never saved
+**Decided:** Anything the player hasn't finished, like a guess typed without pressing Enter or a first color picked without a second, is temporary. It is forgotten when they leave the room or quit.
+**Why:** Simpler to build and save. Redoing one click or retyping three letters costs the player almost nothing.

@@ -1,39 +1,329 @@
 # Class Design (Data Design)
-<!-- Fill with /class-design. Due Mon Nov 30. Keep this TRUE as the code changes: Claude reads it before every feature. -->
+<!-- Filled with /class-design on Nov 30. Keep this TRUE as the code changes: Claude reads it before every feature. -->
 
 ## Big picture
-<!-- 2-3 sentences: which class holds what, and how the UI talks to the model. -->
+`House` is the manager: it owns the rooms, the inventory, the objectives, the found clues, the two puzzle objects and
+every world flag, and it checks every rule. The UI never changes the game directly. A button calls one `House` method,
+that method returns a message `String`, the UI shows it in a pop-up, then `SaveFile` saves. **If a value lives in
+`House`, it is saved. If it lives only in a UI panel (a half-typed guess, a first color pick), it is temporary** (D20).
 
 ## Class diagram
 ```mermaid
 classDiagram
-    class Example {
-        -String name
-        +getName() String
+    class House {
+        -ArrayList~Room~ rooms
+        -ArrayList~Item~ inventory
+        -ArrayList~Objective~ objectives
+        -ArrayList~String~ foundClues
+        -int currentRoom
+        -String gameState
+        -boolean frontDoorLocked
+        -WordPuzzle wordPuzzle
+        -ShapeBoard shapeBoard
+        +moveTo(int) String
+        +pickUp(String) String
+        +useItemOn(String, String) String
+        +guessWord(String) String
+        +mixColors(String, String) String
+        +placeShape(String, String) String
+        +search(String) String
+        +useFrontDoor() String
+        +toSaveLines() ArrayList~String~
+        +applySaveLines(ArrayList~String~)
     }
+    class Room {
+        -int number
+        -String name
+        -String description
+        -String doorStatus
+        -ArrayList~RoomObject~ objects
+        -ArrayList~Item~ items
+    }
+    class RoomObject {
+        -String name
+        -String description
+        -boolean painting
+    }
+    class Item {
+        -String name
+        -String description
+    }
+    class Objective {
+        -int id
+        -String text
+        -String placeholder
+        -boolean puzzle
+        -boolean revealed
+        -boolean done
+    }
+    class WordPuzzle {
+        -ArrayList~String~ guesses
+        +submitGuess(String) String
+        +colorLetters(String) String
+        +isLetterBlocked(char) boolean
+    }
+    class ShapeBoard {
+        -boolean[] placed
+        +placeShape(String, String) boolean
+        +isComplete() boolean
+    }
+    class SaveFile {
+        +save(House, String)$
+        +load(String)$ House
+    }
+    House "1" *-- "5" Room
+    House "1" *-- "*" Item : inventory
+    House "1" *-- "*" Objective
+    House "1" *-- "1" WordPuzzle
+    House "1" *-- "1" ShapeBoard
+    Room "1" *-- "*" RoomObject
+    Room "1" *-- "*" Item : lying here
+    SaveFile ..> House : reads / writes
+    GameWindow --> House : calls methods
+    GameWindow ..> SaveFile : after each action
 ```
 
 ## Classes
-<!-- One section per class. Model classes never import Swing. -->
-### `ClassName` — model | manager | file store | UI
-**Responsibility:**
+Model classes never import Swing.
+
+### `Item` (model)
+**Responsibility:** One thing the player can carry. Items are infinite use, so an item never changes after it's made.
 
 | Fields (all private) | Type | Meaning |
 |---|---|---|
-| | | |
+| `name` | `String` | Unique name, e.g. `"Master Key"`, `"Photo Piece 3"` (the save file refers to items by name) |
+| `description` | `String` | Shown when inspected in the Inventory |
 
 | Method | Purpose |
 |---|---|
-| `ClassName(...)` constructor | |
+| `Item(String name, String description)` constructor | Makes the item |
+| `getName()`, `getDescription()` | Getters (no setters) |
+| `toString()` | Returns the name (for the Inventory list) |
 
-**CSC110 concepts shown:**
+**CSC110 concepts shown:** class, private fields, constructor, getters, `toString`.
+
+### `RoomObject` (model)
+**Responsibility:** Something that stays in a room and can be inspected or have an item used on it (curtains, paintings, sink, canvas, dollhouse, light switch).
+
+| Fields (all private) | Type | Meaning |
+|---|---|---|
+| `name` | `String` | e.g. `"Pink curtains"`, `"Woman's painting"` |
+| `description` | `String` | The short inspect text |
+| `painting` | `boolean` | True for paintings, so neon ink on it says "Nothing happened" instead of "No result" |
+
+| Method | Purpose |
+|---|---|
+| `RoomObject(String name, String description, boolean painting)` constructor | Makes it |
+| `getName()`, `getDescription()`, `isPainting()` | Getters |
+
+**CSC110 concepts shown:** class, `boolean` field, getters.
+
+### `Room` (model)
+**Responsibility:** One room: what it looks like, its room objects, the items lying in it, and the status of the door that leads **into** it.
+
+| Fields (all private) | Type | Meaning |
+|---|---|---|
+| `number` | `int` | 1–5 |
+| `name` | `String` | e.g. `"The Kitchen"` |
+| `description` | `String` | Shown at the top of the room panel |
+| `doorStatus` | `String` | `HIDDEN`, `LOCKED`, or `OPEN` (room 1's is always `OPEN`) |
+| `objects` | `ArrayList<RoomObject>` | What can be inspected here |
+| `items` | `ArrayList<Item>` | Items lying here that can be picked up |
+
+Constants: `public static final String HIDDEN = "Hidden", LOCKED = "Locked", OPEN = "Open";`
+
+| Method | Purpose |
+|---|---|
+| `Room(int number, String name, String description)` constructor | Empty room, door `HIDDEN` |
+| getters for every field | |
+| `setDoorStatus(String status)` | Only accepts the 3 constants (D14) |
+| `addObject(RoomObject o)`, `findObject(String name)` | Build the room / look one up by name (`null` if missing) |
+| `addItem(Item i)`, `removeItem(String name)`, `findItem(String name)` | Items appearing / being picked up |
+| `clearItems()` | Used only when loading a save |
+
+**CSC110 concepts shown:** `ArrayList` of objects, for-each search loop, validating setter, `String` constants.
+
+### `Objective` (model)
+**Responsibility:** One line on the Objectives tab.
+
+| Fields (all private) | Type | Meaning |
+|---|---|---|
+| `id` | `int` | 1–7, its fixed spot in the story |
+| `text` | `String` | e.g. `"Mix mix mix"` |
+| `placeholder` | `String` | Shown while hidden, e.g. `"Room 3 puzzle"` |
+| `puzzle` | `boolean` | Counts for the All / Solved / Unsolved filter (D9) |
+| `revealed`, `done` | `boolean` | Progress |
+
+| Method | Purpose |
+|---|---|
+| `Objective(int id, String text, String placeholder, boolean puzzle)` constructor | Starts hidden, not done |
+| getters | |
+| `reveal()`, `complete()` | One-way changes (no "un-done") |
+| `setText(String text)` | Only used for the photo counter ("Complete the picture 2/4") |
+| `getDisplayText()` | Returns `text` if revealed, otherwise `placeholder` |
+
+The objectives, built in `House`'s constructor:
+
+| id | Text | Puzzle? | Revealed when | Done when |
+|---|---|---|---|---|
+| 1 | Solve the Wordle | yes | New game | Word guessed |
+| 2 | Find your way out | yes | Door 2 opened | Neon ink on the woman's painting |
+| 3 | Mix mix mix | yes | Door 3 opened | Canvas painted (3 clicks) |
+| 4 | Sort the blocks | yes | Door 4 opened | All 6 shapes placed |
+| 5 | Complete the picture 0/4 | yes | Door 5 opened | 4th piece found |
+| 6 | Escape the house *(wording to confirm)* | no | Heart Key picked up | Front door opened |
+| 7 | *(Easter egg text, TBD)* | no | Easter egg only (always shows as a dark "???" placeholder until then) | Not needed to win |
+
+**CSC110 concepts shown:** booleans as state, method that picks between two values with `if/else`.
+
+### `WordPuzzle` (model)
+**Responsibility:** The room 1 three-letter word puzzle. It checks guesses, colors letters, and blocks gray letters (D13).
+Its only saved state is the list of past guesses. Blocked letters are re-calculated from that list, so they can never disagree with it.
+
+| Fields (all private) | Type | Meaning |
+|---|---|---|
+| `ANSWER` | `static final String` | `"key"` |
+| `WORDS` | `static final String[]` | ~150 real 3-letter words, including "key" (D18) |
+| `guesses` | `ArrayList<String>` | Every accepted guess, in order |
+
+| Method | Purpose |
+|---|---|
+| `WordPuzzle()` constructor | No guesses yet |
+| `checkGuess(String guess)` | Returns an error message, or `""` if OK: not 3 letters / not a real word / uses blocked letter `x` |
+| `submitGuess(String guess)` | Checks it; if OK, adds it to `guesses`. Returns the error or `""` |
+| `colorLetters(String guess)` | Returns 3 letters of `G` (green), `Y` (yellow), `X` (gray), e.g. `"kek"` → `"GGX"` |
+| `isLetterBlocked(char c)` | Gray in some guess and never green/yellow in any guess |
+| `isSolved()` | Last guess equals `ANSWER` |
+| `getGuesses()` | For the UI board and for saving |
+| `addSavedGuess(String guess)` | Used only when loading |
+
+**CSC110 concepts shown:** arrays, `ArrayList`, nested loops over characters, `charAt`, `static final` constants, methods that return `String`/`boolean`.
+
+### `ShapeBoard` (model)
+**Responsibility:** The room 4 shape sorter. Six shapes, six holes, one right hole each (D11, D16).
+
+| Fields (all private) | Type | Meaning |
+|---|---|---|
+| `SHAPES` | `static final String[]` | `{"Circle", "Square", "Star", "Heart", "Triangle", "Trapezoid"}` |
+| `placed` | `boolean[]` | `placed[i]` is true once `SHAPES[i]` is in its hole |
+
+| Method | Purpose |
+|---|---|
+| `ShapeBoard()` constructor | Nothing placed |
+| `placeShape(String shape, String hole)` | True and marks it placed if the shape matches the hole; false if wrong |
+| `isPlaced(String shape)` | For drawing and saving |
+| `isComplete()` | All 6 placed |
+
+**CSC110 concepts shown:** parallel arrays (`SHAPES` and `placed`), loop to find an index, `boolean[]`.
+
+### `House` (manager)
+**Responsibility:** The whole game. It owns all the objects above, checks every rule, and changes the world. Each action returns the message to show the player.
+
+| Fields (all private) | Type | Meaning |
+|---|---|---|
+| `rooms` | `ArrayList<Room>` | Rooms 1–5 (index 0 = room 1) |
+| `inventory` | `ArrayList<Item>` | Items carried |
+| `objectives` | `ArrayList<Objective>` | The 7 above |
+| `foundClues` | `ArrayList<String>` | e.g. `"1989"`, `"We vacationed here growing up!"` |
+| `currentRoom` | `int` | 1–5 |
+| `gameState` | `String` | `PLAYING`, `SHOT`, or `ESCAPED`. The UI checks it after each action to switch screens |
+| `frontDoorLocked` | `boolean` | False until door 2 opens |
+| `wordPuzzle` | `WordPuzzle` | Room 1 |
+| `womanPaintingDone` | `boolean` | Room 2 solved |
+| `canvasClicks` | `int` | 0–3, saved mid-way (D17) |
+| `shapeBoard` | `ShapeBoard` | Room 4 |
+| `curtainsSearched`, `sinkSearched`, `cabinetSearched`, `dollhouseSearched` | `boolean` | Each photo piece given once |
+
+| Method | Purpose |
+|---|---|
+| `House()` constructor | Builds a brand-new game: 5 rooms with their objects, Neon Ink and Brush on room 2's shelf, objective 1 revealed |
+| `getCurrentRoom()`, `getInventory()`, `getFoundClues()`, `getGameState()`, `getWordPuzzle()`, `getShapeBoard()`, `getCanvasClicks()` | Getters for the UI |
+| `getExits()` | `ArrayList<String>` of exit buttons: previous room, next room if its door is `OPEN`, `"Front door"` in room 1 |
+| `getObjectives(String filter)` | `ALL` / `SOLVED` / `UNSOLVED`, in display order: current one first, hidden next, done at the bottom |
+| `hasItem(String name)` | Loops over the inventory |
+| `getPhotoPieceCount()` | Counts "Photo Piece" items in the inventory |
+| `inspect(String objectName)` | Returns the description. Changes nothing, no save |
+| `moveTo(int roomNumber)` | Moves if the door between is `OPEN` |
+| `pickUp(String itemName)` | Room → inventory |
+| `useItemOn(String itemName, String target)` | The big one. Sends the work to a helper: `useMasterKey`, `useNeonInk`, `useGreenPaint` |
+| `guessWord(String guess)` | Passes to `wordPuzzle`. On solve: door 2 `LOCKED`, Master Key added to room 1, objective 1 done |
+| `mixColors(String first, String second)` | Yellow + black (either order) → Green Paint in inventory. Anything else → the funny error (D19) |
+| `placeShape(String shape, String hole)` | Passes to `shapeBoard`. Wrong → ":( Wrong Shape. Try Again." Complete → door 5 `LOCKED` |
+| `search(String objectName)` | Photo pieces. Works only once objective 5 is revealed. At 4/4: reveals the painting clue, adds Heart Key to room 5 |
+| `useFrontDoor()` | Unlocked → `gameState = SHOT`. Locked + both keys → `ESCAPED`. Locked otherwise → "second lock" message |
+| `toSaveLines()` | Turns the whole game into lines of text (see below) |
+| `applySaveLines(ArrayList<String> lines)` | Sets a fresh `House` to match saved lines |
+
+"Try again" after being shot doesn't need a `House` method. The UI just makes a `new House()` (D12).
+
+**CSC110 concepts shown:** `ArrayList`s of objects, objects holding other objects, `if/else` chains, `&&` / `||`, counters, `String` constants, helper methods.
+
+### `SaveFile` (file store)
+**Responsibility:** Only reads and writes `data/save.txt`. All the "what goes in a line" logic is in `House.toSaveLines()` / `applySaveLines()`, so a save/load round trip can be tested without touching a file.
+
+| Method | Purpose |
+|---|---|
+| `static void save(House house, String path)` | Writes `house.toSaveLines()`, one per line |
+| `static House load(String path)` | Reads the lines, makes a `new House()`, calls `applySaveLines`. Returns `null` if the file is missing |
+| `static boolean exists(String path)` | Start screen shows **Continue** only if a save exists |
+
+**CSC110 concepts shown:** `static` methods, `ArrayList<String>`. File I/O and try/catch are `// BEYOND CSC110:`.
+
+### UI classes (Swing, all `// BEYOND CSC110:`)
+| Class | Job |
+|---|---|
+| `Main` | Starts `GameWindow` |
+| `GameWindow` (JFrame) | Holds the `House`, switches screens (start → story → game), runs `SaveFile.save` after every action except inspect, shows pop-ups |
+| `StartPanel` | New Game / Continue / Load sample |
+| `StoryPanel` | One reusable "click to continue" text screen for the intro, "shot on sight", and the ending |
+| `RoomPanel` | Room description, room objects with their option-line buttons, items to pick up, exit buttons |
+| `SidePanel` | The 3 tabs: Objectives (with the filter), Found clues, Inventory |
+| `WordPuzzlePanel` | Text box + colored letter board. The typed guess lives here until Enter |
+| `PalettePanel` | The 4 color buttons. The first pick lives here until the second |
+| `ShapeBoardPanel` | Shapes and holes. Click a shape, then a hole |
 
 ## Where the rules live
 | Rule | Class.method |
 |---|---|
-| | |
+| Guess must be 3 letters, a real word, no blocked letters | `WordPuzzle.checkGuess` |
+| Green / yellow / gray coloring | `WordPuzzle.colorLetters` |
+| A door appears only after that room's puzzle | `House.guessWord`, `useNeonInk`, `useGreenPaint`, `placeShape` (each sets the next door to `LOCKED`) |
+| Master Key opens doors 2–5 | `House.useMasterKey` |
+| Opening door 2 locks the front door | `House.useMasterKey` |
+| Can only walk through `OPEN` doors | `House.moveTo` |
+| Front door: shot / second lock / escape | `House.useFrontDoor` |
+| Ink on the woman's painting → 1989 + door 3; other paintings "Nothing happened"; non-paintings "No result" | `House.useNeonInk` |
+| Only yellow + black makes green | `House.mixColors` |
+| Canvas needs 3 clicks of Green Paint | `House.useGreenPaint` |
+| Right shape in the right hole | `ShapeBoard.placeShape` |
+| Photo spots searchable only after objective 5; each piece once | `House.search` |
+| 4/4 pieces → painting, May 10th 1989, Heart Key | `House.search` |
+| Solved puzzles say "Completed" and give nothing | Each action method checks its solved flag first |
+| Inspecting never changes anything | `House.inspect` (changes no fields) |
+| Objective order and filter | `House.getObjectives` |
 
 ## Save file format
-<!-- File name(s) in data/, one record per line, fields separated by | . Show 2-3 example lines. -->
+`data/save.txt` (and `data/sample-save.txt`). One fact per line. The first field says what kind of line it is.
+Lines missing from the file mean "still the new-game value".
+
 ```
+ROOM|3
+STATE|Playing
+FRONTDOOR|Locked
+DOOR|2|Open
+DOOR|3|Open
+DOOR|4|Hidden
+INV|Master Key
+INV|Neon Ink and Brush
+ROOMITEM|5|Heart Key
+GUESS|cat
+GUESS|key
+FLAG|womanPaintingDone|true
+CANVAS|1
+SHAPE|Star
+SEARCHED|Pink curtains
+CLUE|1989
+OBJ|2|true|true
+OBJ|3|true|false
 ```
+`ROOMITEM` lines list every item still lying in a room, so loading first clears all rooms' items and then puts these back.

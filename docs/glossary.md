@@ -12,8 +12,14 @@ _Avoid_: cutscene, prologue.
 **Room**: One place in the house the player can be in. It has a description, exits to other rooms, and may hold items, clues, or a puzzle.
 _Avoid_: area, level, scene.
 
-**Option line**: One choice the player can pick in a room (for example "Look in the sink"). Picking it may give a clue, an item, or nothing new.
+**Room object**: Something that stays in a room and can't be carried: the sink, the pink curtains, a painting, the dollhouse, the canvas. In code it is the `RoomObject` class.
+_Avoid_: room item, thing, fixture (an **Item** is only something you carry).
+
+**Option line**: One choice the player can pick on a room object (for example "Look in the sink"). It shows as a button: Inspect, Search, or Use an item on it. Picking it may give a clue, an item, or nothing new.
 _Avoid_: action, command, dialogue choice.
+
+**Item**: Something the player carries in the Inventory (Master Key, Neon Ink and Brush, Green Paint, Photo Piece 1–4, Heart Key). Items are infinite use.
+_Avoid_: object, tool.
 
 **Front door key**: The Master Key and the Heart Key. Both are needed to unlock the front door and escape.
 _Avoid_: exit key, door key.

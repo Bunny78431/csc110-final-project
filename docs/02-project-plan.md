@@ -35,7 +35,7 @@
   "Don't do that again. Don't ever do that again". Using green on the canvas takes 3 clicks ("Click to paint"), the only action
   that repeats. Finished → "I remember this!", then "We vacationed here growing up!", and door 4 appears.
 - **Shape sorting (Room 4):** 6 shapes, 6 holes. Click a shape, then click a hole. Wrong hole → ":( Wrong Shape. Try Again."
-  All 6 placed → "What a creative kid" and door 5 appears. (Which 6 shapes: decide during class design.)
+  All 6 placed → "What a creative kid" and door 5 appears. Shapes: circle, square, star, heart, triangle, trapezoid (D16).
 - **Family photo (Room 5):** when "Complete the picture 0/4" appears, the pink curtains (R1), sink and cabinet (R3) and dollhouse (R4)
   become searchable. Each gives one numbered piece, once. At 4/4 the cloth drops and reveals the painting; the light switch shows
   "May 10th, 1989"; the Heart Key appears.
