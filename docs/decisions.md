@@ -103,3 +103,27 @@ Newest at the bottom. Template:
 ## D20: Half-done actions are never saved
 **Decided:** Anything the player hasn't finished, like a guess typed without pressing Enter or a first color picked without a second, is temporary. It is forgotten when they leave the room or quit.
 **Why:** Simpler to build and save. Redoing one click or retyping three letters costs the player almost nothing.
+
+## D21: The Search button appears only when the photo hunt starts
+**Decided:** No object shows a Search button until "Complete the picture 0/4" is revealed. Then **every** room object gets one (updated in round 2). Only the curtains, sink, cabinet and dollhouse have pieces; everything else says "You search the ... nothing here." and changes nothing.
+**Why:** (from clicking the prototype) A "nothing here... yet" message gave the secret away early, and Search only on the 4 right spots would give away where the pieces are.
+**Other options:** Always show Search with a "not yet" message.
+
+## D22: Doors have an Unlock button on a Navigation tab
+**Decided:** The room panel has two tabs: **In this room** (things, items, puzzle) and **Navigation** (doors and exits). A door shows **Unlock**, which works if the Master Key is in the inventory, and then changes to a plain "Unlocked ✓" label that can't be clicked. New method `House.unlockDoor(int)`.
+**Why:** (from clicking the prototype) Mixing things to inspect with doors and exits was confusing, and selecting the key and pressing "Use" on a door was clunky.
+**Other options:** Keep doors in the room list and use "select item + Use".
+
+## D23: Word puzzle gets a colored on-screen keyboard and a bigger word list
+**Decided:** Wordle-style: a row of empty tiles for the guess being typed, plus a QWERTY keyboard whose keys turn green / yellow / gray. The word list grows to ~380 common 3-letter words (updates D18's "about 150"). Unknown words say "isn't in my word list".
+**Why:** (from clicking the prototype) Real words like "mom" were rejected, and you couldn't tell which letters were used up.
+**Other options:** Drop the real-word rule.
+
+## D24: The family painting doesn't exist until the photo is complete
+**Decided:** No cloth or covered frame is shown in Room 5 before. At 4/4 a pop-up says something fell in Room 5, and a **Family painting** object is added to Room 5. It is a painting, so the neon ink can be used on it (that is where the Easter egg will go).
+**Why:** (from clicking the prototype) The player shouldn't know about it early, and the ink needs something to be used on.
+**Other options:** A covered frame that's visible from the start.
+
+## D25: Every "door appears" moment uses the same message
+**Decided:** Each puzzle that reveals a door ends with the pop-up "A door appears!" (after its own story messages, e.g. "We vacationed here growing up!").
+**Why:** (from clicking the prototype) Consistent feedback, so the player always knows a new way forward opened.

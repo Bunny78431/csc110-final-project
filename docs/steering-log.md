@@ -41,3 +41,18 @@ You'll use these in your write-up and slides. Template:
   Each House action checks first (key? door status?) and then changes the world. One `else` catches
   every wrong color mix, so I don't have to list every combination.
 - **Next:** /ui-prototype (clickable HTML prototype, due Nov 30).
+
+## Nov 30, 2026 — Clickable UI prototype
+- **Goal:** Build and click through the HTML prototype of Hidden in the Colors (due Nov 30).
+- **What I asked for:** Build the whole game as a prototype first, then find errors as we go; the intro is a backstory you click to get rid of.
+- **How I steered / corrected Claude:**
+  - Hid the Search button until the photo hunt starts so the curtains don't give the secret away, then had it appear on every object, not just the 4 spots with pieces.
+  - Found the word puzzle confusing (real words like "mom" rejected) and asked for a Wordle-style colored keyboard.
+  - Asked to split doors and exits into their own Navigation tab, with an Unlock button that turns into a non-clickable "Unlocked" label.
+  - Asked for the same "a door appears" message after every puzzle, including after "We vacationed here growing up!"
+  - Asked for labeled holes in the shape sorter so a square only goes in the square hole.
+  - Hid the cloth/painting in Room 5 until the photo is done, and asked for it to be usable with the neon ink.
+  - Questioned the confusing "Two keys... two locks" message, and asked for "This fell from the portrait!" on the Heart Key.
+  - Kept the intro, ending, and item wording to rewrite myself later; added per-puzzle hints and more color to the Could list.
+- **What I learned:** A prototype is a cheap rough draft for finding problems before writing Java; some prototype fixes changed the real design (new `House.unlockDoor` method, the family painting is added at 4/4).
+- **Next:** Fix manual test #3 ("abc" isn't a real word), then `/build-feature` to build the real Swing window.

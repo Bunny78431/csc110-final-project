@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<!-- Throwaway clickable prototype for "Hidden in the Colors". Not Java, not graded as code.
+     Each screen maps to a Swing class from docs/03-class-design.md. -->
+<html lang="en"><head><meta charset="utf-8"><title>Hidden in the Colors — prototype</title>
+<style>
+body{margin:0;background:#2b2b2b;font-family:Segoe UI,Arial,sans-serif;display:flex;justify-content:center;padding:20px}
+.win{width:980px;background:#ececec;border:1px solid #888;box-shadow:0 4px 18px #0008;position:relative}
+.bar{background:#3c3f58;color:#fff;padding:6px 10px;display:flex;justify-content:space-between;align-items:center;font-size:14px}
+.bar button{font-size:12px}
+.screen{display:none;height:580px}
+.screen.on{display:flex}
+.center{flex-direction:column;align-items:center;justify-content:center;text-align:center;background:#1d1b26;color:#eee}
+.center h1{font-size:40px;letter-spacing:2px;margin:0 0 30px;background:linear-gradient(90deg,#ff5fa2,#ffd25f,#5fffa0,#5fb0ff);-webkit-background-clip:text;color:transparent}
+.center button{width:220px;margin:6px;padding:10px;font-size:16px}
+.story{max-width:640px;font-size:17px;line-height:1.6;white-space:pre-line;cursor:pointer}
+.hint{color:#999;font-size:13px;margin-top:24px}
+button{cursor:pointer}
+.room{flex:2;padding:12px 16px;overflow:auto;border-right:1px solid #aaa}
+.side{flex:1;display:flex;flex-direction:column;background:#f7f7f7}
+.room h2{margin:0 0 4px}.desc{background:#fff;border:1px solid #bbb;padding:8px;margin-bottom:8px}
+.holding{background:#fffbe0;border:1px solid #d8c96a;padding:4px 8px;margin-bottom:8px;font-size:14px}
+h3{margin:10px 0 4px;font-size:14px;text-transform:uppercase;color:#555}
+.row{display:flex;align-items:center;gap:6px;padding:3px 0;border-bottom:1px dotted #ccc}
+.row span{flex:1}.row button{font-size:12px}
+.door{font-size:12px;padding:1px 6px;border-radius:8px;background:#ddd}
+.Locked{background:#f6c6c6}.Open{background:#c6f6cf}
+.puzzle{background:#fff;border:2px solid #7a6fb0;padding:8px;margin-top:10px}
+.tile{display:inline-block;width:34px;height:34px;line-height:34px;text-align:center;font-weight:bold;color:#fff;margin:2px;text-transform:uppercase}
+.G{background:#4caf50}.Y{background:#d4b13a}.X{background:#888}
+.chip{display:inline-block;padding:6px 10px;margin:3px;border:2px solid #555;cursor:pointer;background:#fff}
+.chip.sel{outline:3px solid #ff5fa2}.chip.done{opacity:.45;cursor:default}
+.chip.hole{border-style:dashed;background:#f0eee6}.ghost{color:#bbb}
+.tile.empty{background:#fff;color:#222;border:2px solid #999;width:30px;height:30px;line-height:30px}
+.kb div{margin:2px 0}.key{width:30px;height:34px;margin:1px;font-weight:bold;text-transform:uppercase;border:none;border-radius:4px;background:#d3d6da}
+.key.wide{width:62px;font-size:11px}.key.G,.key.Y,.key.X{color:#fff}.key.G{background:#4caf50}.key.Y{background:#d4b13a}.key.X{background:#787c7e}
+.rtabs{margin:6px 0}
+.tabs{display:flex}.tabs button{flex:1;padding:8px;border:1px solid #aaa;background:#ddd}
+.tabs button.on{background:#f7f7f7;border-bottom:none;font-weight:bold}
+.tab{padding:10px;overflow:auto;flex:1}
+.obj{padding:4px;border-bottom:1px solid #ddd}.obj.cur{font-weight:bold}
+.obj.hid{background:#333;color:#777}.obj.done{color:#888;text-decoration:line-through}
+.inv{padding:5px;border:1px solid #ccc;margin:3px 0;background:#fff;cursor:pointer}.inv.sel{background:#ffe3f0;border-color:#ff5fa2}
+.status{background:#ddd;border-top:1px solid #aaa;padding:3px 10px;font-size:12px;color:#444}
+.pop{position:absolute;inset:0;background:#0007;display:none;align-items:center;justify-content:center}
+.pop div{background:#fff;padding:22px 30px;max-width:420px;border:2px solid #3c3f58;text-align:center;cursor:pointer;font-size:16px}
+.pop small{display:block;color:#999;margin-top:12px}
+</style></head><body>
+<div class="win">
+  <div class="bar"><b>Hidden in the Colors</b><span><span id="frontStatus"></span> <button onclick="quitToStart()">Quit to start</button></span></div>
+
+  <div id="start" class="screen center on">  <!-- StartPanel -->
+    <h1>Hidden in the Colors</h1>
+    <button onclick="newGame(true)">New Game</button>
+    <button id="contBtn" onclick="continueGame()">Continue</button>
+    <button onclick="loadSample()">Load sample (Room 5)</button>
+  </div>
+
+  <div id="story" class="screen center">  <!-- StoryPanel -->
+    <div class="story" id="storyText" onclick="storyNext()"></div>
+    <button id="tryAgain" onclick="tryAgain()" style="display:none">Try again</button>
+    <div class="hint" id="storyHint">click anywhere on the text to continue</div>
+  </div>
+
+  <div id="game" class="screen">
+    <div class="room" id="room"></div>  <!-- RoomPanel -->
+    <div class="side">                  <!-- SidePanel -->
+      <div class="tabs"><button id="tb0" onclick="showTab(0)">Objectives</button><button id="tb1" onclick="showTab(1)">Found clues</button><button id="tb2" onclick="showTab(2)">Inventory</button></div>
+      <div class="tab" id="tab"></div>
+    </div>
+  </div>
+  <div class="status" id="status">Prototype — nothing is really saved.</div>
+  <div class="pop" id="pop" onclick="closePop()"><div><span id="popText"></span><small>click to close</small></div></div>
+</div>
+
+<script>
+const INTRO = `2014.\n\nA woman sits in the back of a rideshare. She asks the driver a few questions. He doesn't answer.\n\nAfter a few minutes he pipes up in a low hum: "Have you ever wanted to be a millionaire?"\n\nShe laughs, a little uneasy. "Of course."\n\nSilence. They stop at a stop sign.\n"Turn left and you can go home. Turn right, and you can find out if you're the lucky one."\n\n"Let's go right," she says. "I'm intrigued."`;
+const SHOT = `You have been shot on sight.`;
+const ENDING = `The front door swings open. Fresh air.\n\nThe house was her mother's. The woman in the birthday hat. The family in the painting, May 10th, 1989.\n\nHer mother died of a quick-acting cancer after her 4th birthday. She left her money to her daughter, knowing she would be smart enough to find her way out, and deserve it.\n\nTHE END`;
+const WORDS = "ace act add age ago aid aim air all and ant any ape apt arc are ark arm art ash ask ate awe axe bad bag ban bar bat bay bed bee beg bet bib bid big bin bit boa bob bog boo bow box boy bud bug bun bus but buy bye cab can cap car cat cob cod cog cop cot cow coy cry cub cue cup cut dab dad dam day den dew did die dig dim din dip doe dog don dot dry dub dud due dug dye ear eat ebb eel egg ego elf elk elm emu end era eve ewe eye fad fan far fat fax fed fee few fig fin fir fit fix flu fly foe fog for fox fry fun fur gab gag gal gap gas gel gem get gig gin gnu god got gum gun gut guy gym had ham has hat hay hem hen her hey hid him hip his hit hog hop hot how hub hue hug hum hut ice icy ill imp ink inn ion ire irk its ivy jab jam jar jaw jay jet jig job jog jot joy jug keg ken key kid kin kit lab lad lag lap law lay led leg let lid lie lip lit log lot low mad man map mat may men met mid mix mob mom mop mow mud mug mum nab nag nap nay net new nil nip nod nor not now nun nut oak oar oat odd off oil old one opt orb ore our out owe owl own pad pal pan par pat paw pay pea peg pen pep per pet pew pie pig pin pit ply pod pop pot pry pub pug pun pup put rag ram ran rap rat raw ray red rib rid rig rim rip rob rod rot row rub rug run rut rye sad sag sap sat saw say sea see set sew she shy sin sip sir sis sit six ski sky sly sob sod son sow soy spa spy sub sue sum sun tab tag tan tap tar tax tea tee ten the tie tin tip toe ton too top tot tow toy try tub tug two urn use van vat vet vow wag war was wax way web wed wee wet who why wig win wit woe wok won woo wow yak yam yap yay yes yet yew you zap zip zoo".split(" ");
+const ITEMS = {"Master Key":"A heavy brass key. It opens every inside door.","Neon Ink and Brush":"Glowing ink and a small brush.","Green Paint":"Yellow and black, mixed into a grassy green.","Heart Key":"A small key with a heart-shaped handle.","Photo Piece 1":"A torn corner of a photo, numbered 1.","Photo Piece 2":"A torn piece, numbered 2. A little damp.","Photo Piece 3":"A torn piece, numbered 3.","Photo Piece 4":"A torn piece, numbered 4."};
+const SHAPES = [["Circle","●"],["Square","■"],["Star","★"],["Heart","♥"],["Triangle","▲"],["Trapezoid","⏢"]];
+const ROOMS = {
+ 1:{name:"The Living Library",desc:"Bookshelves, books, knick knacks, a safe and silky pink curtains. This home was lived in.",objs:[
+   ["Bookshelves","Tall shelves, packed tight. Some books lean like they're tired."],["Books","Old spines, cracked from being read over and over."],
+   ["Knick knacks","Tiny ceramic animals. One cat is missing an ear."],["Safe","A heavy safe with a keyhole. It doesn't open."],
+   ["Pink curtains","Silky pink curtains. They sway a little, but there's no window draft.",0,1]]},
+ 2:{name:"The Gallery",desc:"A tall room. Paintings cover every wall. One shelf hangs on the wall.",objs:[
+   ["Woman's painting","A blonde woman wearing a birthday hat. She's smiling at you.",1],["Stick figure painting","Three people and a dog, drawn by a little kid.",1],
+   ["Ferris wheel painting","A ferris wheel at sunset.",1],["Christmas tree painting","A Christmas tree with too many ornaments.",1],["Shelf","A small wall shelf."]]},
+ 3:{name:"The Kitchen",desc:"Sparkly pink backsplash, tan countertops, flower and lace patterns everywhere. On the dining table: a color palette and an unfinished canvas.",objs:[
+   ["Backsplash","Pink tiles that sparkle when you move."],["Countertops","Tan and spotless."],["Canvas","A landscape with blank spots where grass and shrubs should be."],
+   ["Sink","A deep farmhouse sink.",0,1],["Cabinet","A cabinet under the sink, painted with lace flowers.",0,1]]},
+ 4:{name:"The Child's Room",desc:"A dollhouse, a white framed bed, and a closet full of children's clothes. A shape-sorter board sits on the floor.",objs:[
+   ["Dollhouse","A dollhouse with a tiny front door.",0,1],["White framed bed","A small bed with a white frame, neatly made."],["Closet","Little dresses and tiny shoes."]]},
+ 5:{name:"The Familiar Room",desc:"A very familiar room: a worn couch, a TV, a night stand with a pretty lamp, the only light.",objs:[
+   ["Worn couch","The cushions sag in exactly the right places."],["TV","An old TV. Your reflection looks back."],["Lamp","The only light in the room."],
+   ["Light switch","A light switch on the wall. Flipping it does nothing... for now."]]}};
+// appears in Room 5 only after the 4th photo piece is found
+const FAMILY_PAINTING = ["Family painting","The same picture as your photo: a woman, her mother, her dad and their dog. In the lamp light: May 10th, 1989.",1];
+const SEARCH = {"Pink curtains":1,"Sink":2,"Cabinet":3,"Dollhouse":4};
+let S, saved=null, popQ=[], storyMode="", tab=0, roomTab=0, filter="All", firstColor=null, pickedShape=null, typed="";
+
+function fresh(){ return {room:1,inv:[],sel:null,doors:{2:"Hidden",3:"Hidden",4:"Hidden",5:"Hidden"},front:"Unlocked",clues:[],
+  guesses:[],woman:false,canvas:0,placed:[],searched:[],items:{1:[],2:["Neon Ink and Brush"],3:[],4:[],5:[]},photoDone:false,
+  objs:[[1,"Solve the Wordle","Room 1 puzzle",1,1,0],[2,"Find your way out","Room 2 puzzle",1,0,0],[3,"Mix mix mix","Room 3 puzzle",1,0,0],
+   [4,"Sort the blocks","Room 4 puzzle",1,0,0],[5,"Complete the picture 0/4","Room 5 puzzle",1,0,0],[6,"Escape the house","???",0,0,0],[7,"","???",0,0,0]]}; }
+// obj = [id, text, placeholder, isPuzzle, revealed, done]
+function obj(id){ return S.objs[id-1]; }
+function has(n){ return S.inv.includes(n); }
+
+// ---------- screens ----------
+function show(id){ for(const s of ["start","story","game"]) document.getElementById(s).classList.toggle("on",s===id);
+  document.getElementById("frontStatus").textContent = id==="game" ? "Front door status: "+S.front : ""; }
+function storyScreen(text,mode){ storyMode=mode; document.getElementById("storyText").textContent=text;
+  document.getElementById("tryAgain").style.display = mode==="shot"?"inline-block":"none";
+  document.getElementById("storyHint").style.display = mode==="shot"?"none":"block"; show("story"); }
+function storyNext(){ if(storyMode==="intro"){ show("game"); render(); } else if(storyMode==="end"){ saved=null; quitToStart(); } }
+function newGame(intro){ S=fresh(); autosave(); if(intro) storyScreen(INTRO,"intro"); else { show("game"); render(); } }
+function tryAgain(){ newGame(false); pop("This house gives me a weird fuzzy feeling"); }
+function continueGame(){ if(!saved) return; S=JSON.parse(saved); show("game"); render(); }
+function quitToStart(){ document.getElementById("contBtn").style.display = saved?"inline-block":"none"; show("start"); }
+function loadSample(){ S=fresh(); S.room=5; S.inv=["Master Key","Neon Ink and Brush","Green Paint"]; S.front="Locked"; S.woman=true; S.canvas=3;
+  S.guesses=["cat","key"]; S.placed=SHAPES.map(s=>s[0]); S.clues=["1989 — on the woman's painting"]; for(const d of [2,3,4,5]) S.doors[d]="Open";
+  for(let i=1;i<=5;i++){ obj(i)[4]=1; if(i<5) obj(i)[5]=1; } autosave(); show("game"); render(); }
+function autosave(){ saved=JSON.stringify(S); document.getElementById("status").textContent="Auto-saved to data/save.txt (not really — prototype) · "+new Date().toLocaleTimeString(); }
+
+// ---------- pop-ups (JOptionPane) ----------
+function pop(...msgs){ popQ.push(...msgs); if(document.getElementById("pop").style.display!=="flex") nextPop(); }
+function nextPop(){ const p=document.getElementById("pop"); if(!popQ.length){ p.style.display="none"; return; }
+  document.getElementById("popText").textContent=popQ.shift(); p.style.display="flex"; }
+function closePop(){ nextPop(); }
+// every game action: run it, show messages, save, redraw (like GameWindow does)
+function act(fn,save=true){ const msgs=[].concat(fn()||[]); if(save) autosave(); render(); if(msgs.length) pop(...msgs); }
+
+// ---------- House rules ----------
+function moveTo(n){ if(n<1||n>5) return "There's no room there.";
+  if(n>S.room && S.doors[n]!=="Open") return "That door is locked.";
+  S.room=n; return []; }
+function pickUp(name){ const list=S.items[S.room]; list.splice(list.indexOf(name),1); S.inv.push(name);
+  if(name==="Heart Key"){ obj(6)[4]=1; return "This fell from the portrait! A Heart Key, shaped like the second lock on the front door."; } return "You picked up: "+name; }
+function useItemOn(item,target){
+  if(!item) return "Pick an item in your Inventory first.";
+  if(item==="Master Key") return "That key doesn't fit anything here.";
+  if(item==="Neon Ink and Brush") return useNeonInk(target);
+  if(item==="Green Paint") return useGreenPaint(target);
+  return "No result"; }
+function unlockDoor(n){ if(!has("Master Key")) return "This door is locked. You need a key.";
+  S.doors[n]="Open"; obj(n)[4]=1; const m=["The Master Key turns. Door "+n+" is open."];
+  if(n===2){ S.front="Locked"; m.push("Front door status: Locked","The game begins"); } return m; }
+function useNeonInk(target){ const o=findObj(target);
+  if(target==="Woman's painting"){ if(S.woman) return "Completed";
+    S.woman=true; S.clues.push("1989 — on the woman's painting"); S.doors[3]="Locked"; obj(2)[5]=1;
+    return ["The neon ink glows. A date appears: 1989","A door appears!"]; }
+  if(target==="Family painting") return "The neon ink glows across the family painting... (Easter egg — a Could feature, coming later)";
+  return o&&o[2] ? "Nothing happened" : "No result"; }
+function useGreenPaint(target){ if(target!=="Canvas") return "No result"; if(S.canvas>=3) return "Completed";
+  S.canvas++; if(S.canvas<3) return "Click to paint ("+S.canvas+"/3)";
+  S.doors[4]="Locked"; obj(3)[5]=1; S.clues.push("The canvas — a place the family vacationed");
+  return ["I remember this!","We vacationed here growing up!","A door appears!"]; }
+function mixColors(a,b){ if(S.canvas>=3) return "Completed";
+  if((a==="Yellow"&&b==="Black")||(a==="Black"&&b==="Yellow")){ if(has("Green Paint")) return "You already have Green Paint.";
+    S.inv.push("Green Paint"); return "Yellow and black make... green! Green Paint added to your Inventory."; }
+  return "Don't do that again. Don't ever do that again"; }
+function placeShape(shape,hole){ if(S.placed.length===6) return "Completed";
+  if(shape!==hole) return ":( Wrong Shape. Try Again."; S.placed.push(shape);
+  if(S.placed.length<6) return []; S.doors[5]="Locked"; obj(4)[5]=1; return ["What a creative kid","A door appears!"]; }
+function search(name){ // the Search button shows on every object once objective 5 is revealed
+  if(!SEARCH[name]) return "You search the "+name.toLowerCase()+"... nothing here.";
+  if(S.searched.includes(name)) return "You already searched here. Nothing else.";
+  S.searched.push(name); const n=SEARCH[name]; S.inv.push("Photo Piece "+n);
+  const count=S.searched.length; obj(5)[1]="Complete the picture "+count+"/4"; const m=["You found Photo Piece "+n+"!"];
+  if(count===4){ obj(5)[5]=1; S.photoDone=true; S.items[5].push("Heart Key"); S.clues.push("May 10th, 1989 — on the family painting");
+    m.push("The last piece clicks into place. The photo is whole: a woman, her mother, her dad and their dog.",
+      "Somewhere in the house, something heavy slides to the floor with a soft thud. It came from Room 5..."); }
+  return m; }
+function useFrontDoor(){ if(S.front==="Unlocked"){ storyScreen(SHOT,"shot"); return; }
+  if(has("Master Key")&&has("Heart Key")){ obj(6)[5]=1; storyScreen(ENDING,"end"); return; }
+  if(has("Master Key")) return "The Master Key opens the first lock, but there's a second lock. You need another key.";
+  return "The front door is locked."; }
+function guessWord(){ const g=typed; const err=checkGuess(g);
+  if(err) return err; S.guesses.push(g); typed="";
+  if(g==="key"){ obj(1)[5]=1; S.doors[2]="Locked"; S.items[1].push("Master Key");
+    return ["A door appears! A key hangs above the lock: \"Master Key\""]; } return []; }
+function checkGuess(g){ if(g.length!==3) return "Your guess must be exactly 3 letters.";
+  if(!WORDS.includes(g)) return "\""+g.toUpperCase()+"\" isn't in my word list. Try another 3-letter word.";
+  for(const c of g) if(isBlocked(c)) return "You already know \""+c+"\" isn't in the word."; return ""; }
+function colorLetters(g){ const r=["X","X","X"], a="key".split("");
+  for(let i=0;i<3;i++) if(g[i]===a[i]){ r[i]="G"; a[i]=null; }
+  for(let i=0;i<3;i++) if(r[i]!=="G"){ const k=a.indexOf(g[i]); if(k>=0){ r[i]="Y"; a[k]=null; } } return r; }
+function isBlocked(c){ let gray=false; for(const g of S.guesses){ const r=colorLetters(g);
+  for(let i=0;i<3;i++) if(g[i]===c){ if(r[i]==="X") gray=true; else return false; } } return gray; }
+// room objects, plus the family painting once the photo is complete
+function roomObjs(n){ const list=ROOMS[n].objs.slice(); if(n===5&&S.photoDone) list.push(FAMILY_PAINTING); return list; }
+function findObj(n){ return roomObjs(S.room).find(o=>o[0]===n); }
+function inspect(n){ if(n==="Light switch"&&S.photoDone) return "You flip the switch. The family painting lights up: May 10th, 1989."; return findObj(n)[1]; }
+
+// ---------- drawing ----------
+function btn(label,code){ return `<button onclick="${code.replace(/"/g,"&quot;")}">${label}</button>`; }
+function q(s){ return "'"+s.replace(/'/g,"\\'")+"'"; }
+function render(){ renderRoom(); renderTab(); if(document.getElementById("game").classList.contains("on")) document.getElementById("frontStatus").textContent="Front door status: "+S.front; }
+// RoomPanel: two tabs, "In this room" (things, items, puzzle) and "Navigation" (doors and exits)
+function renderRoom(){ const R=ROOMS[S.room], n=S.room; let h=`<h2>Room ${n}: ${R.name}</h2><div class="desc">${R.desc}</div>`;
+  h+=`<div class="tabs rtabs"><button class="${roomTab===0?"on":""}" onclick="roomTab=0;render()">In this room</button><button class="${roomTab===1?"on":""}" onclick="roomTab=1;render()">Navigation</button></div>`;
+  h+= roomTab===0 ? lookPanel(n) : navPanel(n);
+  document.getElementById("room").innerHTML=h; }
+function lookPanel(n){ let h=`<div class="holding">Holding: <b>${S.sel||"nothing"}</b> <small>(pick an item in the Inventory tab, then press Use)</small></div><h3>Things here</h3>`;
+  for(const o of roomObjs(n)){ h+=`<div class="row"><span>${o[0]}</span>${btn("Inspect",`act(()=>inspect(${q(o[0])}),false)`)}${btn("Use",`act(()=>useItemOn(S.sel,${q(o[0])}))`)}`;
+    if(obj(5)[4]) h+=btn("Search",`act(()=>search(${q(o[0])}))`); h+=`</div>`; }
+  if(S.items[n].length){ h+=`<h3>Items here</h3>`; for(const it of S.items[n]) h+=`<div class="row"><span>${it}</span>${btn("Pick up",`act(()=>pickUp(${q(it)}))`)}</div>`; }
+  if(n===1) h+=wordPanel(); if(n===3) h+=palettePanel(); if(n===4) h+=shapePanel(); return h; }
+function navPanel(n){ let h=`<h3>Doors</h3>`;
+  if(n<5&&S.doors[n+1]!=="Hidden"){ h+=`<div class="row"><span>Door to Room ${n+1}</span>`;
+    h+= S.doors[n+1]==="Open" ? `<span class="door Open">Unlocked ✓</span>` : btn("Unlock",`act(()=>unlockDoor(${n+1}))`); h+=`</div>`; }
+  if(n===1) h+=`<div class="row"><span>Front door <span class="door ${S.front==="Locked"?"Locked":"Open"}">${S.front}</span></span>${btn("Open front door","act(useFrontDoor)")}</div>`;
+  if(h===`<h3>Doors</h3>`) h+=`<i>No doors you can reach yet.</i>`;
+  h+=`<h3>Exits</h3>`; if(n>1) h+=btn("← Back to Room "+(n-1),`act(()=>moveTo(${n-1}))`)+" ";
+  if(n<5&&S.doors[n+1]==="Open") h+=btn("Go to Room "+(n+1)+" →",`act(()=>moveTo(${n+1}))`); return h; }
+// Word puzzle: board of past guesses, the row being typed, and a colored keyboard
+function wordPanel(){ let h=`<div class="puzzle"><b>Word puzzle</b> — guess the 3-letter word<br>`;
+  for(const g of S.guesses){ const r=colorLetters(g); h+="<div>"; for(let i=0;i<3;i++) h+=`<span class="tile ${r[i]}">${g[i]}</span>`; h+="</div>"; }
+  if(obj(1)[5]) return h+`<b>Completed ✓</b></div>`;
+  h+="<div>"; for(let i=0;i<3;i++) h+=`<span class="tile empty">${typed[i]||""}</span>`; h+="</div><div class='kb'>";
+  for(const row of ["qwertyuiop","asdfghjkl","zxcvbnm"]){ h+="<div>"; if(row[0]==="z") h+=`<button class="key wide" onclick="act(guessWord)">ENTER</button>`;
+    for(const c of row) h+=`<button class="key ${keyColor(c)}" onclick="typeKey('${c}')">${c}</button>`;
+    if(row[0]==="z") h+=`<button class="key wide" onclick="typeKey('back')">⌫</button>`; h+="</div>"; }
+  return h+`</div><small>Type on your keyboard or click the keys.</small></div>`; }
+// best color a letter has had in any guess: green beats yellow beats gray
+function keyColor(c){ let best=""; for(const g of S.guesses){ const r=colorLetters(g);
+  for(let i=0;i<3;i++) if(g[i]===c){ if(r[i]==="G") best="G"; else if(r[i]==="Y"&&best!=="G") best="Y"; else if(!best) best="X"; } } return best; }
+function typeKey(c){ if(c==="back") typed=typed.slice(0,-1); else if(typed.length<3) typed+=c; render(); }
+document.addEventListener("keydown",e=>{ if(!S||S.room!==1||roomTab!==0||obj(1)[5]||!document.getElementById("game").classList.contains("on")||document.getElementById("pop").style.display==="flex") return;
+  if(e.key==="Enter") act(guessWord); else if(e.key==="Backspace") typeKey("back"); else if(/^[a-zA-Z]$/.test(e.key)) typeKey(e.key.toLowerCase()); });
+function palettePanel(){ let h=`<div class="puzzle"><b>Color palette</b> — pick two colors to mix<br>`;
+  for(const c of ["Black","Yellow","White","Red"]) h+=`<span class="chip ${firstColor===c?"sel":""}" style="border-color:${c.toLowerCase()}" onclick="pickColor('${c}')">${c}</span>`;
+  return h+`<br><small>${firstColor?"First color: "+firstColor+" — pick the second":"Canvas: "+S.canvas+"/3 painted"}</small></div>`; }
+function pickColor(c){ if(!firstColor){ firstColor=c; render(); return; } const a=firstColor; firstColor=null; act(()=>mixColors(a,c)); }
+function shapePanel(){ let h=`<div class="puzzle"><b>Shape sorter</b> — click a shape, then a hole<br>Shapes: `;
+  for(const [n,s] of SHAPES) if(!S.placed.includes(n)) h+=`<span class="chip ${pickedShape===n?"sel":""}" onclick="pickShape('${n}')">${s} ${n}</span>`;
+  h+=`<br>Holes: `; const holes=[3,0,5,1,4,2]; // scrambled order on the board
+  for(const i of holes){ const [n,s]=SHAPES[i], done=S.placed.includes(n);
+    h+=`<span class="chip hole ${done?"done":""}" onclick="dropShape('${n}')"><span class="${done?"":"ghost"}">${s}</span> ${n} hole${done?" ✓":""}</span>`; }
+  return h+(S.placed.length===6?"<br><b>Completed ✓</b>":"")+`</div>`; }
+function pickShape(n){ pickedShape=n; render(); }
+function dropShape(hole){ if(S.placed.length===6){ pop("Completed"); return; } if(!pickedShape){ pop("Pick a shape first."); return; }
+  if(S.placed.includes(hole)) return; const s=pickedShape; pickedShape=null; act(()=>placeShape(s,hole)); }
+
+function showTab(i){ tab=i; renderTab(); }
+function renderTab(){ for(let i=0;i<3;i++) document.getElementById("tb"+i).classList.toggle("on",i===tab); let h="";
+  if(tab===0){ h=`Filter: <select onchange="filter=this.value;renderTab()">${["All","Solved","Unsolved"].map(f=>`<option ${f===filter?"selected":""}>${f}</option>`).join("")}</select><br><br>`;
+    let list=S.objs.filter(o=>filter==="All"||(o[3]&&o[4]&&(filter==="Solved")===!!o[5]));
+    const cur=list.filter(o=>o[4]&&!o[5]), hid=list.filter(o=>!o[4]||o[0]===7), done=list.filter(o=>o[4]&&o[5]&&o[0]!==7);
+    cur.forEach((o,i)=>{ if(o[0]!==7) h+=`<div class="obj ${i===0?"cur":""}">☐ ${o[1]}</div>`; });
+    hid.forEach(o=>h+=`<div class="obj hid">${o[2]}</div>`); done.forEach(o=>h+=`<div class="obj done">☑ ${o[1]}</div>`); }
+  if(tab===1){ h=S.clues.length?S.clues.map(c=>`<div class="obj">🔎 ${c}</div>`).join(""):"<i>No clues yet.</i>"; }
+  if(tab===2){ h=S.inv.length?"":"<i>Your pockets are empty.</i>";
+    for(const it of S.inv) h+=`<div class="inv ${S.sel===it?"sel":""}" onclick="S.sel=S.sel===${q(it)}?null:${q(it)};render()"><b>${it}</b><br><small>${ITEMS[it]}</small></div>`; }
+  document.getElementById("tab").innerHTML=h; }
+quitToStart();
+</script></body></html>

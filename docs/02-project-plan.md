@@ -37,7 +37,7 @@
 - **Shape sorting (Room 4):** 6 shapes, 6 holes. Click a shape, then click a hole. Wrong hole → ":( Wrong Shape. Try Again."
   All 6 placed → "What a creative kid" and door 5 appears. Shapes: circle, square, star, heart, triangle, trapezoid (D16).
 - **Family photo (Room 5):** when "Complete the picture 0/4" appears, the pink curtains (R1), sink and cabinet (R3) and dollhouse (R4)
-  become searchable. Each gives one numbered piece, once. At 4/4 the cloth drops and reveals the painting; the light switch shows
+  get a **Search** button (on every object, not just the 4 spots; not there before, D21). Each gives one numbered piece, once. At 4/4 a message says something fell in Room 5, and the **Family painting** appears there (no cloth is visible before, D24); the light switch shows
   "May 10th, 1989"; the Heart Key appears.
 - **Objectives tab:** hidden objectives show as dark placeholders ("Room 2 puzzle"). The current one is bold at the top. Done ones
   move to the bottom. The Easter egg objective stays blank and is not needed to win.
@@ -65,7 +65,8 @@
 ### Should (makes it good)
 - [ ] Funny, specific error messages for each kind of mistake
 ### Could (stretch)
-- [ ] Hint button for the current room
+- [ ] Hint button for the current room (one hint per puzzle, wording by me, e.g. photo hunt: "Make sure to check every room for pieces of the picture!")
+- [ ] More color in the UI
 - [ ] Easter egg: ink on the family painting → safe key → memorabilia, plus the hidden last objective
 
 ## Build order

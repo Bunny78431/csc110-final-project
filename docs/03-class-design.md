@@ -21,6 +21,7 @@ classDiagram
         -WordPuzzle wordPuzzle
         -ShapeBoard shapeBoard
         +moveTo(int) String
+        +unlockDoor(int) String
         +pickUp(String) String
         +useItemOn(String, String) String
         +guessWord(String) String
@@ -244,12 +245,13 @@ Its only saved state is the list of past guesses. Blocked letters are re-calcula
 | `getPhotoPieceCount()` | Counts "Photo Piece" items in the inventory |
 | `inspect(String objectName)` | Returns the description. Changes nothing, no save |
 | `moveTo(int roomNumber)` | Moves if the door between is `OPEN` |
+| `unlockDoor(int doorNumber)` | The **Unlock** button on the Navigation tab. Needs the Master Key in the inventory; sets the door `OPEN`, reveals that room's objective; door 2 also locks the front door (D22) |
 | `pickUp(String itemName)` | Room → inventory |
-| `useItemOn(String itemName, String target)` | The big one. Sends the work to a helper: `useMasterKey`, `useNeonInk`, `useGreenPaint` |
+| `useItemOn(String itemName, String target)` | The big one. Sends the work to a helper: `useNeonInk`, `useGreenPaint` (doors use `unlockDoor` instead) |
 | `guessWord(String guess)` | Passes to `wordPuzzle`. On solve: door 2 `LOCKED`, Master Key added to room 1, objective 1 done |
 | `mixColors(String first, String second)` | Yellow + black (either order) → Green Paint in inventory. Anything else → the funny error (D19) |
 | `placeShape(String shape, String hole)` | Passes to `shapeBoard`. Wrong → ":( Wrong Shape. Try Again." Complete → door 5 `LOCKED` |
-| `search(String objectName)` | Photo pieces. Works only once objective 5 is revealed. At 4/4: reveals the painting clue, adds Heart Key to room 5 |
+| `search(String objectName)` | Photo pieces. Works only once objective 5 is revealed. Any object without a piece → "nothing here", no change. At 4/4: adds the **Family painting** room object to room 5 (it does not exist before, D24), the May 10th 1989 clue, and the Heart Key |
 | `useFrontDoor()` | Unlocked → `gameState = SHOT`. Locked + both keys → `ESCAPED`. Locked otherwise → "second lock" message |
 | `toSaveLines()` | Turns the whole game into lines of text (see below) |
 | `applySaveLines(ArrayList<String> lines)` | Sets a fresh `House` to match saved lines |
@@ -288,15 +290,15 @@ Its only saved state is the list of past guesses. Blocked letters are re-calcula
 | Guess must be 3 letters, a real word, no blocked letters | `WordPuzzle.checkGuess` |
 | Green / yellow / gray coloring | `WordPuzzle.colorLetters` |
 | A door appears only after that room's puzzle | `House.guessWord`, `useNeonInk`, `useGreenPaint`, `placeShape` (each sets the next door to `LOCKED`) |
-| Master Key opens doors 2–5 | `House.useMasterKey` |
-| Opening door 2 locks the front door | `House.useMasterKey` |
+| Master Key opens doors 2–5 | `House.unlockDoor` |
+| Opening door 2 locks the front door | `House.unlockDoor` |
 | Can only walk through `OPEN` doors | `House.moveTo` |
 | Front door: shot / second lock / escape | `House.useFrontDoor` |
 | Ink on the woman's painting → 1989 + door 3; other paintings "Nothing happened"; non-paintings "No result" | `House.useNeonInk` |
 | Only yellow + black makes green | `House.mixColors` |
 | Canvas needs 3 clicks of Green Paint | `House.useGreenPaint` |
 | Right shape in the right hole | `ShapeBoard.placeShape` |
-| Photo spots searchable only after objective 5; each piece once | `House.search` |
+| Photo spots searchable only after objective 5 (the UI shows Search on every object only then, D21); each piece once | `House.search` |
 | 4/4 pieces → painting, May 10th 1989, Heart Key | `House.search` |
 | Solved puzzles say "Completed" and give nothing | Each action method checks its solved flag first |
 | Inspecting never changes anything | `House.inspect` (changes no fields) |
