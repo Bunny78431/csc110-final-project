@@ -99,3 +99,17 @@ You'll use these in your write-up and slides. Template:
   With `pageNumber <= pages.length` the code would try to read one page past the end of the array, which doesn't exist.
 - **Next:** Re-check typing on the laptop keyboard. Then /build-feature for the front door ("shot on sight" early exit + Try again).
   Still to fix: manual test #3 ("abc" isn't in the word list, so that step needs a real word like "bat").
+
+## Dec 2, 2026 — Neon ink (Room 2) + Use button
+- **Goal:** Build Puzzle 2 (neon ink on the woman's painting) and a way to Use an item on things in a room.
+- **What I asked for:** /build-feature on the next item, then ran the app with `bash run.sh`.
+- **How I steered / corrected Claude:**
+  - Agreed to a temporary "Holding:" drop-down (D28) until the Inventory tab exists, and asked Claude to remind me
+    it's temporary if I try to change it.
+  - Asked whether we were still doing the front door from last session's plan. Claude said it's the next feature (one feature per chat).
+  - Ran the app and checked it: everything looked right, no changes needed.
+- **What I learned:** In `useNeonInk`, the `womanPaintingDone` check has to come before `foundClues.add("1989")`.
+  I first thought swapping them would show the clue too early, but really the second use would add "1989" again
+  (a double reward). Check whether it's done before changing anything.
+- **Next:** /build-feature for the front door ("shot on sight" early exit + Try again, and the "second lock" message).
+  Still to fix: manual test #3 ("abc" isn't in the word list).

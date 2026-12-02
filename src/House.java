@@ -12,20 +12,24 @@ public class House {
     private ArrayList<Room> rooms;
     private ArrayList<Item> inventory;
     private ArrayList<Objective> objectives;
+    private ArrayList<String> foundClues;
     private int currentRoom;
     private String gameState;
     private boolean frontDoorLocked;
     private WordPuzzle wordPuzzle;
+    private boolean womanPaintingDone;
 
     // Builds a brand-new game: 5 rooms, the ink on room 2's shelf, objective 1 showing.
     public House() {
         rooms = new ArrayList<Room>();
         inventory = new ArrayList<Item>();
         objectives = new ArrayList<Objective>();
+        foundClues = new ArrayList<String>();
         currentRoom = 1;
         gameState = PLAYING;
         frontDoorLocked = false;
         wordPuzzle = new WordPuzzle();
+        womanPaintingDone = false;
         buildRooms();
         buildObjectives();
     }
@@ -111,6 +115,10 @@ public class House {
 
     public WordPuzzle getWordPuzzle() {
         return wordPuzzle;
+    }
+
+    public ArrayList<String> getFoundClues() {
+        return foundClues;
     }
 
     public boolean isFrontDoorLocked() {
@@ -236,5 +244,38 @@ public class House {
             findObjective(6).reveal();
         }
         return "You picked up the " + itemName + ".";
+    }
+
+    // The Use button: uses a carried item on a thing in this room. Each item has its own helper.
+    // (Keys aren't used here: doors have their own Unlock button, D26.)
+    public String useItemOn(String itemName, String target) {
+        if (!hasItem(itemName)) {
+            return "Pick an item you're holding first.";
+        }
+        if (getCurrentRoom().findObject(target) == null) {
+            return "You don't see that here.";
+        }
+        if (itemName.equals("Neon Ink and Brush")) {
+            return useNeonInk(target);
+        }
+        return "No result";
+    }
+
+    // Room 2 puzzle. Only the woman's painting hides something, and only the first time.
+    private String useNeonInk(String target) {
+        if (target.equals("Woman's painting")) {
+            if (womanPaintingDone) {
+                return "Completed";
+            }
+            womanPaintingDone = true;
+            foundClues.add("1989");
+            getRoom(3).setDoorStatus(Room.LOCKED);
+            findObjective(2).complete();
+            return "The neon ink glows. A date appears: 1989" + NEXT_PAGE + "A door appears!";
+        }
+        if (getCurrentRoom().findObject(target).isPainting()) {
+            return "Nothing happened";
+        }
+        return "No result";
     }
 }

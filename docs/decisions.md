@@ -137,3 +137,7 @@ Newest at the bottom. Template:
 **Decided:** Messages that come in several parts (like "Unlocked!" → "Front door status: Locked." → "The game begins.") show in **one** pop-up. Each click (or Enter) shows the next page, and the last click closes it. `House` still returns one `String` and marks page breaks with `House.NEXT_PAGE` (`"##"`); the new `MessageDialog` class splits it into pages. The word puzzle also shows "Solved!" for 1.5 seconds before its pop-up.
 **Why:** (from running the app) Three separate pop-ups meant clicking to close three times, and the "Solved!" moment was skipped straight past.
 **Other options:** Keep one long message per pop-up; return an `ArrayList<String>` of pages from House.
+
+## D28: A "Holding:" drop-down picks the item to Use (for now)
+**Decided:** (Dec 2) The "In this room" tab has a **Holding:** drop-down listing the inventory, and each room object gets a **Use** button that uses the held item on it.
+**Why:** The prototype picks the held item in the Inventory tab, but that tab isn't built until Dec 4–7. Neon ink needed a way to Use items now. When the Inventory tab is built, it should choose the same held item.

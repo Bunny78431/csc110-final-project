@@ -279,7 +279,7 @@ Its only saved state is the list of past guesses. Blocked letters are re-calcula
 | `GameWindow` (JFrame) | Holds the `House`, switches screens (start → story → game), runs `SaveFile.save` after every action except inspect, shows pop-ups |
 | `StartPanel` | New Game / Continue / Load sample |
 | `StoryPanel` | One reusable "click to continue" text screen for the intro, "shot on sight", and the ending |
-| `RoomPanel` | Left side: room name + description, then two tabs: **In this room** (Inspect button per room object, Pick up button per item) and **Room Puzzle** (D26) |
+| `RoomPanel` | Left side: room name + description, then two tabs: **In this room** (a **Holding:** drop-down of the inventory, a stand-in until the Inventory tab; Inspect + Use buttons per room object; Pick up button per item) and **Room Puzzle** (D26) |
 | `NavigationPanel` | Right side, always visible above the tabs: a map of the front door + rooms 1–5. Unopened rooms show "???", the current room is bold, rows get Leave / Unlock / Go buttons; "Front Door: Locked" once it locks (D26) |
 | `SidePanel` | The 3 tabs: Objectives (with the filter), Found clues, Inventory |
 | `MessageDialog` (JDialog) | One pop-up that shows a message page by page; pages are split at `House.NEXT_PAGE` (D27) |

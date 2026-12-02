@@ -51,10 +51,10 @@
 - [x] Room panel: description, things to inspect, exit buttons (exits are the Navigation map, D26)
 - [x] Inspect anything → short description
 - [ ] Pick up items → Inventory tab — picking up works; the Inventory tab comes with the tabs feature
-- [ ] Use an item on a thing (keys on doors, ink on paintings, paint on canvas)
+- [ ] Use an item on a thing (keys on doors, ink on paintings, paint on canvas) — Use button + Holding box done; keys use Unlock (D26); paint on canvas comes with Puzzle 3
 - [x] Pop-up messages that close on click (story moments + errors) — one pop-up with pages (D27)
 - [x] Puzzle 1: word puzzle with green/yellow/gray letters, blocked gray letters, real 3-letter words only (laptop typing: re-check)
-- [ ] Puzzle 2: neon ink on the woman's painting
+- [x] Puzzle 2: neon ink on the woman's painting
 - [ ] Puzzle 3: color mixing + click to paint
 - [ ] Puzzle 4: shape sorting
 - [ ] Puzzle 5: family photo pieces 0/4 → painting, light switch, Heart Key
