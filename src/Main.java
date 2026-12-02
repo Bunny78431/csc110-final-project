@@ -1,21 +1,31 @@
-import javax.swing.JFrame;
-import javax.swing.JLabel;
-import javax.swing.SwingConstants;
+import java.awt.Font;
 import javax.swing.SwingUtilities;
+import javax.swing.UIManager;
 
-// Entry point for the app. Right now it just opens a window to prove your setup works.
-// Claude will replace this with your real app during your first /build-feature.
+// Entry point for the app. Sets up how the window looks, then opens the game window.
 public class Main {
     public static void main(String[] args) {
+        setUpLook();
         // BEYOND CSC110: Swing windows must be created on the "event thread"; invokeLater does that.
-        SwingUtilities.invokeLater(() -> {
-            JFrame frame = new JFrame("CSC110 Final Project");
-            JLabel label = new JLabel("Setup works! Java + Swing are ready.", SwingConstants.CENTER);
-            frame.add(label);
-            frame.setSize(420, 160);
-            frame.setLocationRelativeTo(null);
-            frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
-            frame.setVisible(true);
-        });
+        SwingUtilities.invokeLater(() -> new GameWindow().setVisible(true));
+    }
+
+    // Uses the computer's own look (Windows on Windows) and makes the default text bigger.
+    private static void setUpLook() {
+        // BEYOND CSC110: try/catch runs the code in "try"; if it fails, "catch" runs instead of crashing.
+        try {
+            UIManager.setLookAndFeel(UIManager.getSystemLookAndFeelClassName());
+        } catch (Exception e) {
+            System.out.println("Couldn't use the system look, so the default look is used.");
+        }
+        // BEYOND CSC110: UIManager holds the default font for each kind of Swing component.
+        Font normal = new Font("SansSerif", Font.PLAIN, 17);
+        UIManager.put("Label.font", normal);
+        UIManager.put("Button.font", normal);
+        UIManager.put("TextArea.font", normal);
+        UIManager.put("TabbedPane.font", normal);
+        UIManager.put("TitledBorder.font", new Font("SansSerif", Font.BOLD, 17));
+        UIManager.put("OptionPane.messageFont", new Font("SansSerif", Font.PLAIN, 18));
+        UIManager.put("OptionPane.buttonFont", normal);
     }
 }

@@ -1,0 +1,38 @@
+// The first screen: the game title and the New Game / Continue / Load sample buttons.
+// Continue and Load sample stay greyed out until saving is built.
+import java.awt.Font;
+import java.awt.GridBagLayout;
+import java.awt.GridLayout;
+import javax.swing.JButton;
+import javax.swing.JLabel;
+import javax.swing.JPanel;
+import javax.swing.SwingConstants;
+
+// BEYOND CSC110: "extends JPanel" makes StartPanel a kind of panel (inheritance).
+public class StartPanel extends JPanel {
+
+    public StartPanel(GameWindow window) {
+        // BEYOND CSC110: GridBagLayout with one child puts that child in the middle of the screen.
+        setLayout(new GridBagLayout());
+        JPanel column = new JPanel(new GridLayout(0, 1, 0, 12));
+
+        JLabel title = new JLabel("Hidden in the Colors", SwingConstants.CENTER);
+        title.setFont(new Font("Serif", Font.BOLD, 34));
+        column.add(title);
+
+        JButton newGameButton = new JButton("New Game");
+        // BEYOND CSC110: "e -> ..." is a lambda, a tiny method that runs when the button is clicked.
+        newGameButton.addActionListener(e -> window.startNewGame());
+        column.add(newGameButton);
+
+        JButton continueButton = new JButton("Continue");
+        continueButton.setEnabled(false);
+        column.add(continueButton);
+
+        JButton sampleButton = new JButton("Load sample (Room 5)");
+        sampleButton.setEnabled(false);
+        column.add(sampleButton);
+
+        add(column);
+    }
+}

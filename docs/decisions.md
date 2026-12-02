@@ -127,3 +127,8 @@ Newest at the bottom. Template:
 ## D25: Every "door appears" moment uses the same message
 **Decided:** Each puzzle that reveals a door ends with the pop-up "A door appears!" (after its own story messages, e.g. "We vacationed here growing up!").
 **Why:** (from clicking the prototype) Consistent feedback, so the player always knows a new way forward opened.
+
+## D26: Navigation moves to the right side; the room gets a Room Puzzle box
+**Decided:** Updates D22. Navigation is its own box on the right of the game screen, always visible above the Objectives / Found clues / Inventory tabs. It is a small map: the front door, then rooms 1–5. A room shows "???" until its door is open, then its name. The room you're in is **bold** (no "here" label). Rows get a **Leave** (front door), **Unlock** (locked door next to you) or **Go** (open room next to you) button. The front door shows no status until it locks, then reads "Front Door: Locked"; "locked tight, needs two keys" is the pop-up when you try it. This replaces D22's "Unlocked ✓" label. Where the Navigation tab used to be, the room side now has a **Room Puzzle** tab (name may change), next to the **In this room** tab (things to inspect, items to pick up). The room name and description stay above both tabs.
+**Why:** (from building the first Swing window) Moving between rooms is done all the time, so it shouldn't be hidden behind a tab click.
+**Other options:** Navigation as a 4th tab on the right; tabs on the left side (Room | Room Puzzle).

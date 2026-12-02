@@ -238,14 +238,14 @@ Its only saved state is the list of past guesses. Blocked letters are re-calcula
 | Method | Purpose |
 |---|---|
 | `House()` constructor | Builds a brand-new game: 5 rooms with their objects, Neon Ink and Brush on room 2's shelf, objective 1 revealed |
-| `getCurrentRoom()`, `getRoom(int)`, `findObjective(int id)`, `getInventory()`, `isFrontDoorLocked()`, `getFoundClues()`, `getGameState()`, `getWordPuzzle()`, `getShapeBoard()`, `getCanvasClicks()` | Getters for the UI |
+| `getCurrentRoom()`, `getRoom(int)`, `getRoomCount()`, `findObjective(int id)`, `getInventory()`, `isFrontDoorLocked()`, `getFoundClues()`, `getGameState()`, `getWordPuzzle()`, `getShapeBoard()`, `getCanvasClicks()` | Getters for the UI |
 | `getExits()` | `ArrayList<String>` of exit buttons: previous room, next room if its door is `OPEN`, `"Front door"` in room 1 |
 | `getObjectives(String filter)` | `ALL` / `SOLVED` / `UNSOLVED`, in display order: current one first, hidden next, done at the bottom |
 | `hasItem(String name)` | Loops over the inventory |
 | `getPhotoPieceCount()` | Counts "Photo Piece" items in the inventory |
 | `inspect(String objectName)` | Returns the description. Changes nothing, no save |
 | `moveTo(int roomNumber)` | Moves if the door between is `OPEN` |
-| `unlockDoor(int doorNumber)` | The **Unlock** button on the Navigation tab. Only from the room just before that door. Needs the Master Key in the inventory; sets the door `OPEN`, reveals that room's objective; door 2 also locks the front door (D22) |
+| `unlockDoor(int doorNumber)` | The **Unlock** button in the Navigation box (D26). Only from the room just before that door. Needs the Master Key in the inventory; sets the door `OPEN`, reveals that room's objective; door 2 also locks the front door (D22) |
 | `pickUp(String itemName)` | Room → inventory |
 | `useItemOn(String itemName, String target)` | The big one. Sends the work to a helper: `useNeonInk`, `useGreenPaint` (doors use `unlockDoor` instead) |
 | `guessWord(String guess)` | Passes to `wordPuzzle`. On solve: door 2 `LOCKED`, Master Key added to room 1, objective 1 done |
@@ -278,7 +278,8 @@ Its only saved state is the list of past guesses. Blocked letters are re-calcula
 | `GameWindow` (JFrame) | Holds the `House`, switches screens (start → story → game), runs `SaveFile.save` after every action except inspect, shows pop-ups |
 | `StartPanel` | New Game / Continue / Load sample |
 | `StoryPanel` | One reusable "click to continue" text screen for the intro, "shot on sight", and the ending |
-| `RoomPanel` | Room description, room objects with their option-line buttons, items to pick up, exit buttons |
+| `RoomPanel` | Left side: room name + description, then two tabs: **In this room** (Inspect button per room object, Pick up button per item) and **Room Puzzle** (D26) |
+| `NavigationPanel` | Right side, always visible above the tabs: a map of the front door + rooms 1–5. Unopened rooms show "???", the current room is bold, rows get Leave / Unlock / Go buttons; "Front Door: Locked" once it locks (D26) |
 | `SidePanel` | The 3 tabs: Objectives (with the filter), Found clues, Inventory |
 | `WordPuzzlePanel` | Text box + colored letter board. The typed guess lives here until Enter |
 | `PalettePanel` | The 4 color buttons. The first pick lives here until the second |

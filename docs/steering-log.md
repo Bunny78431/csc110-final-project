@@ -68,3 +68,20 @@ You'll use these in your write-up and slides. Template:
   The front door is different: it gets its own method later.
 - **Next:** /build-feature for the Swing window (room panel, inspect, pick up, move, pop-ups).
   Still to fix: manual test #3 ("abc" isn't a real word).
+
+## Dec 2, 2026 — First Swing window (start screen, intro, room, navigation)
+- **Goal:** Build the first playable window: start screen, intro story, room panel with Inspect / Pick up, and navigation.
+- **What I asked for:** Start /build-feature on the next item in the plan, then run the app and give notes on what looked wrong.
+- **How I steered / corrected Claude:**
+  - Replaced the Navigation tab with a "Room Puzzle" tab and moved navigation to the right side, always visible.
+  - After running it, asked for the room puzzle and the items in the room to be two separate tabs.
+  - Reported black lines showing under the 1st, 3rd and 5th Inspect buttons, and that the text was too tiny.
+  - Changed the intro hint to "Click the screen to enter the house" and asked for it to be bigger.
+  - Turned down all three of Claude's navigation layouts as they were and mixed my own: B's map with all rooms
+    listed but hidden ("???"), A's Leave / Unlock buttons, and bold for the current room instead of a "(here)" label.
+  - Decided the front door shows no status until it locks, then reads "Front Door: Locked".
+  - Asked Claude to show the layout questions again as text, because I couldn't give notes in the pop-up question box.
+- **What I learned:** The panels don't remember the game. After every click they redraw everything from House,
+  so the screen always matches the game. Swing's UIManager changes every font at once, but only before the window is built.
+- **Next:** Check the new map, bigger text, and black-line fix in the app, then /build-feature the word puzzle (Room 1).
+  Still to fix: manual test #3 ("abc" isn't a real word).

@@ -93,6 +93,10 @@ public class House {
         return rooms.get(roomNumber - 1);
     }
 
+    public int getRoomCount() {
+        return rooms.size();
+    }
+
     public ArrayList<Item> getInventory() {
         return inventory;
     }
