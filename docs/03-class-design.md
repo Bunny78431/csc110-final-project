@@ -193,6 +193,7 @@ Its only saved state is the list of past guesses. Blocked letters are re-calcula
 | `checkGuess(String guess)` | Returns an error message, or `""` if OK: not 3 letters / not a real word / uses blocked letter `x` |
 | `submitGuess(String guess)` | Checks it; if OK, adds it to `guesses`. Returns the error or `""` |
 | `colorLetters(String guess)` | Returns 3 letters of `G` (green), `Y` (yellow), `X` (gray), e.g. `"kek"` → `"GGX"` |
+| `getLetterColor(char c)` | Best color the letter has had in any guess (green > yellow > gray), or a space if never guessed. Colors the keyboard (D23) |
 | `isLetterBlocked(char c)` | Gray in some guess and never green/yellow in any guess |
 | `isSolved()` | Last guess equals `ANSWER` |
 | `getGuesses()` | For the UI board and for saving |
@@ -281,7 +282,8 @@ Its only saved state is the list of past guesses. Blocked letters are re-calcula
 | `RoomPanel` | Left side: room name + description, then two tabs: **In this room** (Inspect button per room object, Pick up button per item) and **Room Puzzle** (D26) |
 | `NavigationPanel` | Right side, always visible above the tabs: a map of the front door + rooms 1–5. Unopened rooms show "???", the current room is bold, rows get Leave / Unlock / Go buttons; "Front Door: Locked" once it locks (D26) |
 | `SidePanel` | The 3 tabs: Objectives (with the filter), Found clues, Inventory |
-| `WordPuzzlePanel` | Text box + colored letter board. The typed guess lives here until Enter |
+| `MessageDialog` (JDialog) | One pop-up that shows a message page by page; pages are split at `House.NEXT_PAGE` (D27) |
+| `WordPuzzlePanel` | On-screen keyboard (ENTER / DEL) and laptop keys + colored letter board, inside the Room Puzzle tab (D23). The typed guess lives here until Enter |
 | `PalettePanel` | The 4 color buttons. The first pick lives here until the second |
 | `ShapeBoardPanel` | Shapes and holes. Click a shape, then a hole |
 

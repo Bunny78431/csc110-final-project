@@ -4,7 +4,6 @@ import java.awt.BorderLayout;
 import java.awt.CardLayout;
 import javax.swing.JFrame;
 import javax.swing.JLabel;
-import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 import javax.swing.SwingConstants;
 
@@ -75,10 +74,12 @@ public class GameWindow extends JFrame {
         cards.show(screens, "game");
     }
 
-    // Every game button ends here: show what happened in a pop-up, then redraw.
+    // Every game button ends here: show what happened in a pop-up (if there's anything to say), then redraw.
     public void showResult(String message) {
-        // BEYOND CSC110: JOptionPane pops up a small message box that closes when you click OK.
-        JOptionPane.showMessageDialog(this, message);
+        if (!message.equals("")) {
+            // setVisible(true) waits here until the player clicks through every page.
+            new MessageDialog(this, message).setVisible(true);
+        }
         refresh();
     }
 

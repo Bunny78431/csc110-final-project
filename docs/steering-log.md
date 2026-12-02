@@ -85,3 +85,17 @@ You'll use these in your write-up and slides. Template:
   so the screen always matches the game. Swing's UIManager changes every font at once, but only before the window is built.
 - **Next:** Check the new map, bigger text, and black-line fix in the app, then /build-feature the word puzzle (Room 1).
   Still to fix: manual test #3 ("abc" isn't a real word).
+
+## Dec 2, 2026 — Word puzzle (Room 1) + click-through pop-ups
+- **Goal:** Build Puzzle 1 (the 3-letter word puzzle) and make pop-ups easier to click through.
+- **What I asked for:** /build-feature on the next item. Before starting, asked what to submit for the `plan-design-prototype` tag (I submitted the tag link).
+- **How I steered / corrected Claude:**
+  - After running the app, said the spacing was odd and asked for the keyboard to sit right under the tiles.
+  - Asked to type with my laptop keyboard, not only the on-screen keys.
+  - Asked for "Solved!" to show for a moment before the "A door appears" pop-up.
+  - Asked for multi-part messages (Unlocked! / Front door locked / The game begins) to be one pop-up you click through instead of three separate pop-ups (D27).
+  - Noticed a text cursor showing in the pop-up; decided it's not important to fix now.
+- **What I learned:** Only gray letters get blocked, not yellow ones (I first thought `elk` would be rejected after `eke`, but `e` was yellow there, so it's allowed).
+  With `pageNumber <= pages.length` the code would try to read one page past the end of the array, which doesn't exist.
+- **Next:** Re-check typing on the laptop keyboard. Then /build-feature for the front door ("shot on sight" early exit + Try again).
+  Still to fix: manual test #3 ("abc" isn't in the word list, so that step needs a real word like "bat").

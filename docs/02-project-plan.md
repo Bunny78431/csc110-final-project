@@ -47,13 +47,13 @@
 
 ## Features by priority
 ### Must (needed for requirements)
-- [ ] Start screen (New Game / Continue / Load sample) and intro story screen
-- [ ] Room panel: description, things to inspect, exit buttons
-- [ ] Inspect anything → short description
-- [ ] Pick up items → Inventory tab
+- [ ] Start screen (New Game / Continue / Load sample) and intro story screen — New Game + intro done; Continue / Load sample wait for saving
+- [x] Room panel: description, things to inspect, exit buttons (exits are the Navigation map, D26)
+- [x] Inspect anything → short description
+- [ ] Pick up items → Inventory tab — picking up works; the Inventory tab comes with the tabs feature
 - [ ] Use an item on a thing (keys on doors, ink on paintings, paint on canvas)
-- [ ] Pop-up messages that close on click (story moments + errors)
-- [ ] Puzzle 1: word puzzle with green/yellow/gray letters, blocked gray letters, real 3-letter words only
+- [x] Pop-up messages that close on click (story moments + errors) — one pop-up with pages (D27)
+- [x] Puzzle 1: word puzzle with green/yellow/gray letters, blocked gray letters, real 3-letter words only (laptop typing: re-check)
 - [ ] Puzzle 2: neon ink on the woman's painting
 - [ ] Puzzle 3: color mixing + click to paint
 - [ ] Puzzle 4: shape sorting
@@ -65,7 +65,7 @@
 ### Should (makes it good)
 - [ ] Funny, specific error messages for each kind of mistake
 ### Could (stretch)
-- [ ] Hint button for the current room (one hint per puzzle, wording by me, e.g. photo hunt: "Make sure to check every room for pieces of the picture!")
+- [ ] Difficulty choice on New Game (replaces the plain hint button idea): **Guided** = very step-by-step objectives (easiest); **Hints** = a Hint button that gives one hint at a time (wording by me, e.g. photo hunt: "Make sure to check every room for pieces of the picture!"); **No hints** = hardest. The chosen mode must be saved too.
 - [ ] More color in the UI
 - [ ] Easter egg: ink on the family painting → safe key → memorabilia, plus the hidden last objective
 

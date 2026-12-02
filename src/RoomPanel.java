@@ -17,6 +17,8 @@ public class RoomPanel extends JPanel {
     private JLabel nameLabel;
     private JTextArea descriptionArea;
     private JPanel thingsPanel;
+    private JPanel puzzleTab;
+    private WordPuzzlePanel wordPuzzlePanel;
 
     public RoomPanel(GameWindow window) {
         this.window = window;
@@ -54,9 +56,20 @@ public class RoomPanel extends JPanel {
     }
 
     private JPanel buildPuzzleTab() {
-        JPanel puzzleTab = new JPanel(new BorderLayout());
-        puzzleTab.add(new JLabel("(This room's puzzle goes here in a later feature.)", JLabel.CENTER));
+        puzzleTab = new JPanel(new BorderLayout());
+        wordPuzzlePanel = new WordPuzzlePanel(window);
         return puzzleTab;
+    }
+
+    // Puts the current room's puzzle into the Room Puzzle tab. Only room 1's puzzle exists so far.
+    private void showPuzzleFor(House house) {
+        puzzleTab.removeAll();
+        if (house.getCurrentRoom().getNumber() == 1) {
+            wordPuzzlePanel.refresh(house);
+            puzzleTab.add(wordPuzzlePanel, BorderLayout.CENTER);
+        } else {
+            puzzleTab.add(new JLabel("(This room's puzzle goes here in a later feature.)", JLabel.CENTER));
+        }
     }
 
     // Redraws everything from the House, so the screen always matches the game.
@@ -72,6 +85,7 @@ public class RoomPanel extends JPanel {
         for (Item item : room.getItems()) {
             addThingRow(item.getName(), "Pick up");
         }
+        showPuzzleFor(house);
         // BEYOND CSC110: after adding/removing buttons, Swing must re-lay out and redraw the whole panel.
         revalidate();
         repaint();

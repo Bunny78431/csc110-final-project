@@ -6,6 +6,8 @@ public class House {
     public static final String PLAYING = "Playing";
     public static final String SHOT = "Shot";
     public static final String ESCAPED = "Escaped";
+    // Marks where one pop-up page ends and the next begins (see MessageDialog, D27).
+    public static final String NEXT_PAGE = "##";
 
     private ArrayList<Room> rooms;
     private ArrayList<Item> inventory;
@@ -13,6 +15,7 @@ public class House {
     private int currentRoom;
     private String gameState;
     private boolean frontDoorLocked;
+    private WordPuzzle wordPuzzle;
 
     // Builds a brand-new game: 5 rooms, the ink on room 2's shelf, objective 1 showing.
     public House() {
@@ -22,6 +25,7 @@ public class House {
         currentRoom = 1;
         gameState = PLAYING;
         frontDoorLocked = false;
+        wordPuzzle = new WordPuzzle();
         buildRooms();
         buildObjectives();
     }
@@ -103,6 +107,10 @@ public class House {
 
     public String getGameState() {
         return gameState;
+    }
+
+    public WordPuzzle getWordPuzzle() {
+        return wordPuzzle;
     }
 
     public boolean isFrontDoorLocked() {
@@ -192,9 +200,27 @@ public class House {
         findObjective(doorNumber).reveal();
         if (doorNumber == 2) {
             frontDoorLocked = true;
-            return "Unlocked! Front door status: Locked. The game begins.";
+            return "Unlocked!" + NEXT_PAGE + "Front door status: Locked." + NEXT_PAGE + "The game begins.";
         }
         return "Unlocked!";
+    }
+
+    // The Enter key on the word puzzle. Solving it shows door 2 (locked) and puts the Master Key in room 1.
+    public String guessWord(String guess) {
+        if (wordPuzzle.isSolved()) {
+            return "Completed";
+        }
+        String error = wordPuzzle.submitGuess(guess.toLowerCase());
+        if (!error.equals("")) {
+            return error;
+        }
+        if (!wordPuzzle.isSolved()) {
+            return "";
+        }
+        getRoom(2).setDoorStatus(Room.LOCKED);
+        getRoom(1).addItem(new Item("Master Key", "A heavy brass key. It opens every inside door."));
+        findObjective(1).complete();
+        return "A door appears! A key hangs above the lock: \"Master Key\"";
     }
 
     // Moves an item from the current room into the inventory.
