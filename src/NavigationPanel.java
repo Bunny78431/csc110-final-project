@@ -50,7 +50,7 @@ public class NavigationPanel extends JPanel {
         if (exits.contains("Front door")) {
             button = new JButton(buttonText);
             // BEYOND CSC110: "e -> ..." is a lambda, a tiny method that runs when the button is clicked.
-            button.addActionListener(e -> window.showResult("(The front door rules come in a later feature.)"));
+            button.addActionListener(e -> window.showResult(window.getHouse().useFrontDoor()));
         }
         addRow(text, false, button);
     }

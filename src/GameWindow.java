@@ -16,8 +16,22 @@ public class GameWindow extends JFrame {
             + "Silence. They stop at a stop sign.\n"
             + "\"Turn left and you can go home. Turn right, and you can find out if you're the lucky one.\"\n\n"
             + "\"Let's go right,\" she says. \"I'm intrigued.\"";
+    // DRAFT ending written by Claude from Bekah's notes. Bekah will rewrite it in her own words.
+    private static final String ENDING = "The front door swings open, and she steps out into the daylight.\n\n"
+            + "The money was never a prize. It was her mother's: the smiling woman in the birthday hat, "
+            + "the woman in the family painting. A quick-acting cancer took her soon after her daughter's 4th birthday.\n\n"
+            + "Every room in the house held a memory she had left behind for her: the paintings, the vacation, "
+            + "the toys, the family photo from May 10th, 1989.\n\n"
+            + "She was always the lucky one. She just had to remember.";
+
+    // What a click on the story screen does next: go to the game, or go back to the start screen.
+    private static final String NEXT_GAME = "game";
+    private static final String NEXT_START = "start";
 
     private House house;
+    private String afterStory;
+    // True after being shot, so the next game starts with "weird fuzzy feeling".
+    private boolean wasShot;
     private CardLayout cards;
     private JPanel screens;
     private StoryPanel storyPanel;
@@ -64,23 +78,49 @@ public class GameWindow extends JFrame {
     // New Game button: a fresh House, then the intro story.
     public void startNewGame() {
         house = new House();
-        storyPanel.setStory(INTRO, "Click the screen to enter the house");
+        showStory(INTRO, "Click the screen to enter the house", NEXT_GAME);
+    }
+
+    private void showStory(String story, String hint, String next) {
+        afterStory = next;
+        storyPanel.setStory(story, hint);
         cards.show(screens, "story");
     }
 
-    // Called when the player clicks past a story screen.
-    public void showGame() {
+    // Called when the player clicks a story screen.
+    public void storyClicked() {
+        if (afterStory.equals(NEXT_START)) {
+            cards.show(screens, "start");
+        } else {
+            showGame();
+            if (wasShot) {
+                wasShot = false;
+                showResult("This house gives me a weird fuzzy feeling");
+            }
+        }
+    }
+
+    private void showGame() {
         refresh();
         cards.show(screens, "game");
     }
 
-    // Every game button ends here: show what happened in a pop-up (if there's anything to say), then redraw.
+    // Every game button ends here: show what happened in a pop-up (if there's anything to say),
+    // then go back to the start screen if you were shot, show the ending if you escaped, or redraw the room.
     public void showResult(String message) {
         if (!message.equals("")) {
             // setVisible(true) waits here until the player clicks through every page.
             new MessageDialog(this, message).setVisible(true);
         }
-        refresh();
+        if (house.getGameState().equals(House.SHOT)) {
+            // New Game will make a brand-new House (D12).
+            wasShot = true;
+            cards.show(screens, "start");
+        } else if (house.getGameState().equals(House.ESCAPED)) {
+            showStory(ENDING, "The End. Click to go back to the start screen", NEXT_START);
+        } else {
+            refresh();
+        }
     }
 
     private void refresh() {

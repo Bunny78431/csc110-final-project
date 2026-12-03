@@ -1,5 +1,5 @@
-// One "click to continue" text screen. Used for the intro now; later also for
-// "shot on sight" and the ending, each with its own hint line at the bottom.
+// One "click to continue" text screen, used for the intro and the ending,
+// each with its own hint line at the bottom. GameWindow decides what the click does.
 import java.awt.BorderLayout;
 import java.awt.Font;
 import java.awt.Insets;
@@ -31,10 +31,10 @@ public class StoryPanel extends JPanel {
         hintLabel.setBorder(BorderFactory.createEmptyBorder(16, 0, 24, 0));
         add(hintLabel, BorderLayout.SOUTH);
 
-        // BEYOND CSC110: a MouseAdapter listens for mouse clicks; this one moves on to the game.
+        // BEYOND CSC110: a MouseAdapter listens for mouse clicks; this one tells GameWindow to move on.
         MouseAdapter clickToContinue = new MouseAdapter() {
             public void mouseClicked(MouseEvent e) {
-                window.showGame();
+                window.storyClicked();
             }
         };
         storyText.addMouseListener(clickToContinue);

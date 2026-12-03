@@ -113,3 +113,17 @@ You'll use these in your write-up and slides. Template:
   (a double reward). Check whether it's done before changing anything.
 - **Next:** /build-feature for the front door ("shot on sight" early exit + Try again, and the "second lock" message).
   Still to fix: manual test #3 ("abc" isn't in the word list).
+
+## Dec 3, 2026 — Front door (shot on sight + escape)
+- **Goal:** Build the front door: leaving early gets you shot, a locked door needs the Master Key and Heart Key, escaping shows the ending.
+- **What I asked for:** /build-feature. Claude picked Puzzle 3 (color mixing).
+- **How I steered / corrected Claude:**
+  - Pointed out that two sessions in a row Claude said the front door was next, but /build-feature kept picking the next puzzle.
+    Asked to do the front door now and Room 3 next session.
+  - Said yes to Claude drafting the ending text from my notes (I'll rewrite it in my own words) and to going back to the start screen after the ending.
+  - After running the app: asked for "shot on sight" to be a pop-up like door unlocking instead of a full screen (D29).
+  - Then asked that closing that pop-up go back to the start screen, so the player has to click New Game.
+  - Asked Claude not to tell me when the game window closes, only when there's an error.
+- **What I learned:** (not filled in: I didn't answer the check-yourself question about the order of the checks in `useFrontDoor()`)
+- **Next:** /build-feature Puzzle 3 (color mixing + click to paint). Already decided: block a second Green Paint, and say "Completed" for mixing after the canvas is done.
+  Still to do: rewrite the ending text in my own words. Still to fix: manual test #3 ("abc" isn't in the word list).

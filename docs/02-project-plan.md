@@ -26,7 +26,7 @@
   (in the word, wrong spot), or **gray** (not in the word). Gray letters can't be used again (unless that letter was also green or yellow somewhere, like the 2nd "k" in "kek"): a guess with one is rejected with a
   message naming the letter. A guess that isn't exactly 3 letters, or isn't a real word from a small word list, is also rejected. Solving it reveals the door and the **Master Key**.
 - **Doors:** a door appears only after that room's puzzle is solved. The Master Key opens doors 2–5.
-- **Front door:** until door 2 is opened, the player can leave → "You have been shot on sight" screen → **Try again** starts a brand
+- **Front door:** until door 2 is opened, the player can leave → "You have been shot on sight" pop-up → OK → start screen → New Game starts a brand
   new game and shows "This house gives me a weird fuzzy feeling". Opening door 2 locks the front door ("Front door status: Locked").
   After that it needs the **Master Key and the Heart Key**.
 - **Neon ink (Room 2):** the ink and brush are picked up together. Painting the woman's painting reveals "1989" and door 3 (one time
@@ -58,8 +58,8 @@
 - [ ] Puzzle 3: color mixing + click to paint
 - [ ] Puzzle 4: shape sorting
 - [ ] Puzzle 5: family photo pieces 0/4 → painting, light switch, Heart Key
-- [ ] Front door: early exit ("shot on sight" + Try again) and final escape
-- [ ] Ending screen (the inheritance story)
+- [x] Front door: early exit ("shot on sight" + Try again) and final escape (escape checked by tests until the Heart Key exists)
+- [ ] Ending screen (the inheritance story) — screen works; text is a Claude draft for Bekah to rewrite
 - [ ] Tabs: Objectives (with the puzzle filter), Found clues, Inventory
 - [ ] Auto-save + Continue; sample save file
 ### Should (makes it good)
@@ -94,7 +94,7 @@
 | 2 | Inspect the pink curtains | A short description; nothing else changes | ☐ |
 | 3 | Guess "abc", then "ke", then "cat" | Gray letters for "abc"; "ke" rejected (not 3 letters); "cat" rejected because "a" and "c" are gray | ☐ |
 | 4 | Guess "key" | Door appears with the Master Key; objective checks off | ☐ |
-| 5 | Leave by the front door before opening door 2 | "Shot on sight" screen → Try again → fresh Room 1 + "weird fuzzy feeling" | ☐ |
+| 5 | Leave by the front door before opening door 2 | "Shot on sight" pop-up → OK → start screen → New Game → fresh Room 1 + "weird fuzzy feeling" | ☐ |
 | 6 | Use the Master Key on door 2 | "Front door status: Locked", "The game begins", objective "Find your way out" | ☐ |
 | 7 | Try the front door now | Message that a second lock needs a key | ☐ |
 | 8 | Paint the Christmas tree, then the bookshelf | "Nothing happened", then "No result" | ☐ |

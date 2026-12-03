@@ -231,6 +231,24 @@ public class House {
         return "A door appears! A key hangs above the lock: \"Master Key\"";
     }
 
+    // The front door button in Room 1. Before door 2 opens, leaving gets you shot.
+    // After that it's locked, and it needs both the Master Key and the Heart Key.
+    public String useFrontDoor() {
+        if (currentRoom != 1) {
+            return "The front door is back in Room 1.";
+        }
+        if (!frontDoorLocked) {
+            gameState = SHOT;
+            return "You have been shot on sight.";
+        }
+        if (hasItem("Master Key") && hasItem("Heart Key")) {
+            findObjective(6).complete();
+            gameState = ESCAPED;
+            return "";
+        }
+        return "The Master Key turns, but there's a second lock. It has a little heart around the keyhole.";
+    }
+
     // Moves an item from the current room into the inventory.
     public String pickUp(String itemName) {
         Room room = getCurrentRoom();

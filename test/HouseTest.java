@@ -63,6 +63,40 @@ public class HouseTest {
     }
 
     @Test
+    void leavingBeforeDoorTwoOpensGetsYouShot() {
+        House house = new House();
+        house.useFrontDoor();
+        assertEquals(House.SHOT, house.getGameState());
+    }
+
+    // Puts the player in Room 1 with door 2 open (so the front door is locked) and the Master Key in hand.
+    private House houseWithFrontDoorLocked() {
+        House house = new House();
+        house.getRoom(2).setDoorStatus(Room.LOCKED);
+        house.getCurrentRoom().addItem(new Item("Master Key", "An old brass key."));
+        house.pickUp("Master Key");
+        house.unlockDoor(2);
+        return house;
+    }
+
+    @Test
+    void lockedFrontDoorNeedsTheHeartKeyToo() {
+        House house = houseWithFrontDoorLocked();
+        house.useFrontDoor();
+        assertEquals(House.PLAYING, house.getGameState());
+    }
+
+    @Test
+    void bothKeysLetYouEscape() {
+        House house = houseWithFrontDoorLocked();
+        house.getCurrentRoom().addItem(new Item("Heart Key", "A small key with a heart-shaped handle."));
+        house.pickUp("Heart Key");
+        house.useFrontDoor();
+        assertEquals(House.ESCAPED, house.getGameState());
+        assertTrue(house.findObjective(6).isDone());
+    }
+
+    @Test
     void doorStatusIgnoresUnknownValues() {
         Room room = new Room(3, "The Kitchen", "A kitchen.");
         room.setDoorStatus("Wide open");

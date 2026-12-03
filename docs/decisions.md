@@ -141,3 +141,8 @@ Newest at the bottom. Template:
 ## D28: A "Holding:" drop-down picks the item to Use (for now)
 **Decided:** (Dec 2) The "In this room" tab has a **Holding:** drop-down listing the inventory, and each room object gets a **Use** button that uses the held item on it.
 **Why:** The prototype picks the held item in the Inventory tab, but that tab isn't built until Dec 4–7. Neon ink needed a way to Use items now. When the Inventory tab is built, it should choose the same held item.
+
+## D29: "Shot on sight" is a pop-up, not a full screen
+**Decided:** (Dec 2) Leaving early shows "You have been shot on sight." in the normal pop-up. Clicking OK goes back to the start screen. After New Game and the intro, Room 1 opens with the pop-up "This house gives me a weird fuzzy feeling" (only after being shot). The story screen is now only for the intro and the ending.
+**Why:** (from running the app) Bekah preferred it to look like the other pop-ups, such as door unlocking, and wanted the player to click New Game to start over.
+**Other options:** A full story screen with "Click to try again" (built first, replaced).
