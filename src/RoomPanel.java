@@ -22,6 +22,9 @@ public class RoomPanel extends JPanel {
     private JPanel thingsPanel;
     private JPanel puzzleTab;
     private WordPuzzlePanel wordPuzzlePanel;
+    private PalettePanel palettePanel;
+    private CanvasPanel canvasPanel;
+    private JPanel kitchenPuzzle;
 
     public RoomPanel(GameWindow window) {
         this.window = window;
@@ -59,6 +62,8 @@ public class RoomPanel extends JPanel {
         holdingRow.setBorder(BorderFactory.createEmptyBorder(2, 6, 8, 6));
         holdingRow.add(new JLabel("Holding:"), BorderLayout.WEST);
         holdingRow.add(holdingBox, BorderLayout.CENTER);
+        // Eat lives here for now; it moves to the Inventory tab with the Holding box later.
+        holdingRow.add(makeButton("", "Eat"), BorderLayout.EAST);
 
         thingsPanel = new JPanel(new GridLayout(0, 1, 0, 4));
         JPanel holder = new JPanel(new BorderLayout());
@@ -93,15 +98,28 @@ public class RoomPanel extends JPanel {
     private JPanel buildPuzzleTab() {
         puzzleTab = new JPanel(new BorderLayout());
         wordPuzzlePanel = new WordPuzzlePanel(window);
+        // Room 3's puzzle: the palette on top, the canvas to paint underneath.
+        palettePanel = new PalettePanel(window);
+        canvasPanel = new CanvasPanel(window);
+        kitchenPuzzle = new JPanel(new BorderLayout());
+        kitchenPuzzle.setBorder(BorderFactory.createEmptyBorder(0, 16, 16, 16));
+        kitchenPuzzle.add(palettePanel, BorderLayout.NORTH);
+        kitchenPuzzle.add(canvasPanel, BorderLayout.CENTER);
         return puzzleTab;
     }
 
-    // Puts the current room's puzzle into the Room Puzzle tab. Only room 1's puzzle exists so far.
+    // Puts the current room's puzzle into the Room Puzzle tab. Rooms 1 and 3 have theirs so far.
+    // (Room 2's puzzle is using the neon ink, so it has no puzzle panel.)
     private void showPuzzleFor(House house) {
         puzzleTab.removeAll();
-        if (house.getCurrentRoom().getNumber() == 1) {
+        int roomNumber = house.getCurrentRoom().getNumber();
+        if (roomNumber == 1) {
             wordPuzzlePanel.refresh(house);
             puzzleTab.add(wordPuzzlePanel, BorderLayout.CENTER);
+        } else if (roomNumber == 3) {
+            palettePanel.refresh(house);
+            canvasPanel.refresh(house);
+            puzzleTab.add(kitchenPuzzle, BorderLayout.CENTER);
         } else {
             puzzleTab.add(new JLabel("(This room's puzzle goes here in a later feature.)", JLabel.CENTER));
         }
@@ -155,6 +173,8 @@ public class RoomPanel extends JPanel {
             window.showResult(house.inspect(name));
         } else if (action.equals("Use")) {
             window.showResult(house.useItemOn(getHeldItem(), name));
+        } else if (action.equals("Eat")) {
+            window.showResult(house.eat(getHeldItem()));
         } else {
             window.showResult(house.pickUp(name));
         }

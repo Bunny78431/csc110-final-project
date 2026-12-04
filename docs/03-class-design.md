@@ -24,6 +24,8 @@ classDiagram
         +unlockDoor(int) String
         +pickUp(String) String
         +useItemOn(String, String) String
+        +eat(String) String
+        +revive() void
         +guessWord(String) String
         +mixColors(String, String) String
         +placeShape(String, String) String
@@ -169,7 +171,7 @@ The objectives, built in `House`'s constructor:
 |---|---|---|---|---|
 | 1 | Solve the Wordle | yes | New game | Word guessed |
 | 2 | Find your way out | yes | Door 2 opened | Neon ink on the woman's painting |
-| 3 | Mix mix mix | yes | Door 3 opened | Canvas painted (3 clicks) |
+| 3 | Mix mix mix | yes | Door 3 opened | Canvas painted (all 3 spots) |
 | 4 | Sort the blocks | yes | Door 4 opened | All 6 shapes placed |
 | 5 | Complete the picture 0/4 | yes | Door 5 opened | 4th piece found |
 | 6 | Escape the house *(OK for now, may change)* | no | Heart Key picked up | Front door opened |
@@ -228,18 +230,18 @@ Its only saved state is the list of past guesses. Blocked letters are re-calcula
 | `objectives` | `ArrayList<Objective>` | The 7 above |
 | `foundClues` | `ArrayList<String>` | e.g. `"1989"`, `"We vacationed here growing up!"` |
 | `currentRoom` | `int` | 1–5 |
-| `gameState` | `String` | `PLAYING`, `SHOT`, or `ESCAPED`. The UI checks it after each action to switch screens |
+| `gameState` | `String` | `PLAYING`, `SHOT`, `POISONED` (ate the Green Paint, D30), or `ESCAPED`. The UI checks it after each action to switch screens |
 | `frontDoorLocked` | `boolean` | False until door 2 opens |
 | `wordPuzzle` | `WordPuzzle` | Room 1 |
 | `womanPaintingDone` | `boolean` | Room 2 solved |
-| `canvasClicks` | `int` | 0–3, saved mid-way (D17) |
+| `canvasPainted` | `boolean[3]` | Which canvas spots are green (0 grass, 1 left shrub, 2 right shrub), saved mid-way (D17, D31) |
 | `shapeBoard` | `ShapeBoard` | Room 4 |
 | `curtainsSearched`, `sinkSearched`, `cabinetSearched`, `dollhouseSearched` | `boolean` | Each photo piece given once |
 
 | Method | Purpose |
 |---|---|
 | `House()` constructor | Builds a brand-new game: 5 rooms with their objects, Neon Ink and Brush on room 2's shelf, objective 1 revealed |
-| `getCurrentRoom()`, `getRoom(int)`, `getRoomCount()`, `findObjective(int id)`, `getInventory()`, `isFrontDoorLocked()`, `getFoundClues()`, `getGameState()`, `getWordPuzzle()`, `getShapeBoard()`, `getCanvasClicks()` | Getters for the UI |
+| `getCurrentRoom()`, `getRoom(int)`, `getRoomCount()`, `findObjective(int id)`, `getInventory()`, `isFrontDoorLocked()`, `getFoundClues()`, `getGameState()`, `getWordPuzzle()`, `getShapeBoard()`, `isCanvasSpotPainted(int)`, `getPaintedSpotCount()` | Getters for the UI |
 | `getExits()` | `ArrayList<String>` of exit buttons: previous room, next room if its door is `OPEN`, `"Front door"` in room 1 |
 | `getObjectives(String filter)` | `ALL` / `SOLVED` / `UNSOLVED`, in display order: current one first, hidden next, done at the bottom |
 | `hasItem(String name)` | Loops over the inventory |
@@ -251,6 +253,9 @@ Its only saved state is the list of past guesses. Blocked letters are re-calcula
 | `useItemOn(String itemName, String target)` | The big one. Sends the work to a helper: `useNeonInk`, `useGreenPaint` (doors use `unlockDoor` instead) |
 | `guessWord(String guess)` | Passes to `wordPuzzle`. On solve: door 2 `LOCKED`, Master Key added to room 1, objective 1 done |
 | `mixColors(String first, String second)` | Yellow + black (either order) → Green Paint in inventory. Anything else → the funny error (D19) |
+| `paintCanvasSpot(int spot)` | Needs Green Paint in room 3. Paints one blank spot (no message). Last spot: clue, door 4 `LOCKED`, objective 3 done (D31) |
+| `eat(String itemName)` | Only Green Paint can be eaten → `gameState = POISONED` (D30). Nothing else changes |
+| `isDead()`, `revive()` | Dead = `SHOT` or `POISONED`. `revive()` sets `PLAYING` again for Continue; the room, items and puzzles stay the same (D30) |
 | `placeShape(String shape, String hole)` | Passes to `shapeBoard`. Wrong → ":( Wrong Shape. Try Again." Complete → door 5 `LOCKED` |
 | `search(String objectName)` | Photo pieces. Works only once objective 5 is revealed. Any object without a piece → "nothing here", no change. At 4/4: adds the **Family painting** room object to room 5 (it does not exist before, D24), the May 10th 1989 clue, and the Heart Key |
 | `useFrontDoor()` | Unlocked → `gameState = SHOT`. Locked + both keys → `ESCAPED`. Locked otherwise → "second lock" message |
@@ -277,7 +282,7 @@ Its only saved state is the list of past guesses. Blocked letters are re-calcula
 |---|---|
 | `Main` | Starts `GameWindow` |
 | `GameWindow` (JFrame) | Holds the `House`, switches screens (start → story → game), runs `SaveFile.save` after every action except inspect, shows pop-ups |
-| `StartPanel` | New Game / Continue / Load sample |
+| `StartPanel` | New Game / Continue / Load sample. For now Continue works only after a death (D30) |
 | `StoryPanel` | One reusable "click to continue" text screen for the intro, "shot on sight", and the ending |
 | `RoomPanel` | Left side: room name + description, then two tabs: **In this room** (a **Holding:** drop-down of the inventory, a stand-in until the Inventory tab; Inspect + Use buttons per room object; Pick up button per item) and **Room Puzzle** (D26) |
 | `NavigationPanel` | Right side, always visible above the tabs: a map of the front door + rooms 1–5. Unopened rooms show "???", the current room is bold, rows get Leave / Unlock / Go buttons; "Front Door: Locked" once it locks (D26) |
@@ -285,6 +290,7 @@ Its only saved state is the list of past guesses. Blocked letters are re-calcula
 | `MessageDialog` (JDialog) | One pop-up that shows a message page by page; pages are split at `House.NEXT_PAGE` (D27) |
 | `WordPuzzlePanel` | On-screen keyboard (ENTER / DEL) and laptop keys + colored letter board, inside the Room Puzzle tab (D23). The typed guess lives here until Enter |
 | `PalettePanel` | The 4 color buttons. The first pick lives here until the second |
+| `CanvasPanel` | Room 3's drawn canvas under the palette. Works out which spot was clicked and calls `paintCanvasSpot(spot)`; draws painted spots green (D31) |
 | `ShapeBoardPanel` | Shapes and holes. Click a shape, then a hole |
 
 ## Where the rules live
@@ -299,7 +305,7 @@ Its only saved state is the list of past guesses. Blocked letters are re-calcula
 | Front door: shot / second lock / escape | `House.useFrontDoor` |
 | Ink on the woman's painting → 1989 + door 3; other paintings "Nothing happened"; non-paintings "No result" | `House.useNeonInk` |
 | Only yellow + black makes green | `House.mixColors` |
-| Canvas needs 3 clicks of Green Paint | `House.useGreenPaint` |
+| Canvas needs all 3 spots painted with Green Paint (any order, no double counting) | `House.paintCanvasSpot` |
 | Right shape in the right hole | `ShapeBoard.placeShape` |
 | Photo spots searchable only after objective 5 (the UI shows Search on every object only then, D21); each piece once | `House.search` |
 | 4/4 pieces → painting, May 10th 1989, Heart Key | `House.search` |
@@ -324,7 +330,7 @@ ROOMITEM|5|Heart Key
 GUESS|cat
 GUESS|key
 FLAG|womanPaintingDone|true
-CANVAS|1
+CANVAS|true|false|false
 SHAPE|Star
 SEARCHED|Pink curtains
 CLUE|1989

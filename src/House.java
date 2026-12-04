@@ -5,6 +5,7 @@ import java.util.ArrayList;
 public class House {
     public static final String PLAYING = "Playing";
     public static final String SHOT = "Shot";
+    public static final String POISONED = "Poisoned";
     public static final String ESCAPED = "Escaped";
     // Marks where one pop-up page ends and the next begins (see MessageDialog, D27).
     public static final String NEXT_PAGE = "##";
@@ -18,6 +19,8 @@ public class House {
     private boolean frontDoorLocked;
     private WordPuzzle wordPuzzle;
     private boolean womanPaintingDone;
+    // Room 3's canvas has 3 blank spots: 0 = grass, 1 = left shrub, 2 = right shrub. True = painted green.
+    private boolean[] canvasPainted;
 
     // Builds a brand-new game: 5 rooms, the ink on room 2's shelf, objective 1 showing.
     public House() {
@@ -30,6 +33,7 @@ public class House {
         frontDoorLocked = false;
         wordPuzzle = new WordPuzzle();
         womanPaintingDone = false;
+        canvasPainted = new boolean[3];
         buildRooms();
         buildObjectives();
     }
@@ -119,6 +123,25 @@ public class House {
 
     public ArrayList<String> getFoundClues() {
         return foundClues;
+    }
+
+    public boolean isCanvasSpotPainted(int spot) {
+        return canvasPainted[spot];
+    }
+
+    public int getPaintedSpotCount() {
+        int count = 0;
+        for (int i = 0; i < canvasPainted.length; i++) {
+            if (canvasPainted[i]) {
+                count++;
+            }
+        }
+        return count;
+    }
+
+    // Both ways to die: shot at the front door, or eating the Green Paint.
+    public boolean isDead() {
+        return gameState.equals(SHOT) || gameState.equals(POISONED);
     }
 
     public boolean isFrontDoorLocked() {
@@ -276,6 +299,9 @@ public class House {
         if (itemName.equals("Neon Ink and Brush")) {
             return useNeonInk(target);
         }
+        if (itemName.equals("Green Paint")) {
+            return useGreenPaint(target);
+        }
         return "No result";
     }
 
@@ -295,5 +321,83 @@ public class House {
             return "Nothing happened";
         }
         return "No result";
+    }
+
+    // Room 3 palette. Only yellow + black (either order) makes Green Paint, and you can carry just one.
+    public String mixColors(String first, String second) {
+        if (currentRoom != 3) {
+            return "The palette is in the Kitchen.";
+        }
+        if (getPaintedSpotCount() == 3) {
+            return "Completed";
+        }
+        boolean yellowAndBlack = (first.equals("Yellow") && second.equals("Black"))
+                || (first.equals("Black") && second.equals("Yellow"));
+        if (!yellowAndBlack) {
+            return "Don't do that again. Don't ever do that again";
+        }
+        if (hasItem("Green Paint")) {
+            return "You already have Green Paint.";
+        }
+        inventory.add(new Item("Green Paint", "A little pot of green paint. It smells like lime."));
+        return "Yellow and black make... green! Green Paint added to your inventory.";
+    }
+
+    // The Use button on the Canvas row: paints the first blank spot (the picture isn't visible from that tab).
+    private String useGreenPaint(String target) {
+        if (!target.equals("Canvas")) {
+            return "No result";
+        }
+        int spot = 0;
+        while (spot < canvasPainted.length - 1 && canvasPainted[spot]) {
+            spot++;
+        }
+        String result = paintCanvasSpot(spot);
+        if (result.equals("")) {
+            return "You painted a spot (" + getPaintedSpotCount() + "/3)";
+        }
+        return result;
+    }
+
+    // Room 3 puzzle: clicking a blank spot on the canvas with Green Paint paints it (no message).
+    // Spots can be painted in any order; painting the last one shows the memory and door 4.
+    public String paintCanvasSpot(int spot) {
+        if (currentRoom != 3 || !hasItem("Green Paint")) {
+            return "You can't use this here";
+        }
+        if (getPaintedSpotCount() == 3) {
+            return "Completed";
+        }
+        if (spot < 0 || spot >= canvasPainted.length || canvasPainted[spot]) {
+            return "";
+        }
+        canvasPainted[spot] = true;
+        if (getPaintedSpotCount() < 3) {
+            return "";
+        }
+        foundClues.add("The canvas: a place the family vacationed");
+        getRoom(4).setDoorStatus(Room.LOCKED);
+        findObjective(3).complete();
+        return "I remember this! We vacationed here growing up!" + NEXT_PAGE + "A door appears!";
+    }
+
+    // The Eat button. Only Green Paint can be eaten, and it kills you. Nothing else changes,
+    // so Continue can put you right back where you were.
+    public String eat(String itemName) {
+        if (!hasItem(itemName)) {
+            return "Pick an item you're holding first.";
+        }
+        if (!itemName.equals("Green Paint")) {
+            return "You can't eat that.";
+        }
+        gameState = POISONED;
+        return "MMMmm.. Yummy" + NEXT_PAGE + "You died";
+    }
+
+    // Continue after a death: back to playing, with the room, items and puzzles just as they were.
+    public void revive() {
+        if (isDead()) {
+            gameState = PLAYING;
+        }
     }
 }

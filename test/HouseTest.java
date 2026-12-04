@@ -96,6 +96,80 @@ public class HouseTest {
         assertTrue(house.findObjective(6).isDone());
     }
 
+    // Puts the player in Room 3 (the Kitchen), as if doors 2 and 3 were already open.
+    private House houseInKitchen() {
+        House house = new House();
+        house.getRoom(2).setDoorStatus(Room.OPEN);
+        house.getRoom(3).setDoorStatus(Room.OPEN);
+        house.moveTo(2);
+        house.moveTo(3);
+        return house;
+    }
+
+    @Test
+    void onlyYellowAndBlackMakeGreenPaintAndOnlyOnce() {
+        House house = houseInKitchen();
+        house.mixColors("Red", "White");
+        assertFalse(house.hasItem("Green Paint"));
+
+        house.mixColors("Black", "Yellow");
+        assertTrue(house.hasItem("Green Paint"));
+        assertEquals("You already have Green Paint.", house.mixColors("Yellow", "Black"));
+    }
+
+    @Test
+    void canvasNeedsAllThreeSpotsInAnyOrderBeforeDoorFourAppears() {
+        House house = houseInKitchen();
+        house.mixColors("Yellow", "Black");
+        house.paintCanvasSpot(2);
+        house.paintCanvasSpot(0);
+        assertEquals(Room.HIDDEN, house.getRoom(4).getDoorStatus());
+
+        house.paintCanvasSpot(1);
+        assertEquals(Room.LOCKED, house.getRoom(4).getDoorStatus());
+        assertTrue(house.findObjective(3).isDone());
+    }
+
+    @Test
+    void paintingTheSameSpotTwiceDoesNotCountTwice() {
+        House house = houseInKitchen();
+        house.mixColors("Yellow", "Black");
+        house.paintCanvasSpot(0);
+        house.paintCanvasSpot(0);
+        house.paintCanvasSpot(0);
+        assertEquals(1, house.getPaintedSpotCount());
+        assertEquals(Room.HIDDEN, house.getRoom(4).getDoorStatus());
+    }
+
+    @Test
+    void finishedCanvasCannotRewardTwice() {
+        House house = houseInKitchen();
+        house.mixColors("Yellow", "Black");
+        for (int i = 0; i < 3; i++) {
+            house.useItemOn("Green Paint", "Canvas");
+        }
+        int cluesBefore = house.getFoundClues().size();
+        assertEquals("Completed", house.useItemOn("Green Paint", "Canvas"));
+        assertEquals("Completed", house.mixColors("Yellow", "Black"));
+        assertEquals(3, house.getPaintedSpotCount());
+        assertEquals(cluesBefore, house.getFoundClues().size());
+    }
+
+    @Test
+    void eatingGreenPaintKillsYouAndReviveKeepsEverything() {
+        House house = houseInKitchen();
+        house.mixColors("Yellow", "Black");
+        house.useItemOn("Green Paint", "Canvas");
+        house.eat("Green Paint");
+        assertTrue(house.isDead());
+
+        house.revive();
+        assertEquals(House.PLAYING, house.getGameState());
+        assertTrue(house.hasItem("Green Paint"));
+        assertEquals(1, house.getPaintedSpotCount());
+        assertEquals(3, house.getCurrentRoom().getNumber());
+    }
+
     @Test
     void doorStatusIgnoresUnknownValues() {
         Room room = new Room(3, "The Kitchen", "A kitchen.");

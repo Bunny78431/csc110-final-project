@@ -30,10 +30,11 @@ public class GameWindow extends JFrame {
 
     private House house;
     private String afterStory;
-    // True after being shot, so the next game starts with "weird fuzzy feeling".
-    private boolean wasShot;
+    // True after any death, so Continue starts with "weird fuzzy feeling". New Game clears it.
+    private boolean justDied;
     private CardLayout cards;
     private JPanel screens;
+    private StartPanel startPanel;
     private StoryPanel storyPanel;
     private RoomPanel roomPanel;
     private NavigationPanel navigationPanel;
@@ -41,6 +42,7 @@ public class GameWindow extends JFrame {
     public GameWindow() {
         super("Hidden in the Colors");
         house = new House();
+        startPanel = new StartPanel(this);
         storyPanel = new StoryPanel(this);
         roomPanel = new RoomPanel(this);
         navigationPanel = new NavigationPanel(this);
@@ -48,7 +50,7 @@ public class GameWindow extends JFrame {
         // BEYOND CSC110: CardLayout stacks the screens like a deck of cards and shows one at a time.
         cards = new CardLayout();
         screens = new JPanel(cards);
-        screens.add(new StartPanel(this), "start");
+        screens.add(startPanel, "start");
         screens.add(storyPanel, "story");
         screens.add(buildGameScreen(), "game");
         add(screens);
@@ -75,10 +77,28 @@ public class GameWindow extends JFrame {
         return house;
     }
 
-    // New Game button: a fresh House, then the intro story.
+    // New Game button: a fresh House, then the intro story. A clean start, so no "fuzzy feeling".
     public void startNewGame() {
         house = new House();
+        justDied = false;
         showStory(INTRO, "Click the screen to enter the house", NEXT_GAME);
+    }
+
+    // Continue button: the same House as before the death, back to playing.
+    // (Until saving is built, this only works while the app stays open.)
+    public void continueGame() {
+        house.revive();
+        showGame();
+        if (justDied) {
+            justDied = false;
+            showResult("This house gives me a weird fuzzy feeling");
+        }
+    }
+
+    // Shows the start screen. Continue is only clickable if the player just died.
+    private void showStartScreen() {
+        startPanel.setContinueEnabled(house.isDead());
+        cards.show(screens, "start");
     }
 
     private void showStory(String story, String hint, String next) {
@@ -90,13 +110,9 @@ public class GameWindow extends JFrame {
     // Called when the player clicks a story screen.
     public void storyClicked() {
         if (afterStory.equals(NEXT_START)) {
-            cards.show(screens, "start");
+            showStartScreen();
         } else {
             showGame();
-            if (wasShot) {
-                wasShot = false;
-                showResult("This house gives me a weird fuzzy feeling");
-            }
         }
     }
 
@@ -106,16 +122,16 @@ public class GameWindow extends JFrame {
     }
 
     // Every game button ends here: show what happened in a pop-up (if there's anything to say),
-    // then go back to the start screen if you were shot, show the ending if you escaped, or redraw the room.
+    // then go back to the start screen if you died, show the ending if you escaped, or redraw the room.
     public void showResult(String message) {
         if (!message.equals("")) {
             // setVisible(true) waits here until the player clicks through every page.
             new MessageDialog(this, message).setVisible(true);
         }
-        if (house.getGameState().equals(House.SHOT)) {
-            // New Game will make a brand-new House (D12).
-            wasShot = true;
-            cards.show(screens, "start");
+        if (house.isDead()) {
+            // New Game makes a brand-new House (D12); Continue keeps this one.
+            justDied = true;
+            showStartScreen();
         } else if (house.getGameState().equals(House.ESCAPED)) {
             showStory(ENDING, "The End. Click to go back to the start screen", NEXT_START);
         } else {

@@ -27,13 +27,15 @@
   message naming the letter. A guess that isn't exactly 3 letters, or isn't a real word from a small word list, is also rejected. Solving it reveals the door and the **Master Key**.
 - **Doors:** a door appears only after that room's puzzle is solved. The Master Key opens doors 2–5.
 - **Front door:** until door 2 is opened, the player can leave → "You have been shot on sight" pop-up → OK → start screen → New Game starts a brand
-  new game and shows "This house gives me a weird fuzzy feeling". Opening door 2 locks the front door ("Front door status: Locked").
+  new game, or Continue goes back with "This house gives me a weird fuzzy feeling" (D30). Opening door 2 locks the front door ("Front door status: Locked").
   After that it needs the **Master Key and the Heart Key**.
 - **Neon ink (Room 2):** the ink and brush are picked up together. Painting the woman's painting reveals "1989" and door 3 (one time
   only). Other paintings → "Nothing happened". Things that aren't paintings → "No result".
 - **Color mixing (Room 3):** the player picks 2 colors from black, yellow, white, red. Yellow + black = green. Any other mix →
-  "Don't do that again. Don't ever do that again". Using green on the canvas takes 3 clicks ("Click to paint"), the only action
+  "Don't do that again. Don't ever do that again". Using green on the canvas: click each of its 3 white spots to paint it (D31), the only action
   that repeats. Finished → "I remember this!", then "We vacationed here growing up!", and door 4 appears.
+- **Eating the Green Paint (D30):** an Eat button kills the player → start screen. **Continue** (after any death) puts them back where
+  they were, paint still in hand, with the pop-up "This house gives me a weird fuzzy feeling". New Game is always a clean start (no pop-up).
 - **Shape sorting (Room 4):** 6 shapes, 6 holes. Click a shape, then click a hole. Wrong hole → ":( Wrong Shape. Try Again."
   All 6 placed → "What a creative kid" and door 5 appears. Shapes: circle, square, star, heart, triangle, trapezoid (D16).
 - **Family photo (Room 5):** when "Complete the picture 0/4" appears, the pink curtains (R1), sink and cabinet (R3) and dollhouse (R4)
@@ -55,18 +57,20 @@
 - [x] Pop-up messages that close on click (story moments + errors) — one pop-up with pages (D27)
 - [x] Puzzle 1: word puzzle with green/yellow/gray letters, blocked gray letters, real 3-letter words only (laptop typing: re-check)
 - [x] Puzzle 2: neon ink on the woman's painting
-- [ ] Puzzle 3: color mixing + click to paint
+- [x] Puzzle 3: color mixing + click to paint (clickable canvas spots, D31; plus Eat the paint + Continue, D30)
 - [ ] Puzzle 4: shape sorting
 - [ ] Puzzle 5: family photo pieces 0/4 → painting, light switch, Heart Key
 - [x] Front door: early exit ("shot on sight" + Try again) and final escape (escape checked by tests until the Heart Key exists)
 - [ ] Ending screen (the inheritance story) — screen works; text is a Claude draft for Bekah to rewrite
 - [ ] Tabs: Objectives (with the puzzle filter), Found clues, Inventory
+  - Note (Dec 3): picking up a new item must NOT change what you're holding; you keep holding the last thing you held. (The Holding drop-down already works this way; check whether the Inventory tab needs it too.)
 - [ ] Auto-save + Continue; sample save file
 ### Should (makes it good)
 - [ ] Funny, specific error messages for each kind of mistake
 ### Could (stretch)
 - [ ] Difficulty choice on New Game (replaces the plain hint button idea): **Guided** = very step-by-step objectives (easiest); **Hints** = a Hint button that gives one hint at a time (wording by me, e.g. photo hunt: "Make sure to check every room for pieces of the picture!"); **No hints** = hardest. The chosen mode must be saved too.
 - [ ] More color in the UI
+- [ ] More detail in the Room 3 canvas painting (keep the 3 clickable spots, D31)
 - [ ] Easter egg: ink on the family painting → safe key → memorabilia, plus the hidden last objective
 
 ## Build order
@@ -94,13 +98,14 @@
 | 2 | Inspect the pink curtains | A short description; nothing else changes | ☐ |
 | 3 | Guess "abc", then "ke", then "cat" | Gray letters for "abc"; "ke" rejected (not 3 letters); "cat" rejected because "a" and "c" are gray | ☐ |
 | 4 | Guess "key" | Door appears with the Master Key; objective checks off | ☐ |
-| 5 | Leave by the front door before opening door 2 | "Shot on sight" pop-up → OK → start screen → New Game → fresh Room 1 + "weird fuzzy feeling" | ☐ |
+| 5 | Leave by the front door before opening door 2 | "Shot on sight" pop-up → OK → start screen → New Game → fresh Room 1, no pop-up (Continue instead → same game + "weird fuzzy feeling") | ☐ |
 | 6 | Use the Master Key on door 2 | "Front door status: Locked", "The game begins", objective "Find your way out" | ☐ |
 | 7 | Try the front door now | Message that a second lock needs a key | ☐ |
 | 8 | Paint the Christmas tree, then the bookshelf | "Nothing happened", then "No result" | ☐ |
 | 9 | Paint the woman's painting twice | 1989 + door 3 the first time; "Completed" the second, no new reward | ☐ |
 | 10 | Mix red + white and paint the canvas | "Don't do that again. Don't ever do that again" | ☐ |
-| 11 | Mix yellow + black, click the canvas 3 times | Canvas fills; two memory pop-ups; door 4 | ☐ |
+| 11 | Mix yellow + black, click the 3 white spots on the canvas | Each spot turns green (no pop-up); then the memory pop-up and door 4 | ☐ |
+| 11b | Hold Green Paint, click Eat, then Continue | "MMMmm.. Yummy" → "You died" → start screen → Continue → same room, paint still there, "weird fuzzy feeling" | ☐ |
 | 12 | Put a shape in the wrong hole | ":( Wrong Shape. Try Again." | ☐ |
 | 13 | Find the 4 photo pieces | Counter goes 0/4 → 4/4; painting, light switch, Heart Key | ☐ |
 | 14 | Use both keys on the front door | Ending screen | ☐ |

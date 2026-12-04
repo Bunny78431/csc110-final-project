@@ -1,5 +1,5 @@
 // The first screen: the game title and the New Game / Continue / Load sample buttons.
-// Continue and Load sample stay greyed out until saving is built.
+// For now Continue only works after a death (until saving is built); Load sample stays greyed out.
 import java.awt.Font;
 import java.awt.GridBagLayout;
 import java.awt.GridLayout;
@@ -10,6 +10,7 @@ import javax.swing.SwingConstants;
 
 // BEYOND CSC110: "extends JPanel" makes StartPanel a kind of panel (inheritance).
 public class StartPanel extends JPanel {
+    private JButton continueButton;
 
     public StartPanel(GameWindow window) {
         // BEYOND CSC110: GridBagLayout with one child puts that child in the middle of the screen.
@@ -25,8 +26,9 @@ public class StartPanel extends JPanel {
         newGameButton.addActionListener(e -> window.startNewGame());
         column.add(newGameButton);
 
-        JButton continueButton = new JButton("Continue");
+        continueButton = new JButton("Continue");
         continueButton.setEnabled(false);
+        continueButton.addActionListener(e -> window.continueGame());
         column.add(continueButton);
 
         JButton sampleButton = new JButton("Load sample (Room 5)");
@@ -34,5 +36,10 @@ public class StartPanel extends JPanel {
         column.add(sampleButton);
 
         add(column);
+    }
+
+    // Greys out Continue (false) or lets the player click it (true).
+    public void setContinueEnabled(boolean enabled) {
+        continueButton.setEnabled(enabled);
     }
 }

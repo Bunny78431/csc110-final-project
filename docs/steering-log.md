@@ -127,3 +127,20 @@ You'll use these in your write-up and slides. Template:
 - **What I learned:** (not filled in: I didn't answer the check-yourself question about the order of the checks in `useFrontDoor()`)
 - **Next:** /build-feature Puzzle 3 (color mixing + click to paint). Already decided: block a second Green Paint, and say "Completed" for mixing after the canvas is done.
   Still to do: rewrite the ending text in my own words. Still to fix: manual test #3 ("abc" isn't in the word list).
+
+## Dec 3, 2026 — Puzzle 3 (color mixing + clickable canvas) and eating the Green Paint
+- **Goal:** Build Room 3's puzzle: mix yellow + black into Green Paint, then paint the canvas to reveal door 4.
+- **What I asked for:** /build-feature for Puzzle 3, as planned last session.
+- **How I steered / corrected Claude:**
+  - Added a new idea before Claude started: an **Eat** option for the Green Paint that kills you, and a **Continue** button
+    so players pick up where they left off (D30).
+  - Decided the paint stays in the inventory after Continue, and Continue works after **both** deaths, without changing how the front door works.
+  - After running the app: changed it so **only Continue** shows "This house gives me a weird fuzzy feeling", and New Game is a clean start.
+  - Rewrote the messages: "MMMmm.. Yummy" → "You died" (first tried "You have died from paint poisoning", then shortened it).
+    The memory pop-up became "I remember this! We vacationed here growing up!" → "A door appears!" on 2 pages.
+  - Asked for the canvas to be a real picture. Then said "Click to paint" pop-ups felt like "hit X and do it again",
+    so the shapes are now clicked directly (D31). Changed Claude's "needs Green Paint" wording to "You can't use this here".
+  - Asked for a pause after the last spot turns green before the memory pop-up, like the word puzzle.
+  - Asked for notes for later: picking up an item shouldn't change what you're holding (Inventory tab), and more detail in the painting (Could).
+- **What I learned:** (not filled in: I didn't answer the check-yourself questions about `canvasClicks++`, `spot < paintedSpots`, or counting down in `findSpotAt`)
+- **Next:** /build-feature Puzzle 4 (shape sorting). Still to do: rewrite the ending text. Still to fix: manual test #3 ("abc" isn't in the word list).
