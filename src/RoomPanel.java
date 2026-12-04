@@ -25,6 +25,7 @@ public class RoomPanel extends JPanel {
     private PalettePanel palettePanel;
     private CanvasPanel canvasPanel;
     private JPanel kitchenPuzzle;
+    private ShapeBoardPanel shapeBoardPanel;
 
     public RoomPanel(GameWindow window) {
         this.window = window;
@@ -105,10 +106,11 @@ public class RoomPanel extends JPanel {
         kitchenPuzzle.setBorder(BorderFactory.createEmptyBorder(0, 16, 16, 16));
         kitchenPuzzle.add(palettePanel, BorderLayout.NORTH);
         kitchenPuzzle.add(canvasPanel, BorderLayout.CENTER);
+        shapeBoardPanel = new ShapeBoardPanel(window);
         return puzzleTab;
     }
 
-    // Puts the current room's puzzle into the Room Puzzle tab. Rooms 1 and 3 have theirs so far.
+    // Puts the current room's puzzle into the Room Puzzle tab. Rooms 1, 3 and 4 have theirs so far.
     // (Room 2's puzzle is using the neon ink, so it has no puzzle panel.)
     private void showPuzzleFor(House house) {
         puzzleTab.removeAll();
@@ -120,6 +122,10 @@ public class RoomPanel extends JPanel {
             palettePanel.refresh(house);
             canvasPanel.refresh(house);
             puzzleTab.add(kitchenPuzzle, BorderLayout.CENTER);
+        } else if (roomNumber == 4) {
+            shapeBoardPanel.refresh(house);
+            // NORTH keeps the board at its own height at the top, instead of stretching to fill the tab.
+            puzzleTab.add(shapeBoardPanel, BorderLayout.NORTH);
         } else {
             puzzleTab.add(new JLabel("(This room's puzzle goes here in a later feature.)", JLabel.CENTER));
         }

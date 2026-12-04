@@ -58,7 +58,7 @@
 - [x] Puzzle 1: word puzzle with green/yellow/gray letters, blocked gray letters, real 3-letter words only (laptop typing: re-check)
 - [x] Puzzle 2: neon ink on the woman's painting
 - [x] Puzzle 3: color mixing + click to paint (clickable canvas spots, D31; plus Eat the paint + Continue, D30)
-- [ ] Puzzle 4: shape sorting
+- [x] Puzzle 4: shape sorting (drawn shapes + board with holes in a mixed order)
 - [ ] Puzzle 5: family photo pieces 0/4 → painting, light switch, Heart Key
 - [x] Front door: early exit ("shot on sight" + Try again) and final escape (escape checked by tests until the Heart Key exists)
 - [ ] Ending screen (the inheritance story) — screen works; text is a Claude draft for Bekah to rewrite

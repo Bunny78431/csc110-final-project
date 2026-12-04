@@ -144,3 +144,13 @@ You'll use these in your write-up and slides. Template:
   - Asked for notes for later: picking up an item shouldn't change what you're holding (Inventory tab), and more detail in the painting (Could).
 - **What I learned:** (not filled in: I didn't answer the check-yourself questions about `canvasClicks++`, `spot < paintedSpots`, or counting down in `findSpotAt`)
 - **Next:** /build-feature Puzzle 4 (shape sorting). Still to do: rewrite the ending text. Still to fix: manual test #3 ("abc" isn't in the word list).
+
+## Dec 3, 2026 — Puzzle 4 (shape sorting) + click-anywhere pop-ups
+- **Goal:** Build Room 4's shape sorter: click a shape, then a hole; all 6 placed → "What a creative kid" and door 5.
+- **What I asked for:** /build-feature. Claude picked Puzzle 4 (next unchecked Must).
+- **How I steered / corrected Claude:**
+  - Chose drawn shapes and a board with holes in a mixed-up order (option A) over plain name buttons.
+  - After running the app: said the board sat too far below the shapes (same problem the Wordle board had), so it now sits right under them.
+  - Asked for every pop-up to close/advance when clicking anywhere in it, not just OK or X.
+- **What I learned:** (not filled in: I didn't answer the check-yourself questions about the order of checks in `House.placeShape` or sharing one `MouseAdapter`)
+- **Next:** /build-feature Puzzle 5 (family photo pieces 0/4 → painting, light switch, Heart Key). Still to do: rewrite the ending text. Still to fix: manual test #3 ("abc" isn't in the word list).

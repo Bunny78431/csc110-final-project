@@ -176,4 +176,20 @@ public class HouseTest {
         room.setDoorStatus("Wide open");
         assertEquals(Room.HIDDEN, room.getDoorStatus());
     }
+
+    @Test
+    void sortingAllShapesRevealsDoorFiveOnlyOnce() {
+        House house = new House();
+        for (int door = 2; door <= 4; door++) {        // as if rooms 1-3 were solved and opened
+            house.getRoom(door).setDoorStatus(Room.OPEN);
+            house.moveTo(door);
+        }
+        assertEquals(":( Wrong Shape. Try Again.", house.placeShape("Star", "Heart"));
+        for (String shape : ShapeBoard.SHAPES) {
+            house.placeShape(shape, shape);
+        }
+        assertEquals(Room.LOCKED, house.getRoom(5).getDoorStatus());
+        assertTrue(house.findObjective(4).isDone());
+        assertEquals("Completed", house.placeShape("Star", "Star"));
+    }
 }

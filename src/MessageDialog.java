@@ -1,4 +1,4 @@
-// One pop-up window that shows a message one page at a time. Clicking (or pressing Enter) shows
+// One pop-up window that shows a message one page at a time. Clicking anywhere (or pressing Enter) shows
 // the next page, and the last click closes it. House marks page breaks with House.NEXT_PAGE (D27).
 import java.awt.BorderLayout;
 import java.awt.FlowLayout;
@@ -40,12 +40,15 @@ public class MessageDialog extends JDialog {
         buttonRow.add(nextButton);
         add(buttonRow, BorderLayout.SOUTH);
 
-        // BEYOND CSC110: a MouseAdapter listens for mouse clicks; clicking the text also goes to the next page.
-        textArea.addMouseListener(new MouseAdapter() {
-            public void mouseClicked(MouseEvent e) {
+        // BEYOND CSC110: a MouseAdapter listens for the mouse. Pressing anywhere in the pop-up (the text
+        // or the strip around the button) goes to the next page, just like the button does.
+        MouseAdapter clickAnywhere = new MouseAdapter() {
+            public void mousePressed(MouseEvent e) {
                 nextPage();
             }
-        });
+        };
+        textArea.addMouseListener(clickAnywhere);
+        buttonRow.addMouseListener(clickAnywhere);
         // The "default button" is pressed when the player hits Enter.
         getRootPane().setDefaultButton(nextButton);
 

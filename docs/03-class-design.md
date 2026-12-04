@@ -256,7 +256,7 @@ Its only saved state is the list of past guesses. Blocked letters are re-calcula
 | `paintCanvasSpot(int spot)` | Needs Green Paint in room 3. Paints one blank spot (no message). Last spot: clue, door 4 `LOCKED`, objective 3 done (D31) |
 | `eat(String itemName)` | Only Green Paint can be eaten → `gameState = POISONED` (D30). Nothing else changes |
 | `isDead()`, `revive()` | Dead = `SHOT` or `POISONED`. `revive()` sets `PLAYING` again for Continue; the room, items and puzzles stay the same (D30) |
-| `placeShape(String shape, String hole)` | Passes to `shapeBoard`. Wrong → ":( Wrong Shape. Try Again." Complete → door 5 `LOCKED` |
+| `placeShape(String shape, String hole)` | Only in room 4. Passes to `shapeBoard`. Wrong → ":( Wrong Shape. Try Again." Right but not last → `""` (no pop-up). Last → "What a creative kid", door 5 `LOCKED`, objective 4 done. Already complete → "Completed" |
 | `search(String objectName)` | Photo pieces. Works only once objective 5 is revealed. Any object without a piece → "nothing here", no change. At 4/4: adds the **Family painting** room object to room 5 (it does not exist before, D24), the May 10th 1989 clue, and the Heart Key |
 | `useFrontDoor()` | Unlocked → `gameState = SHOT`. Locked + both keys → `ESCAPED`. Locked otherwise → "second lock" message |
 | `toSaveLines()` | Turns the whole game into lines of text (see below) |
@@ -291,7 +291,7 @@ Its only saved state is the list of past guesses. Blocked letters are re-calcula
 | `WordPuzzlePanel` | On-screen keyboard (ENTER / DEL) and laptop keys + colored letter board, inside the Room Puzzle tab (D23). The typed guess lives here until Enter |
 | `PalettePanel` | The 4 color buttons. The first pick lives here until the second |
 | `CanvasPanel` | Room 3's drawn canvas under the palette. Works out which spot was clicked and calls `paintCanvasSpot(spot)`; draws painted spots green (D31) |
-| `ShapeBoardPanel` | Shapes and holes. Click a shape, then a hole |
+| `ShapeBoardPanel` | Room 4, drawn: the 6 loose shapes on top, a wooden board below with the holes in a fixed mixed-up order (`HOLE_ORDER`). Click a shape (blue box = picked up; lives only here, D20), then a hole. Placed shapes leave the top row and fill their hole in color |
 
 ## Where the rules live
 | Rule | Class.method |

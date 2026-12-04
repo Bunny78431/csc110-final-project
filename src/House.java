@@ -21,6 +21,7 @@ public class House {
     private boolean womanPaintingDone;
     // Room 3's canvas has 3 blank spots: 0 = grass, 1 = left shrub, 2 = right shrub. True = painted green.
     private boolean[] canvasPainted;
+    private ShapeBoard shapeBoard;
 
     // Builds a brand-new game: 5 rooms, the ink on room 2's shelf, objective 1 showing.
     public House() {
@@ -34,6 +35,7 @@ public class House {
         wordPuzzle = new WordPuzzle();
         womanPaintingDone = false;
         canvasPainted = new boolean[3];
+        shapeBoard = new ShapeBoard();
         buildRooms();
         buildObjectives();
     }
@@ -119,6 +121,10 @@ public class House {
 
     public WordPuzzle getWordPuzzle() {
         return wordPuzzle;
+    }
+
+    public ShapeBoard getShapeBoard() {
+        return shapeBoard;
     }
 
     public ArrayList<String> getFoundClues() {
@@ -379,6 +385,26 @@ public class House {
         getRoom(4).setDoorStatus(Room.LOCKED);
         findObjective(3).complete();
         return "I remember this! We vacationed here growing up!" + NEXT_PAGE + "A door appears!";
+    }
+
+    // Room 4 puzzle: put a shape in a hole. The last right shape shows door 5.
+    // A right shape that isn't the last one returns "" (no pop-up; the board just redraws).
+    public String placeShape(String shape, String hole) {
+        if (currentRoom != 4) {
+            return "The shape sorter is in the Child's Room.";
+        }
+        if (shapeBoard.isComplete()) {
+            return "Completed";
+        }
+        if (!shapeBoard.placeShape(shape, hole)) {
+            return ":( Wrong Shape. Try Again.";
+        }
+        if (!shapeBoard.isComplete()) {
+            return "";
+        }
+        getRoom(5).setDoorStatus(Room.LOCKED);
+        findObjective(4).complete();
+        return "What a creative kid" + NEXT_PAGE + "A door appears!";
     }
 
     // The Eat button. Only Green Paint can be eaten, and it kills you. Nothing else changes,
