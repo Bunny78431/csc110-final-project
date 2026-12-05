@@ -26,6 +26,8 @@ public class RoomPanel extends JPanel {
     private CanvasPanel canvasPanel;
     private JPanel kitchenPuzzle;
     private ShapeBoardPanel shapeBoardPanel;
+    private JTabbedPane tabs;
+    private int shownRoomNumber;   // the room on screen last time, so we know when the player moved
 
     public RoomPanel(GameWindow window) {
         this.window = window;
@@ -34,7 +36,7 @@ public class RoomPanel extends JPanel {
         add(buildTop(), BorderLayout.NORTH);
 
         // BEYOND CSC110: JTabbedPane shows one tab at a time; it's built once so it remembers the open tab.
-        JTabbedPane tabs = new JTabbedPane();
+        tabs = new JTabbedPane();
         tabs.addTab("In this room", buildThingsTab());
         tabs.addTab("Room Puzzle", buildPuzzleTab());
         add(tabs, BorderLayout.CENTER);
@@ -136,6 +138,11 @@ public class RoomPanel extends JPanel {
     // Redraws everything from the House, so the screen always matches the game.
     public void refresh(House house) {
         Room room = house.getCurrentRoom();
+        // Entering a different room always opens the "In this room" tab first (D34).
+        if (room.getNumber() != shownRoomNumber) {
+            tabs.setSelectedIndex(0);
+            shownRoomNumber = room.getNumber();
+        }
         nameLabel.setText("Room " + room.getNumber() + ": " + room.getName());
         descriptionArea.setText(room.getDescription());
 

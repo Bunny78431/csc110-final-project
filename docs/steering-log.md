@@ -175,3 +175,18 @@ You'll use these in your write-up and slides. Template:
 - **Next:** /build-feature: Go buttons for every open room (jump straight to Room 1) + "In this room" as the default tab
   when entering a room (D34, plan already agreed). Then: short replies in a message line.
   Still to do: rewrite the ending text. Still to fix: manual test #3 ("abc" isn't in the word list).
+
+## Dec 4, 2026 — Go to any open room (D34) + 2-page Wordle message
+- **Goal:** Make moving through rooms easier before building the tabs.
+- **What I asked for:** Claude proposed the tabs feature next; I asked to first fix moving between rooms
+  (the D34 plan from last session): Go buttons for every open room, and "In this room" as the default tab.
+- **How I steered / corrected Claude:**
+  - Put the tabs feature on hold to do the room-movement fix first.
+  - Asked for a "A key is revealed" message after the Wordle. Claude added a line under the board; after running
+    it I found the board grew oddly and decided I didn't want text there. I realized what I really wanted was the
+    existing "A door appears! A key hangs above the lock" pop-up split into 2 click pages, so Claude removed the line and split it.
+- **What I learned:** (not filled in: I didn't answer the check-yourself questions about `canReach` starting at door 2,
+  or why splitting the pop-up only needed a String change)
+- **Next:** /build-feature tabs (Objectives with filter, Found clues, Inventory). Open questions: move Holding + Eat into
+  the Inventory tab or not; do hidden puzzles count as Unsolved. Later: short replies in a message line (Go still shows a pop-up).
+  Still to do: rewrite the ending text. Still to fix: manual test #3 ("abc" isn't in the word list).

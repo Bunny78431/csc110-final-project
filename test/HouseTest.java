@@ -12,6 +12,17 @@ public class HouseTest {
     }
 
     @Test
+    void canJumpToAnyOpenRoomButNotAHiddenOne() {
+        House house = houseInKitchen();        // doors 2 and 3 open, standing in room 3
+        house.getRoom(5).setDoorStatus(Room.OPEN);   // pretend door 5 is open but door 4 is not
+        house.moveTo(5);                       // can't skip past door 4
+        assertEquals(3, house.getCurrentRoom().getNumber());
+
+        house.moveTo(1);                       // straight back to room 1
+        assertEquals(1, house.getCurrentRoom().getNumber());
+    }
+
+    @Test
     void unlockingDoorTwoNeedsMasterKeyAndLocksFrontDoor() {
         House house = new House();
         house.getRoom(2).setDoorStatus(Room.LOCKED);   // as if the word puzzle were solved

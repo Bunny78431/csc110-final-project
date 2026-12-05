@@ -245,12 +245,12 @@ Its only saved state is the list of past guesses. Blocked letters are re-calcula
 |---|---|
 | `House()` constructor | Builds a brand-new game: 5 rooms with their objects, Neon Ink and Brush on room 2's shelf, objective 1 revealed |
 | `getCurrentRoom()`, `getRoom(int)`, `getRoomCount()`, `findObjective(int id)`, `getInventory()`, `isFrontDoorLocked()`, `getFoundClues()`, `getGameState()`, `getWordPuzzle()`, `getShapeBoard()`, `isCanvasSpotPainted(int)`, `getPaintedSpotCount()` | Getters for the UI |
-| `getExits()` | `ArrayList<String>` of exit buttons: previous room, next room if its door is `OPEN`, `"Front door"` in room 1 |
+| `getExits()` | `ArrayList<String>` of exit buttons: every other room whose doors are all `OPEN` (helper `canReach`, D34), `"Front door"` in room 1 |
 | `getObjectives(String filter)` | `ALL` / `SOLVED` / `UNSOLVED`, in display order: current one first, hidden next, done at the bottom |
 | `hasItem(String name)` | Loops over the inventory |
 | `getPhotoPieceCount()` | Counts "Photo Piece" items in the inventory |
 | `inspect(String objectName)` | Returns the description. Changes nothing, no save. **One exception:** the first look at the Family painting (helper `inspectFamilyPainting`) adds the Heart Key to room 5 and the May 10th 1989 clue, so that one inspect must save (D32) |
-| `moveTo(int roomNumber)` | Moves if the door between is `OPEN` |
+| `moveTo(int roomNumber)` | Moves to any room whose doors on the way are all `OPEN`, near or far (D34) |
 | `unlockDoor(int doorNumber)` | The **Unlock** button in the Navigation box (D26). Only from the room just before that door. Needs the Master Key in the inventory; sets the door `OPEN`, reveals that room's objective; door 2 also locks the front door (D22) |
 | `pickUp(String itemName)` | Room → inventory |
 | `useItemOn(String itemName, String target)` | The big one. Sends the work to a helper: `useNeonInk`, `useGreenPaint` (doors use `unlockDoor` instead) |

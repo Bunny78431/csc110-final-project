@@ -188,19 +188,29 @@ public class House {
         return false;
     }
 
-    // The exit buttons for the current room: back a room, forward if that door is open,
-    // and the front door in room 1.
+    // The exit buttons for the current room: the front door in room 1, plus every other
+    // room you can walk to (D34: jump straight to any open room, not just the next one).
     public ArrayList<String> getExits() {
         ArrayList<String> exits = new ArrayList<String>();
         if (currentRoom == 1) {
             exits.add("Front door");
-        } else {
-            exits.add("Room " + (currentRoom - 1));
         }
-        if (currentRoom < rooms.size() && getRoom(currentRoom + 1).getDoorStatus().equals(Room.OPEN)) {
-            exits.add("Room " + (currentRoom + 1));
+        for (int number = 1; number <= rooms.size(); number++) {
+            if (number != currentRoom && canReach(number)) {
+                exits.add("Room " + number);
+            }
         }
         return exits;
+    }
+
+    // A room can be reached if every door on the way to it is open (doors 2 up to that room).
+    private boolean canReach(int roomNumber) {
+        for (int door = 2; door <= roomNumber; door++) {
+            if (!getRoom(door).getDoorStatus().equals(Room.OPEN)) {
+                return false;
+            }
+        }
+        return true;
     }
 
     // ---------- Actions ----------
@@ -223,14 +233,12 @@ public class House {
         return "You don't see that here.";
     }
 
-    // You can always go back one room. Going forward needs that room's door to be open.
+    // You can walk to any room whose doors are all open, near or far (D34).
     public String moveTo(int roomNumber) {
-        boolean goingBack = roomNumber == currentRoom - 1;
-        boolean goingForward = roomNumber == currentRoom + 1;
-        if (roomNumber < 1 || roomNumber > rooms.size() || (!goingBack && !goingForward)) {
+        if (roomNumber < 1 || roomNumber > rooms.size() || roomNumber == currentRoom) {
             return "You can't get there from here.";
         }
-        if (goingForward && !getRoom(roomNumber).getDoorStatus().equals(Room.OPEN)) {
+        if (!canReach(roomNumber)) {
             return "That door isn't open.";
         }
         currentRoom = roomNumber;
@@ -276,7 +284,7 @@ public class House {
         getRoom(2).setDoorStatus(Room.LOCKED);
         getRoom(1).addItem(new Item("Master Key", "A heavy brass key. It opens every inside door."));
         findObjective(1).complete();
-        return "A door appears! A key hangs above the lock: \"Master Key\"";
+        return "A door appears!" + NEXT_PAGE + "A key hangs above the lock: \"Master Key\"";
     }
 
     // The front door button in Room 1. Before door 2 opens, leaving gets you shot.

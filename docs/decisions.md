@@ -166,3 +166,8 @@ Newest at the bottom. Template:
 ## D33: Space also closes pop-ups
 **Decided:** (Dec 4) Space now works like Enter and clicking: next page / close. Enter stays for now.
 **Why:** Bekah found clicking every pop-up rough; a key is quicker. A bigger fix (short replies in a message line instead of pop-ups) is on the Should list.
+
+## D34: Go to any open room, and arriving opens "In this room"
+**Decided:** (Dec 4, built Dec 4) The Navigation map shows a **Go** button on every room you can reach (every door on the way is open), not just the rooms next to you, so you can jump from Room 5 straight back to Room 1. The front door's Leave/Unlock button still shows only in Room 1. Walking into a different room always switches the left side to the **In this room** tab. Staying in the same room keeps whatever tab you had open.
+**Why:** The photo hunt sends the player back to Rooms 1, 3 and 4, and clicking Go one room at a time (and then switching tabs every time) was slow.
+**Other options:** Only next-door rooms (the old rule); always reset to In this room after every action (rejected: it would kick you out of a puzzle mid-solve).
