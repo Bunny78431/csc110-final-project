@@ -2,10 +2,9 @@
 // and after every button click shows the message House returned, then redraws the game.
 import java.awt.BorderLayout;
 import java.awt.CardLayout;
+import java.awt.Dimension;
 import javax.swing.JFrame;
-import javax.swing.JLabel;
 import javax.swing.JPanel;
-import javax.swing.SwingConstants;
 
 // BEYOND CSC110: "extends JFrame" means GameWindow IS a window and gets all of JFrame's methods (inheritance).
 public class GameWindow extends JFrame {
@@ -38,14 +37,19 @@ public class GameWindow extends JFrame {
     private StoryPanel storyPanel;
     private RoomPanel roomPanel;
     private NavigationPanel navigationPanel;
+    private SidePanel sidePanel;
+    // The item picked with Hold in the Inventory tab, or "" for nothing. Picking up a new item doesn't change it.
+    private String heldItem;
 
     public GameWindow() {
         super("Hidden in the Colors");
         house = new House();
+        heldItem = "";
         startPanel = new StartPanel(this);
         storyPanel = new StoryPanel(this);
         roomPanel = new RoomPanel(this);
         navigationPanel = new NavigationPanel(this);
+        sidePanel = new SidePanel(this);
 
         // BEYOND CSC110: CardLayout stacks the screens like a deck of cards and shows one at a time.
         cards = new CardLayout();
@@ -55,17 +59,18 @@ public class GameWindow extends JFrame {
         screens.add(buildGameScreen(), "game");
         add(screens);
 
-        setSize(1050, 700);
+        setSize(1120, 700);
         setLocationRelativeTo(null);
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
     }
 
-    // Left: the room and its puzzle. Right: navigation on top, the tabs (later) below.
+    // Left: the room and its puzzle. Right: navigation on top, the Objectives / Found clues / Inventory tabs below.
     private JPanel buildGameScreen() {
         JPanel rightSide = new JPanel(new BorderLayout());
         rightSide.add(navigationPanel, BorderLayout.NORTH);
-        rightSide.add(new JLabel("(Objectives / Found clues / Inventory tabs come later)", SwingConstants.CENTER),
-                BorderLayout.CENTER);
+        rightSide.add(sidePanel, BorderLayout.CENTER);
+        // A fixed width for the right side; the room on the left gets whatever is left over.
+        rightSide.setPreferredSize(new Dimension(460, 0));
 
         JPanel game = new JPanel(new BorderLayout());
         game.add(roomPanel, BorderLayout.CENTER);
@@ -77,9 +82,20 @@ public class GameWindow extends JFrame {
         return house;
     }
 
+    public String getHeldItem() {
+        return heldItem;
+    }
+
+    // The Hold button in the Inventory tab.
+    public void holdItem(String itemName) {
+        heldItem = itemName;
+        refresh();
+    }
+
     // New Game button: a fresh House, then the intro story. A clean start, so no "fuzzy feeling".
     public void startNewGame() {
         house = new House();
+        heldItem = "";
         justDied = false;
         showStory(INTRO, "Click the screen to enter the house", NEXT_GAME);
     }
@@ -139,9 +155,10 @@ public class GameWindow extends JFrame {
         }
     }
 
-    // Redraws the room and navigation from the House. Public so a puzzle can redraw before a delayed pop-up.
+    // Redraws the room, navigation and tabs from the House. Public so a puzzle can redraw before a delayed pop-up.
     public void refresh() {
         roomPanel.refresh(house);
         navigationPanel.refresh(house);
+        sidePanel.refresh(house);
     }
 }

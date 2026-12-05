@@ -53,7 +53,7 @@
 - [ ] Start screen (New Game / Continue / Load sample) and intro story screen — New Game + intro done; Continue / Load sample wait for saving
 - [x] Room panel: description, things to inspect, exit buttons (exits are the Navigation map, D26)
 - [x] Inspect anything → short description
-- [ ] Pick up items → Inventory tab — picking up works; the Inventory tab comes with the tabs feature
+- [x] Pick up items → Inventory tab (Hold + Look per item, D35)
 - [ ] Use an item on a thing (keys on doors, ink on paintings, paint on canvas) — Use button + Holding box done; keys use Unlock (D26); paint on canvas comes with Puzzle 3
 - [x] Pop-up messages that close on click (story moments + errors) — one pop-up with pages (D27)
 - [x] Puzzle 1: word puzzle with green/yellow/gray letters, blocked gray letters, real 3-letter words only (laptop typing: re-check)
@@ -63,8 +63,8 @@
 - [x] Puzzle 5: family photo pieces 0/4 → painting, light switch, Heart Key
 - [x] Front door: early exit ("shot on sight" + Try again) and final escape (escape checked by tests until the Heart Key exists)
 - [ ] Ending screen (the inheritance story) — screen works; text is a Claude draft for Bekah to rewrite
-- [ ] Tabs: Objectives (with the puzzle filter), Found clues, Inventory
-  - Note (Dec 3): picking up a new item must NOT change what you're holding; you keep holding the last thing you held. (The Holding drop-down already works this way; check whether the Inventory tab needs it too.)
+- [x] Tabs: Objectives (with the puzzle filter), Found clues, Inventory (D35)
+  - Note (Dec 3): picking up a new item must NOT change what you're holding. Done: only Hold changes it.
 - [ ] Auto-save + Continue; sample save file
 ### Should (makes it good)
 - [ ] Short replies ("Nothing here.", "You picked up X", inspect text, photo pieces) show in a message line under the room description instead of a pop-up; pop-ups stay for story moments, new doors and deaths (Bekah, Dec 4: clicking a pop-up for every search felt unnatural)
@@ -74,6 +74,7 @@
 - [ ] More color in the UI
 - [ ] More detail in the Room 3 canvas painting (keep the 3 clickable spots, D31)
 - [ ] Easter egg: ink on the family painting → safe key → memorabilia, plus the hidden last objective
+- [ ] Rework picking up and using items: right now only the Neon Ink and Green Paint must be held to use (Green Paint since Dec 4). The other items (Master Key, photo pieces, Heart Key) work straight from the inventory without being held (Bekah, Dec 4)
 
 ## Build order
 | When | Build | Done? |

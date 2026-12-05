@@ -1,6 +1,7 @@
 // Tests the core House rules: doors, moving between rooms, and the Master Key.
 import static org.junit.jupiter.api.Assertions.*;
 import org.junit.jupiter.api.Test;
+import java.util.ArrayList;
 
 public class HouseTest {
 
@@ -52,7 +53,7 @@ public class HouseTest {
         House house = houseInGalleryWithInk();
         house.useItemOn("Neon Ink and Brush", "Woman's painting");
         assertEquals(Room.LOCKED, house.getRoom(3).getDoorStatus());
-        assertTrue(house.getFoundClues().contains("1989"));
+        assertTrue(house.getFoundClues().contains("1989: glowing in neon ink across the woman's painting"));
         assertTrue(house.findObjective(2).isDone());
     }
 
@@ -132,22 +133,34 @@ public class HouseTest {
     void canvasNeedsAllThreeSpotsInAnyOrderBeforeDoorFourAppears() {
         House house = houseInKitchen();
         house.mixColors("Yellow", "Black");
-        house.paintCanvasSpot(2);
-        house.paintCanvasSpot(0);
+        house.paintCanvasSpot("Green Paint", 2);
+        house.paintCanvasSpot("Green Paint", 0);
         assertEquals(Room.HIDDEN, house.getRoom(4).getDoorStatus());
 
-        house.paintCanvasSpot(1);
+        house.paintCanvasSpot("Green Paint", 1);
         assertEquals(Room.LOCKED, house.getRoom(4).getDoorStatus());
         assertTrue(house.findObjective(3).isDone());
+    }
+
+    @Test
+    void canvasOnlyGetsPaintedWhileHoldingGreenPaint() {
+        House house = houseInKitchen();
+        house.mixColors("Yellow", "Black");            // the paint is in the inventory...
+        house.paintCanvasSpot("", 0);                  // ...but your hands are empty
+        house.paintCanvasSpot("Neon Ink", 0);          // ...or holding the wrong thing
+        assertEquals(0, house.getPaintedSpotCount());
+
+        house.paintCanvasSpot("Green Paint", 0);
+        assertEquals(1, house.getPaintedSpotCount());
     }
 
     @Test
     void paintingTheSameSpotTwiceDoesNotCountTwice() {
         House house = houseInKitchen();
         house.mixColors("Yellow", "Black");
-        house.paintCanvasSpot(0);
-        house.paintCanvasSpot(0);
-        house.paintCanvasSpot(0);
+        house.paintCanvasSpot("Green Paint", 0);
+        house.paintCanvasSpot("Green Paint", 0);
+        house.paintCanvasSpot("Green Paint", 0);
         assertEquals(1, house.getPaintedSpotCount());
         assertEquals(Room.HIDDEN, house.getRoom(4).getDoorStatus());
     }
@@ -277,6 +290,17 @@ public class HouseTest {
     }
 
     @Test
+    void investigateTheNoiseShowsAfterPhotoAndIsDoneByTheLightSwitch() {
+        House house = houseWithAllPhotoPieces();       // the 4th piece makes the "something fell" noise
+        assertTrue(house.findObjective(8).isRevealed());
+        assertFalse(house.findObjective(8).isDone());
+
+        house.moveTo(5);
+        house.flipLightSwitch();
+        assertTrue(house.findObjective(8).isDone());
+    }
+
+    @Test
     void inspectingFamilyPaintingRevealsKeyAndDateOnce() {
         House house = houseWithAllPhotoPieces();
         house.moveTo(5);
@@ -288,6 +312,34 @@ public class HouseTest {
         assertNotNull(house.getRoom(5).findItem("Heart Key"));
         assertEquals(1, house.getRoom(5).getItems().size());    // only one Heart Key
         assertEquals(cluesBefore + 1, house.getFoundClues().size());
-        assertTrue(house.getFoundClues().contains("May 10th, 1989"));
+        assertTrue(house.getFoundClues().contains("May 10th, 1989: the date on the family painting"));
+    }
+
+    @Test
+    void objectivesListPutsCurrentFirstThenHiddenThenDone() {
+        House house = new House();
+        house.findObjective(1).complete();     // as if the Wordle were solved
+        house.findObjective(2).reveal();       // and door 2 opened
+
+        ArrayList<Objective> list = house.getObjectives(House.ALL);
+        assertEquals(8, list.size());
+        assertEquals(2, list.get(0).getId());               // the current one on top
+        assertFalse(list.get(1).isRevealed());              // then the hidden placeholders
+        assertEquals(1, list.get(list.size() - 1).getId()); // the done one at the bottom
+    }
+
+    @Test
+    void solvedAndUnsolvedFiltersOnlyShowRevealedPuzzles() {
+        House house = new House();
+        house.findObjective(1).complete();
+        house.findObjective(2).reveal();
+
+        ArrayList<Objective> solved = house.getObjectives(House.SOLVED);
+        assertEquals(1, solved.size());
+        assertEquals(1, solved.get(0).getId());
+
+        ArrayList<Objective> unsolved = house.getObjectives(House.UNSOLVED);
+        assertEquals(1, unsolved.size());                   // hidden puzzles stay out
+        assertEquals(2, unsolved.get(0).getId());
     }
 }

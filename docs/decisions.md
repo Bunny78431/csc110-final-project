@@ -171,3 +171,8 @@ Newest at the bottom. Template:
 **Decided:** (Dec 4, built Dec 4) The Navigation map shows a **Go** button on every room you can reach (every door on the way is open), not just the rooms next to you, so you can jump from Room 5 straight back to Room 1. The front door's Leave/Unlock button still shows only in Room 1. Walking into a different room always switches the left side to the **In this room** tab. Staying in the same room keeps whatever tab you had open.
 **Why:** The photo hunt sends the player back to Rooms 1, 3 and 4, and clicking Go one room at a time (and then switching tabs every time) was slow.
 **Other options:** Only next-door rooms (the old rule); always reset to In this room after every action (rejected: it would kick you out of a puzzle mid-solve).
+
+## D35: The Inventory tab picks the held item (the Holding drop-down is gone)
+**Decided:** (Dec 4, built Dec 4) Each item in the Inventory tab has **Hold** (make it the item you're holding) and **Look** (read its description) buttons. The Inventory tab also has the **Holding:** line and the **Eat** button. The "In this room" tab now just shows "Holding: X". Picking up a new item never changes what you're holding. The held item lives in `GameWindow`, not `House`, because it's a screen choice, not a game rule.
+**Why:** The Holding drop-down was a stand-in from Dec 2 until the Inventory tab existed. Bekah picked option A: move it, matching the prototype.
+**Other options:** Keep the drop-down and have Hold set it too (B); keep only the drop-down and make the Inventory tab a plain list (C).

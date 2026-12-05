@@ -6,7 +6,6 @@ import java.awt.Font;
 import java.awt.GridLayout;
 import javax.swing.BorderFactory;
 import javax.swing.JButton;
-import javax.swing.JComboBox;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.JScrollPane;
@@ -18,7 +17,7 @@ public class RoomPanel extends JPanel {
     private GameWindow window;
     private JLabel nameLabel;
     private JTextArea descriptionArea;
-    private JComboBox<String> holdingBox;
+    private JLabel holdingLabel;
     private JPanel thingsPanel;
     private JPanel puzzleTab;
     private WordPuzzlePanel wordPuzzlePanel;
@@ -39,6 +38,7 @@ public class RoomPanel extends JPanel {
         tabs = new JTabbedPane();
         tabs.addTab("In this room", buildThingsTab());
         tabs.addTab("Room Puzzle", buildPuzzleTab());
+        TabStyle.highlightOpenTab(tabs);
         add(tabs, BorderLayout.CENTER);
     }
 
@@ -58,46 +58,25 @@ public class RoomPanel extends JPanel {
         return top;
     }
 
-    // The "Holding:" box on top, then one row per thing. The scroll pane adds a scroll bar if the list gets long.
+    // The "Holding:" line on top, then one row per thing. The scroll pane adds a scroll bar if the list gets long.
     private JScrollPane buildThingsTab() {
-        // BEYOND CSC110: JComboBox is a drop-down list. <String> means it holds Strings, like ArrayList<String>.
-        // It's a stand-in: later the Inventory tab will choose the held item instead.
-        holdingBox = new JComboBox<String>();
-        JPanel holdingRow = new JPanel(new BorderLayout(10, 0));
-        holdingRow.setBorder(BorderFactory.createEmptyBorder(2, 6, 8, 6));
-        holdingRow.add(new JLabel("Holding:"), BorderLayout.WEST);
-        holdingRow.add(holdingBox, BorderLayout.CENTER);
-        // Eat lives here for now; it moves to the Inventory tab with the Holding box later.
-        holdingRow.add(makeButton("", "Eat"), BorderLayout.EAST);
+        holdingLabel = new JLabel();
+        TabStyle.makeHoldingBar(holdingLabel);
 
         thingsPanel = new JPanel(new GridLayout(0, 1, 0, 4));
-        JPanel holder = new JPanel(new BorderLayout());
-        holder.add(holdingRow, BorderLayout.NORTH);
+        JPanel holder = new JPanel(new BorderLayout(0, 10));
+        holder.add(holdingLabel, BorderLayout.NORTH);
         holder.add(thingsPanel, BorderLayout.CENTER);
         JPanel top = new JPanel(new BorderLayout());
         top.add(holder, BorderLayout.NORTH);
         return new JScrollPane(top);
     }
 
-    // Refills the Holding box from the inventory and keeps the same item chosen if you still have it.
-    private void refreshHoldingBox(House house) {
-        String held = getHeldItem();
-        holdingBox.removeAllItems();
-        for (Item item : house.getInventory()) {
-            holdingBox.addItem(item.getName());
-        }
-        if (house.hasItem(held)) {
-            holdingBox.setSelectedItem(held);
-        }
-    }
-
-    // The name of the chosen item, or "" if you aren't holding anything.
-    private String getHeldItem() {
-        Object selected = holdingBox.getSelectedItem();
-        if (selected == null) {
-            return "";
-        }
-        return selected.toString();
+    // Shows what you're holding (chosen with Hold in the Inventory tab). Hidden when your hands are empty.
+    private void refreshHoldingLabel() {
+        String held = window.getHeldItem();
+        holdingLabel.setText("Holding: " + held);
+        holdingLabel.setVisible(!held.equals(""));
     }
 
     private JPanel buildPuzzleTab() {
@@ -114,14 +93,16 @@ public class RoomPanel extends JPanel {
         return puzzleTab;
     }
 
-    // Puts the current room's puzzle into the Room Puzzle tab. Rooms 1, 3 and 4 have theirs so far.
-    // (Room 2's puzzle is using the neon ink, so it has no puzzle panel.)
+    // Puts the current room's puzzle into the Room Puzzle tab. Rooms 1, 3 and 4 have a puzzle panel.
+    // Room 2's puzzle is using the neon ink, and room 5's is the photo hunt, so they only get a note.
     private void showPuzzleFor(House house) {
         puzzleTab.removeAll();
         int roomNumber = house.getCurrentRoom().getNumber();
         if (roomNumber == 1) {
             wordPuzzlePanel.refresh(house);
             puzzleTab.add(wordPuzzlePanel, BorderLayout.CENTER);
+        } else if (roomNumber == 2) {
+            puzzleTab.add(new JLabel("This room has no puzzle.", JLabel.CENTER));
         } else if (roomNumber == 3) {
             palettePanel.refresh(house);
             canvasPanel.refresh(house);
@@ -131,7 +112,7 @@ public class RoomPanel extends JPanel {
             // NORTH keeps the board at its own height at the top, instead of stretching to fill the tab.
             puzzleTab.add(shapeBoardPanel, BorderLayout.NORTH);
         } else {
-            puzzleTab.add(new JLabel("(This room's puzzle goes here in a later feature.)", JLabel.CENTER));
+            puzzleTab.add(new JLabel("Search the house for the missing photo pieces.", JLabel.CENTER));
         }
     }
 
@@ -146,7 +127,7 @@ public class RoomPanel extends JPanel {
         nameLabel.setText("Room " + room.getNumber() + ": " + room.getName());
         descriptionArea.setText(room.getDescription());
 
-        refreshHoldingBox(house);
+        refreshHoldingLabel();
         thingsPanel.removeAll();
         // Search buttons only show up once the photo hunt (objective 5) has started (D21).
         boolean canSearch = house.findObjective(5).isRevealed();
@@ -195,13 +176,11 @@ public class RoomPanel extends JPanel {
         if (action.equals("Inspect")) {
             window.showResult(house.inspect(name));
         } else if (action.equals("Use")) {
-            window.showResult(house.useItemOn(getHeldItem(), name));
+            window.showResult(house.useItemOn(window.getHeldItem(), name));
         } else if (action.equals("Search")) {
             window.showResult(house.search(name));
         } else if (action.equals("Flip")) {
             window.showResult(house.flipLightSwitch());
-        } else if (action.equals("Eat")) {
-            window.showResult(house.eat(getHeldItem()));
         } else {
             window.showResult(house.pickUp(name));
         }

@@ -7,6 +7,10 @@ public class House {
     public static final String SHOT = "Shot";
     public static final String POISONED = "Poisoned";
     public static final String ESCAPED = "Escaped";
+    // The Objectives tab filter (D9). SOLVED and UNSOLVED only count puzzles you've already found.
+    public static final String ALL = "All";
+    public static final String SOLVED = "Solved";
+    public static final String UNSOLVED = "Unsolved";
     // Marks where one pop-up page ends and the next begins (see MessageDialog, D27).
     public static final String NEXT_PAGE = "##";
 
@@ -102,10 +106,12 @@ public class House {
 
     private void buildObjectives() {
         objectives.add(new Objective(1, "Solve the Wordle", "Room 1 puzzle", true));
-        objectives.add(new Objective(2, "Find your way out", "Room 2 puzzle", true));
+        objectives.add(new Objective(2, "Use the ink", "Room 2 puzzle", true));
         objectives.add(new Objective(3, "Mix mix mix", "Room 3 puzzle", true));
         objectives.add(new Objective(4, "Sort the blocks", "Room 4 puzzle", true));
         objectives.add(new Objective(5, "Complete the picture 0/4", "Room 5 puzzle", true));
+        // Id 8 was added later (Dec 4), so it sits here in the list to keep the story order.
+        objectives.add(new Objective(8, "Investigate the noise", "???", false));
         objectives.add(new Objective(6, "Escape the house", "Final objective", false));
         objectives.add(new Objective(7, "???", "???", false));
         objectives.get(0).reveal();
@@ -167,6 +173,43 @@ public class House {
 
     public boolean isFrontDoorLocked() {
         return frontDoorLocked;
+    }
+
+    // The objectives in the order the Objectives tab shows them: current ones first, hidden ones next,
+    // done ones at the bottom. SOLVED / UNSOLVED keep only puzzles that are already revealed.
+    public ArrayList<Objective> getObjectives(String filter) {
+        ArrayList<Objective> current = new ArrayList<Objective>();
+        ArrayList<Objective> hidden = new ArrayList<Objective>();
+        ArrayList<Objective> done = new ArrayList<Objective>();
+        for (Objective objective : objectives) {
+            if (passesFilter(objective, filter)) {
+                if (!objective.isRevealed()) {
+                    hidden.add(objective);
+                } else if (objective.isDone()) {
+                    done.add(objective);
+                } else {
+                    current.add(objective);
+                }
+            }
+        }
+        ArrayList<Objective> result = new ArrayList<Objective>();
+        result.addAll(current);
+        result.addAll(hidden);
+        result.addAll(done);
+        return result;
+    }
+
+    private boolean passesFilter(Objective objective, String filter) {
+        if (filter.equals(ALL)) {
+            return true;
+        }
+        if (!objective.isPuzzle() || !objective.isRevealed()) {
+            return false;
+        }
+        if (filter.equals(SOLVED)) {
+            return objective.isDone();
+        }
+        return !objective.isDone();
     }
 
     // Returns the objective with this id, or null if there isn't one.
@@ -324,7 +367,7 @@ public class House {
     // (Keys aren't used here: doors have their own Unlock button, D26.)
     public String useItemOn(String itemName, String target) {
         if (!hasItem(itemName)) {
-            return "Pick an item you're holding first.";
+            return "Your hands are empty. Press Hold next to an item in the Inventory tab first.";
         }
         if (getCurrentRoom().findObject(target) == null) {
             return "You don't see that here.";
@@ -345,7 +388,7 @@ public class House {
                 return "Completed";
             }
             womanPaintingDone = true;
-            foundClues.add("1989");
+            foundClues.add("1989: glowing in neon ink across the woman's painting");
             getRoom(3).setDoorStatus(Room.LOCKED);
             findObjective(2).complete();
             return "The neon ink glows. A date appears: 1989" + NEXT_PAGE + "A door appears!";
@@ -385,17 +428,18 @@ public class House {
         while (spot < canvasPainted.length - 1 && canvasPainted[spot]) {
             spot++;
         }
-        String result = paintCanvasSpot(spot);
+        String result = paintCanvasSpot("Green Paint", spot);
         if (result.equals("")) {
             return "You painted a spot (" + getPaintedSpotCount() + "/3)";
         }
         return result;
     }
 
-    // Room 3 puzzle: clicking a blank spot on the canvas with Green Paint paints it (no message).
+    // Room 3 puzzle: clicking a blank spot on the canvas while holding Green Paint paints it (no message).
     // Spots can be painted in any order; painting the last one shows the memory and door 4.
-    public String paintCanvasSpot(int spot) {
-        if (currentRoom != 3 || !hasItem("Green Paint")) {
+    // You must be holding the Green Paint (chosen with Hold), not just carrying it.
+    public String paintCanvasSpot(String heldItem, int spot) {
+        if (currentRoom != 3 || !hasItem("Green Paint") || !heldItem.equals("Green Paint")) {
             return "You can't use this here";
         }
         if (getPaintedSpotCount() == 3) {
@@ -408,7 +452,7 @@ public class House {
         if (getPaintedSpotCount() < 3) {
             return "";
         }
-        foundClues.add("The canvas: a place the family vacationed");
+        foundClues.add("The finished canvas: the green place the family went on vacation");
         getRoom(4).setDoorStatus(Room.LOCKED);
         findObjective(3).complete();
         return "I remember this! We vacationed here growing up!" + NEXT_PAGE + "A door appears!";
@@ -438,7 +482,7 @@ public class House {
     // so Continue can put you right back where you were.
     public String eat(String itemName) {
         if (!hasItem(itemName)) {
-            return "Pick an item you're holding first.";
+            return "Your hands are empty. Press Hold next to an item in the Inventory tab first.";
         }
         if (!itemName.equals("Green Paint")) {
             return "You can't eat that.";
@@ -492,6 +536,7 @@ public class House {
     private void finishPicture() {
         getRoom(5).addObject(new RoomObject("???", "Something hangs on the wall, but it's too dark to see.", false));
         findObjective(5).complete();
+        findObjective(8).reveal();
     }
 
     // The Flip button on Room 5's light switch. After the photo is complete, the light shows
@@ -508,6 +553,7 @@ public class House {
             return "Click. Nothing happens.";
         }
         lightOn = true;
+        findObjective(8).complete();
         familiar.removeObject("???");
         familiar.addObject(new RoomObject("Family painting", "It's a family painting. In the corner: May 10th, 1989.", true));
         return "Click! The lamp flickers on.";
@@ -521,7 +567,7 @@ public class House {
         }
         paintingInspected = true;
         getRoom(5).addItem(new Item("Heart Key", "A small gold key shaped like a heart."));
-        foundClues.add("May 10th, 1989");
+        foundClues.add("May 10th, 1989: the date on the family painting");
         return painting.getDescription() + NEXT_PAGE + "A little heart-shaped key hangs from the frame.";
     }
 

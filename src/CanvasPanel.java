@@ -1,5 +1,5 @@
 // Room 3's unfinished canvas, drawn as a very basic landscape with 3 blank spots (grass and 2 shrubs).
-// Clicking a blank spot while holding Green Paint paints that spot (House.paintCanvasSpot).
+// Clicking a blank spot while holding Green Paint (chosen with Hold) paints that spot (House.paintCanvasSpot).
 import java.awt.Color;
 import java.awt.Cursor;
 import java.awt.Dimension;
@@ -33,19 +33,17 @@ public class CanvasPanel extends JPanel {
         });
     }
 
-    // No paint: "You can't use this here". With paint: a click on a spot paints it; elsewhere does nothing.
+    // Not holding the Green Paint: House explains why nothing happens. Holding it: a click on a spot
+    // paints it, and a click between the spots does nothing.
     private void canvasClicked(int x, int y) {
         House house = window.getHouse();
-        if (!house.hasItem("Green Paint")) {
-            window.showResult("You can't use this here");
-            return;
-        }
+        String held = window.getHeldItem();
         int spot = findSpotAt(x, y);
-        if (spot == -1) {
+        if (spot == -1 && held.equals("Green Paint")) {
             return;
         }
         int paintedBefore = house.getPaintedSpotCount();
-        String message = house.paintCanvasSpot(spot);
+        String message = house.paintCanvasSpot(held, spot);
         if (paintedBefore < 3 && house.getPaintedSpotCount() == 3) {
             // The last spot: redraw the whole screen first (green spot + "3/3 painted"),
             // then show the memory pop-up after a short pause.

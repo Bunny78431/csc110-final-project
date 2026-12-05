@@ -190,3 +190,21 @@ You'll use these in your write-up and slides. Template:
 - **Next:** /build-feature tabs (Objectives with filter, Found clues, Inventory). Open questions: move Holding + Eat into
   the Inventory tab or not; do hidden puzzles count as Unsolved. Later: short replies in a message line (Go still shows a pop-up).
   Still to do: rewrite the ending text. Still to fix: manual test #3 ("abc" isn't in the word list).
+
+## Dec 4, 2026 — Tabs: Objectives, Found clues, Inventory (D35)
+- **Goal:** Build the side tabs, the last big UI piece before saving.
+- **What I asked for:** The tabs feature. I picked option A: move Holding + Eat into the Inventory tab, with Hold/Look buttons for each item.
+- **How I steered / corrected Claude:**
+  - After the first run, I said the objectives looked odd. "Solve the Wordle" looked like a title, so I asked for a marker on the
+    current objective (now ▶ with a gold box). I asked for more color so you can see which tab is open. I had the "Show puzzles" and
+    "Things you've noticed so far" labels removed, and "Holding: nothing…" removed from the room tab because it was redundant.
+    I kept the check marks and the Inventory Holding line.
+  - Asked for more descriptive clues, and renamed objective 2 from "Find your way out" to "Use the ink".
+  - Found that the tabs wrapped onto 2 rows and jumped around when clicked, so they now stay in one fixed row. Asked to widen
+    the side panel, and to make the Holding line a highlighted bar (later both Holding bars match).
+  - Asked for "This room has no puzzle." in room 2, and a new objective "Investigate the noise" that is checked off by the light switch.
+  - Noticed that only the Neon Ink is really held and used, and added a Could item to rework items. Asked that Green Paint must
+    be held to paint or eat it, and that the error match the others ("You can't use this here").
+- **What I learned:** (not filled in: I didn't answer the check-yourself questions)
+- **Next:** Auto-save + Continue + sample save file (last Must item, feature freeze Dec 7). Still to do: rewrite the ending text
+  and the clue wording (Claude drafts). Still to fix: manual test #3.

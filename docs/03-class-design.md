@@ -152,7 +152,7 @@ Constants: `public static final String HIDDEN = "Hidden", LOCKED = "Locked", OPE
 
 | Fields (all private) | Type | Meaning |
 |---|---|---|
-| `id` | `int` | 1–7, its fixed spot in the story |
+| `id` | `int` | 1–8, a fixed label (8 was added later, so the list order, not the id, is the story order) |
 | `text` | `String` | e.g. `"Mix mix mix"` |
 | `placeholder` | `String` | Shown while hidden, e.g. `"Room 3 puzzle"` |
 | `puzzle` | `boolean` | Counts for the All / Solved / Unsolved filter (D9) |
@@ -171,10 +171,11 @@ The objectives, built in `House`'s constructor:
 | id | Text | Puzzle? | Revealed when | Done when |
 |---|---|---|---|---|
 | 1 | Solve the Wordle | yes | New game | Word guessed |
-| 2 | Find your way out | yes | Door 2 opened | Neon ink on the woman's painting |
+| 2 | Use the ink | yes | Door 2 opened | Neon ink on the woman's painting |
 | 3 | Mix mix mix | yes | Door 3 opened | Canvas painted (all 3 spots) |
 | 4 | Sort the blocks | yes | Door 4 opened | All 6 shapes placed |
 | 5 | Complete the picture 0/4 | yes | Door 5 opened | 4th piece found |
+| 8 | Investigate the noise | no | 4th photo piece ("You hear something fall in Room 5") | Light switch flipped on |
 | 6 | Escape the house *(OK for now, may change)* | no | Heart Key picked up | Front door opened |
 | 7 | *(Easter egg text, TBD)* | no | Easter egg only (always shows as a dark "???" placeholder until then) | Not needed to win |
 
@@ -228,8 +229,8 @@ Its only saved state is the list of past guesses. Blocked letters are re-calcula
 |---|---|---|
 | `rooms` | `ArrayList<Room>` | Rooms 1–5 (index 0 = room 1) |
 | `inventory` | `ArrayList<Item>` | Items carried |
-| `objectives` | `ArrayList<Objective>` | The 7 above |
-| `foundClues` | `ArrayList<String>` | e.g. `"1989"`, `"We vacationed here growing up!"` |
+| `objectives` | `ArrayList<Objective>` | The 8 above |
+| `foundClues` | `ArrayList<String>` | e.g. `"1989: glowing in neon ink across the woman's painting"` |
 | `currentRoom` | `int` | 1–5 |
 | `gameState` | `String` | `PLAYING`, `SHOT`, `POISONED` (ate the Green Paint, D30), or `ESCAPED`. The UI checks it after each action to switch screens |
 | `frontDoorLocked` | `boolean` | False until door 2 opens |
@@ -256,7 +257,7 @@ Its only saved state is the list of past guesses. Blocked letters are re-calcula
 | `useItemOn(String itemName, String target)` | The big one. Sends the work to a helper: `useNeonInk`, `useGreenPaint` (doors use `unlockDoor` instead) |
 | `guessWord(String guess)` | Passes to `wordPuzzle`. On solve: door 2 `LOCKED`, Master Key added to room 1, objective 1 done |
 | `mixColors(String first, String second)` | Yellow + black (either order) → Green Paint in inventory. Anything else → the funny error (D19) |
-| `paintCanvasSpot(int spot)` | Needs Green Paint in room 3. Paints one blank spot (no message). Last spot: clue, door 4 `LOCKED`, objective 3 done (D31) |
+| `paintCanvasSpot(String heldItem, int spot)` | Needs Green Paint in room 3, and you must be **holding** it (Hold button). Paints one blank spot (no message). Last spot: clue, door 4 `LOCKED`, objective 3 done (D31) |
 | `eat(String itemName)` | Only Green Paint can be eaten → `gameState = POISONED` (D30). Nothing else changes |
 | `isDead()`, `revive()` | Dead = `SHOT` or `POISONED`. `revive()` sets `PLAYING` again for Continue; the room, items and puzzles stay the same (D30) |
 | `placeShape(String shape, String hole)` | Only in room 4. Passes to `shapeBoard`. Wrong → ":( Wrong Shape. Try Again." Right but not last → `""` (no pop-up). Last → "What a creative kid", door 5 `LOCKED`, objective 4 done. Already complete → "Completed" |
@@ -285,12 +286,13 @@ Its only saved state is the list of past guesses. Blocked letters are re-calcula
 | Class | Job |
 |---|---|
 | `Main` | Starts `GameWindow` |
-| `GameWindow` (JFrame) | Holds the `House`, switches screens (start → story → game), runs `SaveFile.save` after every action except inspect, shows pop-ups |
+| `GameWindow` (JFrame) | Holds the `House` and the held item name (`heldItem`, set by Hold, D35), switches screens (start → story → game), runs `SaveFile.save` after every action except inspect, shows pop-ups |
 | `StartPanel` | New Game / Continue / Load sample. For now Continue works only after a death (D30) |
 | `StoryPanel` | One reusable "click to continue" text screen for the intro, "shot on sight", and the ending |
-| `RoomPanel` | Left side: room name + description, then two tabs: **In this room** (a **Holding:** drop-down of the inventory, a stand-in until the Inventory tab; Inspect + Use buttons per room object; Pick up button per item) and **Room Puzzle** (D26) |
+| `RoomPanel` | Left side: room name + description, then two tabs: **In this room** (a light-teal **Holding:** bar, only while holding something, D35; Inspect + Use buttons per room object; Pick up button per item) and **Room Puzzle** (D26) |
+| `TabStyle` | Static helper: keeps tabs in one fixed row, colors the open tab (teal, bold white text) on both tab bars, and styles both Holding bars (`makeHoldingBar`) |
 | `NavigationPanel` | Right side, always visible above the tabs: a map of the front door + rooms 1–5. Unopened rooms show "???", the current room is bold, rows get Leave / Unlock / Go buttons; "Front Door: Locked" once it locks (D26) |
-| `SidePanel` | The 3 tabs: Objectives (with the filter), Found clues, Inventory |
+| `SidePanel` | The 3 tabs: **Objectives** (All / Solved / Unsolved filter; current one has ▶ and a gold box, hidden dark, done with a check mark at the bottom), **Found clues**, **Inventory** (Holding line + Eat button; Hold + Look per item, D35) |
 | `MessageDialog` (JDialog) | One pop-up that shows a message page by page; pages are split at `House.NEXT_PAGE` (D27) |
 | `WordPuzzlePanel` | On-screen keyboard (ENTER / DEL) and laptop keys + colored letter board, inside the Room Puzzle tab (D23). The typed guess lives here until Enter |
 | `PalettePanel` | The 4 color buttons. The first pick lives here until the second |
@@ -339,7 +341,7 @@ SHAPE|Star
 SEARCHED|Pink curtains
 FLAG|lightOn|true
 FLAG|paintingInspected|true
-CLUE|1989
+CLUE|1989: glowing in neon ink across the woman's painting
 OBJ|2|true|true
 OBJ|3|true|false
 ```
