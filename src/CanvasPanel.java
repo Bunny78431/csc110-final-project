@@ -47,8 +47,9 @@ public class CanvasPanel extends JPanel {
         int paintedBefore = house.getPaintedSpotCount();
         String message = house.paintCanvasSpot(spot);
         if (paintedBefore < 3 && house.getPaintedSpotCount() == 3) {
-            // The last spot: show it green first, then the memory pop-up after a short pause.
-            refresh(house);
+            // The last spot: redraw the whole screen first (green spot + "3/3 painted"),
+            // then show the memory pop-up after a short pause.
+            window.refresh();
             // BEYOND CSC110: a Swing Timer waits 1500 milliseconds (1.5 s), then runs the lambda once.
             Timer pause = new Timer(1500, e -> window.showResult(message));
             pause.setRepeats(false);

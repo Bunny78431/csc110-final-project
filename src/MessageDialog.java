@@ -1,4 +1,4 @@
-// One pop-up window that shows a message one page at a time. Clicking anywhere (or pressing Enter) shows
+// One pop-up window that shows a message one page at a time. Clicking anywhere (or pressing Enter or Space) shows
 // the next page, and the last click closes it. House marks page breaks with House.NEXT_PAGE (D27).
 import java.awt.BorderLayout;
 import java.awt.FlowLayout;
@@ -31,6 +31,9 @@ public class MessageDialog extends JDialog {
         textArea.setWrapStyleWord(true);
         textArea.setFont(new Font("Serif", Font.PLAIN, 20));
         textArea.setMargin(new Insets(20, 24, 10, 24));
+        // The text can't take the keyboard focus, so the Next/OK button gets it, and a focused button
+        // is clicked by the Space bar.
+        textArea.setFocusable(false);
         add(textArea, BorderLayout.CENTER);
 
         nextButton = new JButton();

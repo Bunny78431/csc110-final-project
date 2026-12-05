@@ -141,6 +141,7 @@ Constants: `public static final String HIDDEN = "Hidden", LOCKED = "Locked", OPE
 | getters for every field | |
 | `setDoorStatus(String status)` | Only accepts the 3 constants (D14) |
 | `addObject(RoomObject o)`, `findObject(String name)` | Build the room / look one up by name (`null` if missing) |
+| `removeObject(String name)` | Only for Room 5's "???" when the light comes on (D32) |
 | `addItem(Item i)`, `removeItem(String name)`, `findItem(String name)` | Items appearing / being picked up |
 | `clearItems()` | Used only when loading a save |
 
@@ -237,6 +238,8 @@ Its only saved state is the list of past guesses. Blocked letters are re-calcula
 | `canvasPainted` | `boolean[3]` | Which canvas spots are green (0 grass, 1 left shrub, 2 right shrub), saved mid-way (D17, D31) |
 | `shapeBoard` | `ShapeBoard` | Room 4 |
 | `curtainsSearched`, `sinkSearched`, `cabinetSearched`, `dollhouseSearched` | `boolean` | Each photo piece given once |
+| `lightOn` | `boolean` | Room 5's light, turned on with the Flip button after 4/4 (D32) |
+| `paintingInspected` | `boolean` | True after the first look at the Family painting, which shows the Heart Key (D32) |
 
 | Method | Purpose |
 |---|---|
@@ -246,7 +249,7 @@ Its only saved state is the list of past guesses. Blocked letters are re-calcula
 | `getObjectives(String filter)` | `ALL` / `SOLVED` / `UNSOLVED`, in display order: current one first, hidden next, done at the bottom |
 | `hasItem(String name)` | Loops over the inventory |
 | `getPhotoPieceCount()` | Counts "Photo Piece" items in the inventory |
-| `inspect(String objectName)` | Returns the description. Changes nothing, no save |
+| `inspect(String objectName)` | Returns the description. Changes nothing, no save. **One exception:** the first look at the Family painting (helper `inspectFamilyPainting`) adds the Heart Key to room 5 and the May 10th 1989 clue, so that one inspect must save (D32) |
 | `moveTo(int roomNumber)` | Moves if the door between is `OPEN` |
 | `unlockDoor(int doorNumber)` | The **Unlock** button in the Navigation box (D26). Only from the room just before that door. Needs the Master Key in the inventory; sets the door `OPEN`, reveals that room's objective; door 2 also locks the front door (D22) |
 | `pickUp(String itemName)` | Room → inventory |
@@ -257,7 +260,8 @@ Its only saved state is the list of past guesses. Blocked letters are re-calcula
 | `eat(String itemName)` | Only Green Paint can be eaten → `gameState = POISONED` (D30). Nothing else changes |
 | `isDead()`, `revive()` | Dead = `SHOT` or `POISONED`. `revive()` sets `PLAYING` again for Continue; the room, items and puzzles stay the same (D30) |
 | `placeShape(String shape, String hole)` | Only in room 4. Passes to `shapeBoard`. Wrong → ":( Wrong Shape. Try Again." Right but not last → `""` (no pop-up). Last → "What a creative kid", door 5 `LOCKED`, objective 4 done. Already complete → "Completed" |
-| `search(String objectName)` | Photo pieces. Works only once objective 5 is revealed. Any object without a piece → "nothing here", no change. At 4/4: adds the **Family painting** room object to room 5 (it does not exist before, D24), the May 10th 1989 clue, and the Heart Key |
+| `search(String objectName)` | Photo pieces. Works only once objective 5 is revealed, on an object in the current room. Each find adds "Photo Piece n" to the inventory and updates the objective text to n/4 (helper `givePhotoPiece`). Any object without a piece, or already searched → "Nothing here.", no change. At 4/4 (helper `finishPicture`), objective 5 is done and a dark **"???"** object appears in room 5 (D32) |
+| `flipLightSwitch()` | The **Flip** button on Room 5's light switch. Before 4/4: "Click. Nothing happens." After 4/4: "Click! The lamp flickers on.", removes "???" and adds the **Family painting**. Again → "Completed" (D32) |
 | `useFrontDoor()` | Unlocked → `gameState = SHOT`. Locked + both keys → `ESCAPED`. Locked otherwise → "second lock" message |
 | `toSaveLines()` | Turns the whole game into lines of text (see below) |
 | `applySaveLines(ArrayList<String> lines)` | Sets a fresh `House` to match saved lines |
@@ -333,6 +337,8 @@ FLAG|womanPaintingDone|true
 CANVAS|true|false|false
 SHAPE|Star
 SEARCHED|Pink curtains
+FLAG|lightOn|true
+FLAG|paintingInspected|true
 CLUE|1989
 OBJ|2|true|true
 OBJ|3|true|false

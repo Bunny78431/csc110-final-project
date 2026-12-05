@@ -39,11 +39,12 @@
 - **Shape sorting (Room 4):** 6 shapes, 6 holes. Click a shape, then click a hole. Wrong hole → ":( Wrong Shape. Try Again."
   All 6 placed → "What a creative kid" and door 5 appears. Shapes: circle, square, star, heart, triangle, trapezoid (D16).
 - **Family photo (Room 5):** when "Complete the picture 0/4" appears, the pink curtains (R1), sink and cabinet (R3) and dollhouse (R4)
-  get a **Search** button (on every object, not just the 4 spots; not there before, D21). Each gives one numbered piece, once. At 4/4 a message says something fell in Room 5, and the **Family painting** appears there (no cloth is visible before, D24); the light switch shows
-  "May 10th, 1989"; the Heart Key appears.
+  get a **Search** button (on every object, not just the 4 spots; not there before, D21). Each gives one numbered piece, once. At 4/4 a message says something fell in Room 5, but there it only shows as a dark **"???"**. Flipping the
+  **light switch** turns the lamp on and the "???" becomes the **Family painting**. Inspecting the painting the first time shows the date
+  (May 10th, 1989) and the Heart Key hanging from the frame, ready to pick up (D32).
 - **Objectives tab:** hidden objectives show as dark placeholders ("Room 2 puzzle"). The current one is bold at the top. Done ones
   move to the bottom. The Easter egg objective stays blank and is not needed to win.
-- **Items are infinite use.** Inspecting things never changes the game.
+- **Items are infinite use.** Inspecting things never changes the game, except the first look at the Family painting (D32).
 - **Saving:** the game auto-saves to `data/save.txt` after every action except inspecting. The start screen offers **New Game** and
   **Continue**. A sample save in room 5 ships in `data/sample-save.txt` for the demo and the instructor.
 
@@ -59,13 +60,14 @@
 - [x] Puzzle 2: neon ink on the woman's painting
 - [x] Puzzle 3: color mixing + click to paint (clickable canvas spots, D31; plus Eat the paint + Continue, D30)
 - [x] Puzzle 4: shape sorting (drawn shapes + board with holes in a mixed order)
-- [ ] Puzzle 5: family photo pieces 0/4 → painting, light switch, Heart Key
+- [x] Puzzle 5: family photo pieces 0/4 → painting, light switch, Heart Key
 - [x] Front door: early exit ("shot on sight" + Try again) and final escape (escape checked by tests until the Heart Key exists)
 - [ ] Ending screen (the inheritance story) — screen works; text is a Claude draft for Bekah to rewrite
 - [ ] Tabs: Objectives (with the puzzle filter), Found clues, Inventory
   - Note (Dec 3): picking up a new item must NOT change what you're holding; you keep holding the last thing you held. (The Holding drop-down already works this way; check whether the Inventory tab needs it too.)
 - [ ] Auto-save + Continue; sample save file
 ### Should (makes it good)
+- [ ] Short replies ("Nothing here.", "You picked up X", inspect text, photo pieces) show in a message line under the room description instead of a pop-up; pop-ups stay for story moments, new doors and deaths (Bekah, Dec 4: clicking a pop-up for every search felt unnatural)
 - [ ] Funny, specific error messages for each kind of mistake
 ### Could (stretch)
 - [ ] Difficulty choice on New Game (replaces the plain hint button idea): **Guided** = very step-by-step objectives (easiest); **Hints** = a Hint button that gives one hint at a time (wording by me, e.g. photo hunt: "Make sure to check every room for pieces of the picture!"); **No hints** = hardest. The chosen mode must be saved too.

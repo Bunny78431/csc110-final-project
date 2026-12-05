@@ -192,4 +192,91 @@ public class HouseTest {
         assertTrue(house.findObjective(4).isDone());
         assertEquals("Completed", house.placeShape("Star", "Star"));
     }
+
+    // ---------- Puzzle 5: the photo hunt ----------
+
+    // Opens doors 2-5 so the player can walk anywhere. Starts the photo hunt (objective 5) only if asked.
+    private House houseWithAllDoorsOpen(boolean photoHuntStarted) {
+        House house = new House();
+        for (int door = 2; door <= 5; door++) {
+            house.getRoom(door).setDoorStatus(Room.OPEN);
+        }
+        if (photoHuntStarted) {
+            house.findObjective(5).reveal();
+        }
+        return house;
+    }
+
+    @Test
+    void searchGivesNothingBeforeThePhotoHuntStarts() {
+        House house = houseWithAllDoorsOpen(false);
+        house.search("Pink curtains");
+        assertEquals(0, house.getPhotoPieceCount());
+    }
+
+    @Test
+    void eachPhotoPieceIsGivenOnlyOnce() {
+        House house = houseWithAllDoorsOpen(true);
+        house.search("Pink curtains");
+        house.search("Pink curtains");
+        assertEquals(1, house.getPhotoPieceCount());
+        assertEquals("Complete the picture 1/4", house.findObjective(5).getText());
+    }
+
+    // Finds all 4 photo pieces, ending in Room 4.
+    private House houseWithAllPhotoPieces() {
+        House house = houseWithAllDoorsOpen(true);
+        house.search("Pink curtains");
+        house.moveTo(2);
+        house.moveTo(3);
+        house.search("Sink");
+        house.search("Cabinet");
+        house.moveTo(4);
+        house.search("Dollhouse");
+        return house;
+    }
+
+    @Test
+    void fourthPieceAddsOnlyADarkShapeToRoomFive() {
+        House house = houseWithAllPhotoPieces();
+        assertEquals(4, house.getPhotoPieceCount());
+        assertTrue(house.findObjective(5).isDone());
+        assertNotNull(house.getRoom(5).findObject("???"));
+        assertNull(house.getRoom(5).findObject("Family painting"));
+        assertNull(house.getRoom(5).findItem("Heart Key"));
+    }
+
+    @Test
+    void flippingLightAfterPhotoRevealsPaintingButNotKey() {
+        House house = houseWithAllDoorsOpen(true);
+        house.moveTo(2);
+        house.moveTo(3);
+        house.moveTo(4);
+        house.moveTo(5);
+        house.flipLightSwitch();                       // before 4/4: nothing changes
+        assertNull(house.getRoom(5).findItem("Heart Key"));
+
+        house = houseWithAllPhotoPieces();
+        house.moveTo(5);
+        house.flipLightSwitch();
+        assertNull(house.getRoom(5).findObject("???"));
+        assertNotNull(house.getRoom(5).findObject("Family painting"));
+        assertNull(house.getRoom(5).findItem("Heart Key"));      // not until you look at the painting
+        assertEquals("Completed", house.flipLightSwitch());
+    }
+
+    @Test
+    void inspectingFamilyPaintingRevealsKeyAndDateOnce() {
+        House house = houseWithAllPhotoPieces();
+        house.moveTo(5);
+        house.flipLightSwitch();
+        int cluesBefore = house.getFoundClues().size();
+
+        house.inspect("Family painting");
+        house.inspect("Family painting");
+        assertNotNull(house.getRoom(5).findItem("Heart Key"));
+        assertEquals(1, house.getRoom(5).getItems().size());    // only one Heart Key
+        assertEquals(cluesBefore + 1, house.getFoundClues().size());
+        assertTrue(house.getFoundClues().contains("May 10th, 1989"));
+    }
 }

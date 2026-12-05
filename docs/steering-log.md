@@ -154,3 +154,24 @@ You'll use these in your write-up and slides. Template:
   - Asked for every pop-up to close/advance when clicking anywhere in it, not just OK or X.
 - **What I learned:** (not filled in: I didn't answer the check-yourself questions about the order of checks in `House.placeShape` or sharing one `MouseAdapter`)
 - **Next:** /build-feature Puzzle 5 (family photo pieces 0/4 → painting, light switch, Heart Key). Still to do: rewrite the ending text. Still to fix: manual test #3 ("abc" isn't in the word list).
+
+## Dec 4, 2026 — Puzzle 5 (photo hunt, light switch, Heart Key) + fixes
+- **Goal:** Build Room 5's puzzle: search the house for 4 photo pieces, which leads to the Family painting and the Heart Key.
+- **What I asked for:** /build-feature. Claude picked Puzzle 5 (next unchecked Must). After running the app I also asked for:
+  "You died" after being shot, Delete/Backspace in the Wordle, the canvas counter showing 3/3, and Space to close pop-ups.
+- **How I steered / corrected Claude:**
+  - Found 3 bugs by playing: Backspace/Delete didn't work in the Wordle, the canvas stayed at "2/3 painted", and
+    "shot on sight" had no "You died" like the paint death.
+  - Changed how the Heart Key appears (D32). Claude first put it in Room 5 at 4/4, then suggested "Search the painting".
+    I came up with my own idea: the room only shows "???" until you flip the light switch, which reveals the painting.
+  - Removed hint lines Claude wrote ("If only there were more light", "...for now") because they gave too much away.
+  - Changed it again after playing: Flip only says the lamp turns on, and the key and date appear only when you **Inspect**
+    the painting. I chose this over Claude's pick (Search), knowing it breaks the "Inspect never changes the game" rule, to see how it plays.
+  - Said clicking every pop-up felt unnatural. Picked "short replies in a message line" for later (Should list) and
+    asked for Space to close pop-ups now, keeping Enter (D33).
+  - Also in this commit: my change so clicking a finished shape board says "Completed" (made before this chat).
+- **What I learned:** (not filled in: I didn't answer the check-yourself questions about piece numbering,
+  the order of checks in `flipLightSwitch()`, or deleting `paintingInspected = true`)
+- **Next:** /build-feature: Go buttons for every open room (jump straight to Room 1) + "In this room" as the default tab
+  when entering a room (D34, plan already agreed). Then: short replies in a message line.
+  Still to do: rewrite the ending text. Still to fix: manual test #3 ("abc" isn't in the word list).

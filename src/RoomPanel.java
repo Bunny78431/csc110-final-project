@@ -48,6 +48,8 @@ public class RoomPanel extends JPanel {
         descriptionArea.setLineWrap(true);
         descriptionArea.setWrapStyleWord(true);
         descriptionArea.setOpaque(false);
+        // A text area grabs the keyboard focus and "eats" Backspace, so the Wordle never got it.
+        descriptionArea.setFocusable(false);
         JPanel top = new JPanel(new BorderLayout());
         top.add(nameLabel, BorderLayout.NORTH);
         top.add(descriptionArea, BorderLayout.CENTER);
@@ -139,11 +141,13 @@ public class RoomPanel extends JPanel {
 
         refreshHoldingBox(house);
         thingsPanel.removeAll();
+        // Search buttons only show up once the photo hunt (objective 5) has started (D21).
+        boolean canSearch = house.findObjective(5).isRevealed();
         for (RoomObject object : room.getObjects()) {
-            addThingRow(object.getName(), "Inspect", true);
+            addThingRow(object.getName(), "Inspect", true, canSearch);
         }
         for (Item item : room.getItems()) {
-            addThingRow(item.getName(), "Pick up", false);
+            addThingRow(item.getName(), "Pick up", false, false);
         }
         showPuzzleFor(house);
         // BEYOND CSC110: after adding/removing buttons, Swing must re-lay out and redraw the whole panel.
@@ -152,8 +156,8 @@ public class RoomPanel extends JPanel {
     }
 
     // A row: the thing's name on the left, its button(s) pinned to the right.
-    // Room objects also get a Use button (use the held item on it).
-    private void addThingRow(String name, String action, boolean canUse) {
+    // Room objects also get a Use button (use the held item on it), and a Search button during the photo hunt.
+    private void addThingRow(String name, String action, boolean canUse, boolean canSearch) {
         JPanel row = new JPanel(new BorderLayout(10, 0));
         row.setBorder(BorderFactory.createEmptyBorder(2, 6, 2, 6));
         row.add(new JLabel(name), BorderLayout.CENTER);
@@ -161,6 +165,12 @@ public class RoomPanel extends JPanel {
         buttons.add(makeButton(name, action));
         if (canUse) {
             buttons.add(makeButton(name, "Use"));
+        }
+        if (canSearch) {
+            buttons.add(makeButton(name, "Search"));
+        }
+        if (name.equals("Light switch")) {
+            buttons.add(makeButton(name, "Flip"));
         }
         row.add(buttons, BorderLayout.EAST);
         thingsPanel.add(row);
@@ -179,6 +189,10 @@ public class RoomPanel extends JPanel {
             window.showResult(house.inspect(name));
         } else if (action.equals("Use")) {
             window.showResult(house.useItemOn(getHeldItem(), name));
+        } else if (action.equals("Search")) {
+            window.showResult(house.search(name));
+        } else if (action.equals("Flip")) {
+            window.showResult(house.flipLightSwitch());
         } else if (action.equals("Eat")) {
             window.showResult(house.eat(getHeldItem()));
         } else {

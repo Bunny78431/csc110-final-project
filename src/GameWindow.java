@@ -139,7 +139,8 @@ public class GameWindow extends JFrame {
         }
     }
 
-    private void refresh() {
+    // Redraws the room and navigation from the House. Public so a puzzle can redraw before a delayed pop-up.
+    public void refresh() {
         roomPanel.refresh(house);
         navigationPanel.refresh(house);
     }

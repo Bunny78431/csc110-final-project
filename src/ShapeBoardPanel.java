@@ -47,7 +47,12 @@ public class ShapeBoardPanel extends JPanel {
     }
 
     // Above the board = the loose shapes, on the board = the holes. Both rows have 6 columns.
+    // Once all 6 are in, any click says "Completed", like the other finished puzzles.
     private void panelClicked(int x, int y) {
+        if (board.isComplete()) {
+            window.showResult("Completed");
+            return;
+        }
         int column = x / (getWidth() / 6);
         if (column > 5) {
             column = 5;

@@ -22,6 +22,15 @@ public class House {
     // Room 3's canvas has 3 blank spots: 0 = grass, 1 = left shrub, 2 = right shrub. True = painted green.
     private boolean[] canvasPainted;
     private ShapeBoard shapeBoard;
+    // Room 5 puzzle: which photo-piece spots were already searched (each gives its piece once).
+    private boolean curtainsSearched;
+    private boolean sinkSearched;
+    private boolean cabinetSearched;
+    private boolean dollhouseSearched;
+    // Room 5's light. It can only be turned on after the photo is complete.
+    private boolean lightOn;
+    // True after the first look at the Family painting (that look shows the Heart Key).
+    private boolean paintingInspected;
 
     // Builds a brand-new game: 5 rooms, the ink on room 2's shelf, objective 1 showing.
     public House() {
@@ -36,6 +45,12 @@ public class House {
         womanPaintingDone = false;
         canvasPainted = new boolean[3];
         shapeBoard = new ShapeBoard();
+        curtainsSearched = false;
+        sinkSearched = false;
+        cabinetSearched = false;
+        dollhouseSearched = false;
+        lightOn = false;
+        paintingInspected = false;
         buildRooms();
         buildObjectives();
     }
@@ -81,7 +96,7 @@ public class House {
         familiar.addObject(new RoomObject("Worn couch", "The cushions sag in exactly the right places.", false));
         familiar.addObject(new RoomObject("TV", "An old TV. Your reflection looks back.", false));
         familiar.addObject(new RoomObject("Lamp", "The only light in the room.", false));
-        familiar.addObject(new RoomObject("Light switch", "A light switch on the wall. Flipping it does nothing... for now.", false));
+        familiar.addObject(new RoomObject("Light switch", "A light switch on the wall.", false));
         rooms.add(familiar);
     }
 
@@ -190,9 +205,13 @@ public class House {
 
     // ---------- Actions ----------
 
-    // Looks at an object in this room or an item you carry. Never changes the game.
+    // Looks at an object in this room or an item you carry. Never changes the game,
+    // except the first look at the Family painting (D32).
     public String inspect(String name) {
         RoomObject object = getCurrentRoom().findObject(name);
+        if (object != null && name.equals("Family painting")) {
+            return inspectFamilyPainting(object);
+        }
         if (object != null) {
             return object.getDescription();
         }
@@ -268,7 +287,7 @@ public class House {
         }
         if (!frontDoorLocked) {
             gameState = SHOT;
-            return "You have been shot on sight.";
+            return "You have been shot on sight." + NEXT_PAGE + "You died";
         }
         if (hasItem("Master Key") && hasItem("Heart Key")) {
             findObjective(6).complete();
@@ -418,6 +437,95 @@ public class House {
         }
         gameState = POISONED;
         return "MMMmm.. Yummy" + NEXT_PAGE + "You died";
+    }
+
+    // Room 5 puzzle: the Search button. Four spots hide a photo piece, each found only once.
+    // Search only works after door 5 opens (objective 5 showing).
+    public String search(String objectName) {
+        if (!findObjective(5).isRevealed()) {
+            return "You don't know what you're looking for yet.";
+        }
+        if (getCurrentRoom().findObject(objectName) == null) {
+            return "You don't see that here.";
+        }
+        if (objectName.equals("Pink curtains") && !curtainsSearched) {
+            curtainsSearched = true;
+            return givePhotoPiece();
+        }
+        if (objectName.equals("Sink") && !sinkSearched) {
+            sinkSearched = true;
+            return givePhotoPiece();
+        }
+        if (objectName.equals("Cabinet") && !cabinetSearched) {
+            cabinetSearched = true;
+            return givePhotoPiece();
+        }
+        if (objectName.equals("Dollhouse") && !dollhouseSearched) {
+            dollhouseSearched = true;
+            return givePhotoPiece();
+        }
+        return "Nothing here.";
+    }
+
+    // Adds the next numbered piece and updates the counter. The 4th piece finishes the picture.
+    private String givePhotoPiece() {
+        int number = getPhotoPieceCount() + 1;
+        inventory.add(new Item("Photo Piece " + number, "A torn piece of an old family photo."));
+        findObjective(5).setText("Complete the picture " + number + "/4");
+        String message = "You found a photo piece! (" + number + "/4)";
+        if (number < 4) {
+            return message;
+        }
+        finishPicture();
+        return message + NEXT_PAGE + "You hear something fall in Room 5.";
+    }
+
+    // At 4/4 something appears on Room 5's wall, but it's too dark to see what it is (D32).
+    private void finishPicture() {
+        getRoom(5).addObject(new RoomObject("???", "Something hangs on the wall, but it's too dark to see.", false));
+        findObjective(5).complete();
+    }
+
+    // The Flip button on Room 5's light switch. After the photo is complete, the light shows
+    // the Family painting with the Heart Key hanging from it (D32).
+    public String flipLightSwitch() {
+        Room familiar = getRoom(5);
+        if (currentRoom != 5) {
+            return "The light switch is in the Familiar Room.";
+        }
+        if (lightOn) {
+            return "Completed";
+        }
+        if (familiar.findObject("???") == null) {
+            return "Click. Nothing happens.";
+        }
+        lightOn = true;
+        familiar.removeObject("???");
+        familiar.addObject(new RoomObject("Family painting", "It's a family painting. In the corner: May 10th, 1989.", true));
+        return "Click! The lamp flickers on.";
+    }
+
+    // The one time Inspect changes the game: the first look at the Family painting shows the date
+    // and the Heart Key hanging from the frame (D32).
+    private String inspectFamilyPainting(RoomObject painting) {
+        if (paintingInspected) {
+            return painting.getDescription();
+        }
+        paintingInspected = true;
+        getRoom(5).addItem(new Item("Heart Key", "A small gold key shaped like a heart."));
+        foundClues.add("May 10th, 1989");
+        return painting.getDescription() + NEXT_PAGE + "A little heart-shaped key hangs from the frame.";
+    }
+
+    // Counts the "Photo Piece ..." items you carry.
+    public int getPhotoPieceCount() {
+        int count = 0;
+        for (Item item : inventory) {
+            if (item.getName().startsWith("Photo Piece")) {
+                count++;
+            }
+        }
+        return count;
     }
 
     // Continue after a death: back to playing, with the room, items and puzzles just as they were.

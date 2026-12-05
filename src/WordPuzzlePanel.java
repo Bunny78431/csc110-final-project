@@ -71,7 +71,9 @@ public class WordPuzzlePanel extends JPanel {
         }
         keyNames.put(KeyStroke.getKeyStroke("pressed ENTER"), "ENTER");
         actions.put("ENTER", new PressKeyAction("ENTER"));
+        // Backspace and Delete both erase the last letter.
         keyNames.put(KeyStroke.getKeyStroke("pressed BACK_SPACE"), "DEL");
+        keyNames.put(KeyStroke.getKeyStroke("pressed DELETE"), "DEL");
         actions.put("DEL", new PressKeyAction("DEL"));
     }
 

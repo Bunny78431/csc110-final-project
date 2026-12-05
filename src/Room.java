@@ -68,6 +68,14 @@ public class Room {
         return null;
     }
 
+    // Only used for Room 5's "???" when the light comes on.
+    public void removeObject(String objectName) {
+        RoomObject object = findObject(objectName);
+        if (object != null) {
+            objects.remove(object);
+        }
+    }
+
     public void addItem(Item item) {
         items.add(item);
     }
