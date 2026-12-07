@@ -315,6 +315,95 @@ public class HouseTest {
         assertTrue(house.getFoundClues().contains("May 10th, 1989: the date on the family painting"));
     }
 
+    // ---------- Saving (round trip: save lines -> a fresh House -> compare) ----------
+
+    // Turns the game into save lines and loads them into a brand-new House, like Continue does.
+    private House saveAndLoad(House house) {
+        House loaded = new House();
+        loaded.applySaveLines(house.toSaveLines());
+        return loaded;
+    }
+
+    @Test
+    void saveKeepsAGameStoppedInTheMiddleOfRoomThree() {
+        House house = new House();
+        house.guessWord("cat");
+        house.guessWord("key");
+        house.pickUp("Master Key");
+        house.unlockDoor(2);
+        house.moveTo(2);
+        house.pickUp("Neon Ink and Brush");
+        house.useItemOn("Neon Ink and Brush", "Woman's painting");
+        house.unlockDoor(3);
+        house.moveTo(3);
+        house.mixColors("Yellow", "Black");
+        house.paintCanvasSpot("Green Paint", 1);        // 1 of 3 spots painted (D17)
+
+        House loaded = saveAndLoad(house);
+        assertEquals(3, loaded.getCurrentRoom().getNumber());
+        assertTrue(loaded.isFrontDoorLocked());
+        assertEquals(Room.OPEN, loaded.getRoom(3).getDoorStatus());
+        assertEquals(Room.HIDDEN, loaded.getRoom(4).getDoorStatus());
+        assertTrue(loaded.hasItem("Master Key"));
+        assertTrue(loaded.hasItem("Green Paint"));
+        assertNull(loaded.getRoom(1).findItem("Master Key"));       // picked up, so not back in room 1
+        assertNull(loaded.getRoom(2).findItem("Neon Ink and Brush"));
+        assertEquals(2, loaded.getWordPuzzle().getGuesses().size());
+        assertTrue(loaded.isCanvasSpotPainted(1));
+        assertFalse(loaded.isCanvasSpotPainted(0));
+        assertTrue(loaded.findObjective(2).isDone());
+        assertTrue(loaded.findObjective(3).isRevealed());
+        assertFalse(loaded.findObjective(3).isDone());
+        assertEquals(house.getFoundClues(), loaded.getFoundClues());
+        assertEquals(house.toSaveLines(), loaded.toSaveLines());
+    }
+
+    @Test
+    void saveKeepsRoomFiveProgressAndSearchedSpots() {
+        House house = houseWithAllPhotoPieces();        // ends in Room 4
+        house.placeShape("Star", "Star");               // 1 of 6 shapes
+        house.moveTo(5);
+        house.flipLightSwitch();
+        house.inspect("Family painting");               // the Heart Key appears
+
+        House loaded = saveAndLoad(house);
+        assertEquals(5, loaded.getCurrentRoom().getNumber());
+        assertNotNull(loaded.getRoom(5).findObject("Family painting"));
+        assertNull(loaded.getRoom(5).findObject("???"));
+        assertNotNull(loaded.getRoom(5).findItem("Heart Key"));
+        assertEquals(4, loaded.getPhotoPieceCount());
+        assertEquals("Complete the picture 4/4", loaded.findObjective(5).getText());
+        assertTrue(loaded.findObjective(8).isDone());
+        assertTrue(loaded.getShapeBoard().isPlaced("Star"));
+        assertFalse(loaded.getShapeBoard().isPlaced("Circle"));
+
+        loaded.inspect("Family painting");              // already looked: no second Heart Key
+        assertEquals(1, loaded.getRoom(5).getItems().size());
+        loaded.moveTo(3);
+        loaded.search("Sink");                          // already searched: no 5th piece
+        assertEquals(4, loaded.getPhotoPieceCount());
+    }
+
+    @Test
+    void deathAndEscapeAreSavedAndContinueGoesBackToPlaying() {
+        House shot = new House();
+        shot.useFrontDoor();
+        House loaded = saveAndLoad(shot);
+        assertTrue(loaded.isDead());                    // so Continue knows to show the "fuzzy feeling"
+        loaded.revive();
+        assertEquals(House.PLAYING, loaded.getGameState());
+
+        House escaped = houseWithFrontDoorLocked();
+        escaped.getCurrentRoom().addItem(new Item("Heart Key", "A small gold key shaped like a heart."));
+        escaped.pickUp("Heart Key");
+        escaped.useFrontDoor();
+        loaded = saveAndLoad(escaped);
+        assertEquals(House.ESCAPED, loaded.getGameState());
+        loaded.revive();                                // Continue after the ending: look around the house
+        assertEquals(House.PLAYING, loaded.getGameState());
+        assertTrue(loaded.findObjective(6).isDone());
+    }
+
     @Test
     void objectivesListPutsCurrentFirstThenHiddenThenDone() {
         House house = new House();

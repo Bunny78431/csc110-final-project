@@ -1,5 +1,5 @@
 // The first screen: the game title and the New Game / Continue / Load sample buttons.
-// For now Continue only works after a death (until saving is built); Load sample stays greyed out.
+// Continue is greyed out until there is a save file to go back to.
 import java.awt.Font;
 import java.awt.GridBagLayout;
 import java.awt.GridLayout;
@@ -32,7 +32,7 @@ public class StartPanel extends JPanel {
         column.add(continueButton);
 
         JButton sampleButton = new JButton("Load sample (Room 5)");
-        sampleButton.setEnabled(false);
+        sampleButton.addActionListener(e -> window.loadSample());
         column.add(sampleButton);
 
         add(column);

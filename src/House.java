@@ -75,7 +75,7 @@ public class House {
         gallery.addObject(new RoomObject("Ferris wheel painting", "A ferris wheel at sunset.", true));
         gallery.addObject(new RoomObject("Christmas tree painting", "A Christmas tree with too many ornaments.", true));
         gallery.addObject(new RoomObject("Shelf", "A small wall shelf.", false));
-        gallery.addItem(new Item("Neon Ink and Brush", "A jar of glowing neon ink and a small brush."));
+        gallery.addItem(makeItem("Neon Ink and Brush"));
         rooms.add(gallery);
 
         buildLaterRooms();
@@ -325,7 +325,7 @@ public class House {
             return "";
         }
         getRoom(2).setDoorStatus(Room.LOCKED);
-        getRoom(1).addItem(new Item("Master Key", "A heavy brass key. It opens every inside door."));
+        getRoom(1).addItem(makeItem("Master Key"));
         findObjective(1).complete();
         return "A door appears!" + NEXT_PAGE + "A key hangs above the lock: \"Master Key\"";
     }
@@ -415,7 +415,7 @@ public class House {
         if (hasItem("Green Paint")) {
             return "You already have Green Paint.";
         }
-        inventory.add(new Item("Green Paint", "A little pot of green paint. It smells like lime."));
+        inventory.add(makeItem("Green Paint"));
         return "Yellow and black make... green! Green Paint added to your inventory.";
     }
 
@@ -522,8 +522,8 @@ public class House {
     // Adds the next numbered piece and updates the counter. The 4th piece finishes the picture.
     private String givePhotoPiece() {
         int number = getPhotoPieceCount() + 1;
-        inventory.add(new Item("Photo Piece " + number, "A torn piece of an old family photo."));
-        findObjective(5).setText("Complete the picture " + number + "/4");
+        inventory.add(makeItem("Photo Piece " + number));
+        updatePictureText();
         String message = "You found a photo piece! (" + number + "/4)";
         if (number < 4) {
             return message;
@@ -534,7 +534,7 @@ public class House {
 
     // At 4/4 something appears on Room 5's wall, but it's too dark to see what it is (D32).
     private void finishPicture() {
-        getRoom(5).addObject(new RoomObject("???", "Something hangs on the wall, but it's too dark to see.", false));
+        hangDarkThing();
         findObjective(5).complete();
         findObjective(8).reveal();
     }
@@ -542,20 +542,18 @@ public class House {
     // The Flip button on Room 5's light switch. After the photo is complete, the light shows
     // the Family painting with the Heart Key hanging from it (D32).
     public String flipLightSwitch() {
-        Room familiar = getRoom(5);
         if (currentRoom != 5) {
             return "The light switch is in the Familiar Room.";
         }
         if (lightOn) {
             return "Completed";
         }
-        if (familiar.findObject("???") == null) {
+        if (getRoom(5).findObject("???") == null) {
             return "Click. Nothing happens.";
         }
         lightOn = true;
         findObjective(8).complete();
-        familiar.removeObject("???");
-        familiar.addObject(new RoomObject("Family painting", "It's a family painting. In the corner: May 10th, 1989.", true));
+        showFamilyPainting();
         return "Click! The lamp flickers on.";
     }
 
@@ -566,7 +564,7 @@ public class House {
             return painting.getDescription();
         }
         paintingInspected = true;
-        getRoom(5).addItem(new Item("Heart Key", "A small gold key shaped like a heart."));
+        getRoom(5).addItem(makeItem("Heart Key"));
         foundClues.add("May 10th, 1989: the date on the family painting");
         return painting.getDescription() + NEXT_PAGE + "A little heart-shaped key hangs from the frame.";
     }
@@ -582,10 +580,175 @@ public class House {
         return count;
     }
 
-    // Continue after a death: back to playing, with the room, items and puzzles just as they were.
+    // The counter in objective 5's text, e.g. "Complete the picture 2/4".
+    private void updatePictureText() {
+        findObjective(5).setText("Complete the picture " + getPhotoPieceCount() + "/4");
+    }
+
+    // At 4/4 photo pieces: a dark "???" appears on Room 5's wall.
+    private void hangDarkThing() {
+        getRoom(5).addObject(new RoomObject("???", "Something hangs on the wall, but it's too dark to see.", false));
+    }
+
+    // When the light comes on, the "???" turns out to be the Family painting.
+    private void showFamilyPainting() {
+        Room familiar = getRoom(5);
+        familiar.removeObject("???");
+        familiar.addObject(new RoomObject("Family painting", "It's a family painting. In the corner: May 10th, 1989.", true));
+    }
+
+    // Makes an item from its name. Every item is made here, so a save file only needs to store names.
+    private Item makeItem(String name) {
+        if (name.equals("Master Key")) {
+            return new Item(name, "A heavy brass key. It opens every inside door.");
+        }
+        if (name.equals("Neon Ink and Brush")) {
+            return new Item(name, "A jar of glowing neon ink and a small brush.");
+        }
+        if (name.equals("Green Paint")) {
+            return new Item(name, "A little pot of green paint. It smells like lime.");
+        }
+        if (name.equals("Heart Key")) {
+            return new Item(name, "A small gold key shaped like a heart.");
+        }
+        return new Item(name, "A torn piece of an old family photo.");   // "Photo Piece 1" to "Photo Piece 4"
+    }
+
+    // Continue: back to playing, with the room, items and puzzles just as they were.
+    // Works after a death, and after escaping so the player can look around the house again.
     public void revive() {
-        if (isDead()) {
+        if (isDead() || gameState.equals(ESCAPED)) {
             gameState = PLAYING;
+        }
+    }
+
+    // ---------- Saving (format in docs/03-class-design.md) ----------
+
+    // The whole game as lines of text, one fact per line, fields split by "|".
+    public ArrayList<String> toSaveLines() {
+        ArrayList<String> lines = new ArrayList<String>();
+        lines.add("ROOM|" + currentRoom);
+        lines.add("STATE|" + gameState);
+        for (Room room : rooms) {
+            lines.add("DOOR|" + room.getNumber() + "|" + room.getDoorStatus());
+            for (Item item : room.getItems()) {
+                lines.add("ROOMITEM|" + room.getNumber() + "|" + item.getName());
+            }
+        }
+        for (Item item : inventory) {
+            lines.add("INV|" + item.getName());
+        }
+        for (String guess : wordPuzzle.getGuesses()) {
+            lines.add("GUESS|" + guess);
+        }
+        lines.add("CANVAS|" + canvasPainted[0] + "|" + canvasPainted[1] + "|" + canvasPainted[2]);
+        for (String shape : ShapeBoard.SHAPES) {
+            if (shapeBoard.isPlaced(shape)) {
+                lines.add("SHAPE|" + shape);
+            }
+        }
+        addFlagLines(lines);
+        for (String clue : foundClues) {
+            lines.add("CLUE|" + clue);
+        }
+        for (Objective objective : objectives) {
+            lines.add("OBJ|" + objective.getId() + "|" + objective.isRevealed() + "|" + objective.isDone());
+        }
+        return lines;
+    }
+
+    private void addFlagLines(ArrayList<String> lines) {
+        lines.add("FLAG|frontDoorLocked|" + frontDoorLocked);
+        lines.add("FLAG|womanPaintingDone|" + womanPaintingDone);
+        lines.add("FLAG|curtainsSearched|" + curtainsSearched);
+        lines.add("FLAG|sinkSearched|" + sinkSearched);
+        lines.add("FLAG|cabinetSearched|" + cabinetSearched);
+        lines.add("FLAG|dollhouseSearched|" + dollhouseSearched);
+        lines.add("FLAG|lightOn|" + lightOn);
+        lines.add("FLAG|paintingInspected|" + paintingInspected);
+    }
+
+    // Makes this brand-new House match the saved lines. Items lying in rooms are all listed in the
+    // file, so the new-game items are cleared first. Room 5's wall and the photo counter aren't
+    // saved: they are worked out again from the saved objective and light switch.
+    public void applySaveLines(ArrayList<String> lines) {
+        for (Room room : rooms) {
+            room.clearItems();
+        }
+        for (String line : lines) {
+            // BEYOND CSC110: split takes a "regular expression", where | has a special meaning, so "\\|" means a plain |.
+            applySaveLine(line.split("\\|"));
+        }
+        if (findObjective(5).isDone()) {
+            hangDarkThing();
+        }
+        if (lightOn) {
+            showFamilyPainting();
+        }
+        updatePictureText();
+    }
+
+    // One saved line, already split into its fields. parts[0] says what kind of line it is.
+    private void applySaveLine(String[] parts) {
+        String kind = parts[0];
+        if (kind.equals("ROOM")) {
+            currentRoom = Integer.parseInt(parts[1]);
+        } else if (kind.equals("STATE")) {
+            gameState = parts[1];
+        } else if (kind.equals("DOOR")) {
+            getRoom(Integer.parseInt(parts[1])).setDoorStatus(parts[2]);
+        } else if (kind.equals("ROOMITEM")) {
+            getRoom(Integer.parseInt(parts[1])).addItem(makeItem(parts[2]));
+        } else if (kind.equals("INV")) {
+            inventory.add(makeItem(parts[1]));
+        } else if (kind.equals("GUESS")) {
+            wordPuzzle.addSavedGuess(parts[1]);
+        } else if (kind.equals("CANVAS")) {
+            for (int spot = 0; spot < canvasPainted.length; spot++) {
+                canvasPainted[spot] = parts[spot + 1].equals("true");
+            }
+        } else if (kind.equals("SHAPE")) {
+            shapeBoard.placeShape(parts[1], parts[1]);
+        } else if (kind.equals("FLAG")) {
+            setFlag(parts[1], parts[2].equals("true"));
+        } else if (kind.equals("CLUE")) {
+            foundClues.add(parts[1]);
+        } else if (kind.equals("OBJ")) {
+            applyObjectiveLine(parts);
+        }
+    }
+
+    private void setFlag(String name, boolean value) {
+        if (name.equals("frontDoorLocked")) {
+            frontDoorLocked = value;
+        } else if (name.equals("womanPaintingDone")) {
+            womanPaintingDone = value;
+        } else if (name.equals("curtainsSearched")) {
+            curtainsSearched = value;
+        } else if (name.equals("sinkSearched")) {
+            sinkSearched = value;
+        } else if (name.equals("cabinetSearched")) {
+            cabinetSearched = value;
+        } else if (name.equals("dollhouseSearched")) {
+            dollhouseSearched = value;
+        } else if (name.equals("lightOn")) {
+            lightOn = value;
+        } else if (name.equals("paintingInspected")) {
+            paintingInspected = value;
+        }
+    }
+
+    // OBJ|id|revealed|done. Objectives only ever move forward, so only "true" needs doing.
+    private void applyObjectiveLine(String[] parts) {
+        Objective objective = findObjective(Integer.parseInt(parts[1]));
+        if (objective == null) {
+            return;
+        }
+        if (parts[2].equals("true")) {
+            objective.reveal();
+        }
+        if (parts[3].equals("true")) {
+            objective.complete();
         }
     }
 }

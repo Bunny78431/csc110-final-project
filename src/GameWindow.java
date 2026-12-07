@@ -29,8 +29,6 @@ public class GameWindow extends JFrame {
 
     private House house;
     private String afterStory;
-    // True after any death, so Continue starts with "weird fuzzy feeling". New Game clears it.
-    private boolean justDied;
     private CardLayout cards;
     private JPanel screens;
     private StartPanel startPanel;
@@ -58,6 +56,7 @@ public class GameWindow extends JFrame {
         screens.add(storyPanel, "story");
         screens.add(buildGameScreen(), "game");
         add(screens);
+        startPanel.setContinueEnabled(SaveFile.exists(SaveFile.SAVE_PATH));
 
         setSize(1120, 700);
         setLocationRelativeTo(null);
@@ -92,28 +91,47 @@ public class GameWindow extends JFrame {
         refresh();
     }
 
-    // New Game button: a fresh House, then the intro story. A clean start, so no "fuzzy feeling".
+    // New Game button: a fresh House (saved right away, replacing the old save), then the intro story.
     public void startNewGame() {
         house = new House();
         heldItem = "";
-        justDied = false;
+        SaveFile.save(house, SaveFile.SAVE_PATH);
         showStory(INTRO, "Click the screen to enter the house", NEXT_GAME);
     }
 
-    // Continue button: the same House as before the death, back to playing.
-    // (Until saving is built, this only works while the app stays open.)
+    // Continue button: loads data/save.txt. After a death it says "weird fuzzy feeling";
+    // after the ending it just lets the player look around. The held item stays while the app is open.
     public void continueGame() {
-        house.revive();
+        House saved = SaveFile.load(SaveFile.SAVE_PATH);
+        if (saved == null) {
+            new MessageDialog(this, "The save file couldn't be read. Try New Game.").setVisible(true);
+            return;
+        }
+        boolean died = saved.isDead();
+        saved.revive();
+        house = saved;
         showGame();
-        if (justDied) {
-            justDied = false;
+        if (died) {
             showResult("This house gives me a weird fuzzy feeling");
         }
     }
 
-    // Shows the start screen. Continue is only clickable if the player just died.
+    // Load sample button: the demo game in Room 5 (data/sample-save.txt). Playing it saves over data/save.txt.
+    public void loadSample() {
+        House sample = SaveFile.load(SaveFile.SAMPLE_PATH);
+        if (sample == null) {
+            new MessageDialog(this, "The sample save (data/sample-save.txt) is missing.").setVisible(true);
+            return;
+        }
+        house = sample;
+        heldItem = "";
+        SaveFile.save(house, SaveFile.SAVE_PATH);
+        showGame();
+    }
+
+    // Shows the start screen. Continue is only clickable if there is a save to go back to.
     private void showStartScreen() {
-        startPanel.setContinueEnabled(house.isDead());
+        startPanel.setContinueEnabled(SaveFile.exists(SaveFile.SAVE_PATH));
         cards.show(screens, "start");
     }
 
@@ -137,16 +155,17 @@ public class GameWindow extends JFrame {
         cards.show(screens, "game");
     }
 
-    // Every game button ends here: show what happened in a pop-up (if there's anything to say),
+    // Every game button ends here: save, show what happened in a pop-up (if there's anything to say),
     // then go back to the start screen if you died, show the ending if you escaped, or redraw the room.
+    // Saving here also covers inspecting, which only changes the game once (the Family painting, D32).
     public void showResult(String message) {
+        SaveFile.save(house, SaveFile.SAVE_PATH);
         if (!message.equals("")) {
             // setVisible(true) waits here until the player clicks through every page.
             new MessageDialog(this, message).setVisible(true);
         }
         if (house.isDead()) {
-            // New Game makes a brand-new House (D12); Continue keeps this one.
-            justDied = true;
+            // New Game makes a brand-new House (D12); Continue loads this one from the save.
             showStartScreen();
         } else if (house.getGameState().equals(House.ESCAPED)) {
             showStory(ENDING, "The End. Click to go back to the start screen", NEXT_START);

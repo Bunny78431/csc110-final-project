@@ -208,3 +208,18 @@ You'll use these in your write-up and slides. Template:
 - **What I learned:** (not filled in: I didn't answer the check-yourself questions)
 - **Next:** Auto-save + Continue + sample save file (last Must item, feature freeze Dec 7). Still to do: rewrite the ending text
   and the clue wording (Claude drafts). Still to fix: manual test #3.
+
+## Dec 6, 2026 — Auto-save + Continue + sample save (D36)
+- **Goal:** Build the last Must feature before the Dec 7 feature freeze.
+- **What I asked for:** Auto-save, Continue that loads the save, and a Load sample button with a sample save for the demo.
+- **How I steered / corrected Claude:**
+  - Claude suggested deleting the save after escaping (so Continue is greyed out). I chose to keep it: Continue after
+    the ending puts the player back in the house so they can look back through the rooms.
+  - Claude suggested the sample save could start in Room 1, one click from escaping, if the demo was short. I said my demo
+    is longer than 60 seconds and chose Room 5 so I can show more of the game (light switch, painting, Heart Key, escape).
+  - Ran the app 3 times: Continue after closing, death → Continue, sample → escape → Continue. All worked;
+    ticked manual tests #5, #11b, #16.
+  - Ticked "Use an item on a thing" and changed manual test #3 from "abc" to "cat" (fixes the old "abc isn't a word" problem).
+- **What I learned:** (not filled in: I didn't answer the check-yourself question about clearItems() in applySaveLines)
+- **Next:** Change game text (descriptions, labels, messages) one room at a time or as one list (docs/game-text.md);
+  rewrite the ending text. Feature freeze Dec 7. Then run the full manual test checklist, write-up, slides, demo practice.

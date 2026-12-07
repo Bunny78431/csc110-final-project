@@ -11,3 +11,6 @@ Thumbs.db
 # Claude Code personal files (never commit)
 .claude/settings.local.json
 .claude/.session-*
+
+# Personal save (the sample save in data/ IS committed)
+data/save.txt

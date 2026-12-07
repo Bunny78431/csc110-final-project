@@ -1,0 +1,41 @@
+ROOM|5
+STATE|Playing
+DOOR|1|Open
+DOOR|2|Open
+DOOR|3|Open
+DOOR|4|Open
+DOOR|5|Open
+INV|Master Key
+INV|Neon Ink and Brush
+INV|Green Paint
+INV|Photo Piece 1
+INV|Photo Piece 2
+INV|Photo Piece 3
+INV|Photo Piece 4
+GUESS|cat
+GUESS|key
+CANVAS|true|true|true
+SHAPE|Circle
+SHAPE|Square
+SHAPE|Star
+SHAPE|Heart
+SHAPE|Triangle
+SHAPE|Trapezoid
+FLAG|frontDoorLocked|true
+FLAG|womanPaintingDone|true
+FLAG|curtainsSearched|true
+FLAG|sinkSearched|true
+FLAG|cabinetSearched|true
+FLAG|dollhouseSearched|true
+FLAG|lightOn|false
+FLAG|paintingInspected|false
+CLUE|1989: glowing in neon ink across the woman's painting
+CLUE|The finished canvas: the green place the family went on vacation
+OBJ|1|true|true
+OBJ|2|true|true
+OBJ|3|true|true
+OBJ|4|true|true
+OBJ|5|true|true
+OBJ|8|true|false
+OBJ|6|false|false
+OBJ|7|false|false

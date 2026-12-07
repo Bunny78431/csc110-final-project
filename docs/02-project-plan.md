@@ -50,11 +50,11 @@
 
 ## Features by priority
 ### Must (needed for requirements)
-- [ ] Start screen (New Game / Continue / Load sample) and intro story screen — New Game + intro done; Continue / Load sample wait for saving
+- [x] Start screen (New Game / Continue / Load sample) and intro story screen
 - [x] Room panel: description, things to inspect, exit buttons (exits are the Navigation map, D26)
 - [x] Inspect anything → short description
 - [x] Pick up items → Inventory tab (Hold + Look per item, D35)
-- [ ] Use an item on a thing (keys on doors, ink on paintings, paint on canvas) — Use button + Holding box done; keys use Unlock (D26); paint on canvas comes with Puzzle 3
+- [x] Use an item on a thing (keys on doors, ink on paintings, paint on canvas) — keys use Unlock (D26)
 - [x] Pop-up messages that close on click (story moments + errors) — one pop-up with pages (D27)
 - [x] Puzzle 1: word puzzle with green/yellow/gray letters, blocked gray letters, real 3-letter words only (laptop typing: re-check)
 - [x] Puzzle 2: neon ink on the woman's painting
@@ -65,7 +65,7 @@
 - [ ] Ending screen (the inheritance story) — screen works; text is a Claude draft for Bekah to rewrite
 - [x] Tabs: Objectives (with the puzzle filter), Found clues, Inventory (D35)
   - Note (Dec 3): picking up a new item must NOT change what you're holding. Done: only Hold changes it.
-- [ ] Auto-save + Continue; sample save file
+- [x] Auto-save + Continue; sample save file (D36)
 ### Should (makes it good)
 - [ ] Short replies ("Nothing here.", "You picked up X", inspect text, photo pieces) show in a message line under the room description instead of a pop-up; pop-ups stay for story moments, new doors and deaths (Bekah, Dec 4: clicking a pop-up for every search felt unnatural)
 - [ ] Funny, specific error messages for each kind of mistake
@@ -99,18 +99,18 @@
 |---|---|---|---|
 | 1 | New Game, click past the intro | Room 1 with description, things to inspect, objective "Solve the Wordle" | ☐ |
 | 2 | Inspect the pink curtains | A short description; nothing else changes | ☐ |
-| 3 | Guess "abc", then "ke", then "cat" | Gray letters for "abc"; "ke" rejected (not 3 letters); "cat" rejected because "a" and "c" are gray | ☐ |
+| 3 | Guess "cat", then "ke", then "cat" | Gray letters for "cat"; "ke" rejected (not 3 letters); "cat" rejected because "a" and "c" are gray | ☐ |
 | 4 | Guess "key" | Door appears with the Master Key; objective checks off | ☐ |
-| 5 | Leave by the front door before opening door 2 | "Shot on sight" pop-up → OK → start screen → New Game → fresh Room 1, no pop-up (Continue instead → same game + "weird fuzzy feeling") | ☐ |
+| 5 | Leave by the front door before opening door 2 | "Shot on sight" pop-up → OK → start screen → New Game → fresh Room 1, no pop-up (Continue instead → same game + "weird fuzzy feeling") | ☑ |
 | 6 | Use the Master Key on door 2 | "Front door status: Locked", "The game begins", objective "Find your way out" | ☐ |
 | 7 | Try the front door now | Message that a second lock needs a key | ☐ |
 | 8 | Paint the Christmas tree, then the bookshelf | "Nothing happened", then "No result" | ☐ |
 | 9 | Paint the woman's painting twice | 1989 + door 3 the first time; "Completed" the second, no new reward | ☐ |
 | 10 | Mix red + white and paint the canvas | "Don't do that again. Don't ever do that again" | ☐ |
 | 11 | Mix yellow + black, click the 3 white spots on the canvas | Each spot turns green (no pop-up); then the memory pop-up and door 4 | ☐ |
-| 11b | Hold Green Paint, click Eat, then Continue | "MMMmm.. Yummy" → "You died" → start screen → Continue → same room, paint still there, "weird fuzzy feeling" | ☐ |
+| 11b | Hold Green Paint, click Eat, then Continue | "MMMmm.. Yummy" → "You died" → start screen → Continue → same room, paint still there, "weird fuzzy feeling" | ☑ |
 | 12 | Put a shape in the wrong hole | ":( Wrong Shape. Try Again." | ☐ |
 | 13 | Find the 4 photo pieces | Counter goes 0/4 → 4/4; painting, light switch, Heart Key | ☐ |
 | 14 | Use both keys on the front door | Ending screen | ☐ |
 | 15 | Check the tabs; set the filter to Solved | Found clues and Inventory are right; filter shows only solved puzzles | ☐ |
-| 16 | Close the app mid-room, reopen, Continue | Same room, same items, same puzzles and opened places | ☐ |
+| 16 | Close the app mid-room, reopen, Continue | Same room, same items, same puzzles and opened places | ☑ |

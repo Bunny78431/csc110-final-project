@@ -259,7 +259,7 @@ Its only saved state is the list of past guesses. Blocked letters are re-calcula
 | `mixColors(String first, String second)` | Yellow + black (either order) → Green Paint in inventory. Anything else → the funny error (D19) |
 | `paintCanvasSpot(String heldItem, int spot)` | Needs Green Paint in room 3, and you must be **holding** it (Hold button). Paints one blank spot (no message). Last spot: clue, door 4 `LOCKED`, objective 3 done (D31) |
 | `eat(String itemName)` | Only Green Paint can be eaten → `gameState = POISONED` (D30). Nothing else changes |
-| `isDead()`, `revive()` | Dead = `SHOT` or `POISONED`. `revive()` sets `PLAYING` again for Continue; the room, items and puzzles stay the same (D30) |
+| `isDead()`, `revive()` | Dead = `SHOT` or `POISONED`. `revive()` sets `PLAYING` again for Continue after a death or after escaping; the room, items and puzzles stay the same (D30, D36) |
 | `placeShape(String shape, String hole)` | Only in room 4. Passes to `shapeBoard`. Wrong → ":( Wrong Shape. Try Again." Right but not last → `""` (no pop-up). Last → "What a creative kid", door 5 `LOCKED`, objective 4 done. Already complete → "Completed" |
 | `search(String objectName)` | Photo pieces. Works only once objective 5 is revealed, on an object in the current room. Each find adds "Photo Piece n" to the inventory and updates the objective text to n/4 (helper `givePhotoPiece`). Any object without a piece, or already searched → "Nothing here.", no change. At 4/4 (helper `finishPicture`), objective 5 is done and a dark **"???"** object appears in room 5 (D32) |
 | `flipLightSwitch()` | The **Flip** button on Room 5's light switch. Before 4/4: "Click. Nothing happens." After 4/4: "Click! The lamp flickers on.", removes "???" and adds the **Family painting**. Again → "Completed" (D32) |
@@ -286,8 +286,8 @@ Its only saved state is the list of past guesses. Blocked letters are re-calcula
 | Class | Job |
 |---|---|
 | `Main` | Starts `GameWindow` |
-| `GameWindow` (JFrame) | Holds the `House` and the held item name (`heldItem`, set by Hold, D35), switches screens (start → story → game), runs `SaveFile.save` after every action except inspect, shows pop-ups |
-| `StartPanel` | New Game / Continue / Load sample. For now Continue works only after a death (D30) |
+| `GameWindow` (JFrame) | Holds the `House` and the held item name (`heldItem`, set by Hold, D35), switches screens (start → story → game), runs `SaveFile.save` in `showResult` after every action (inspect too, D36) and on New Game / Load sample, shows pop-ups |
+| `StartPanel` | New Game / Continue / Load sample. Continue is greyed out until `data/save.txt` exists (D36) |
 | `StoryPanel` | One reusable "click to continue" text screen for the intro, "shot on sight", and the ending |
 | `RoomPanel` | Left side: room name + description, then two tabs: **In this room** (a light-teal **Holding:** bar, only while holding something, D35; Inspect + Use buttons per room object; Pick up button per item) and **Room Puzzle** (D26) |
 | `TabStyle` | Static helper: keeps tabs in one fixed row, colors the open tab (teal, bold white text) on both tab bars, and styles both Holding bars (`makeHoldingBar`) |
@@ -326,7 +326,7 @@ Lines missing from the file mean "still the new-game value".
 ```
 ROOM|3
 STATE|Playing
-FRONTDOOR|Locked
+FLAG|frontDoorLocked|true
 DOOR|2|Open
 DOOR|3|Open
 DOOR|4|Hidden
@@ -338,7 +338,7 @@ GUESS|key
 FLAG|womanPaintingDone|true
 CANVAS|true|false|false
 SHAPE|Star
-SEARCHED|Pink curtains
+FLAG|curtainsSearched|true
 FLAG|lightOn|true
 FLAG|paintingInspected|true
 CLUE|1989: glowing in neon ink across the woman's painting
@@ -346,3 +346,4 @@ OBJ|2|true|true
 OBJ|3|true|false
 ```
 `ROOMITEM` lines list every item still lying in a room, so loading first clears all rooms' items and then puts these back.
+Every true/false world field is a `FLAG|name|value` line (written every time, true or false). Room 5's "???" / Family painting and the "n/4" photo counter are not saved; `applySaveLines` works them out again from objective 5 and `lightOn`. Items are saved by name only: `House.makeItem(name)` gives each one its description.

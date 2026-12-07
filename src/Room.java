@@ -90,6 +90,11 @@ public class Room {
         return null;
     }
 
+    // Only used when loading a save, which lists every item still lying in a room.
+    public void clearItems() {
+        items.clear();
+    }
+
     public void removeItem(String itemName) {
         Item item = findItem(itemName);
         if (item != null) {
