@@ -265,3 +265,14 @@ You'll use these in your write-up and slides. Template:
   `mixColors` uses `&&` (both colors right) and `||` (order doesn't matter); items are what you carry,
   objects stay in a room.
 - **Next:** /demo-prep (demo script, slides content, practice Q&A), slides PDF, and a fresh-download test before class.
+
+## Dec 9, 2026 — Demo prep: demo script, slides, PDF
+- **Goal:** Get the demo script and slide deck ready for today's presentation.
+- **What I asked for:** /demo-prep. Then, short on time, asked Claude to fill in most of it and build the slide deck, open the PDF, and push.
+- **How I steered / corrected Claude:**
+  - Picked the Heart Key + light switch as my steering moment and explained why in my own words: hiding the key behind the
+    painting forces the player into the story and the mystery of how the woman is connected to the house.
+  - Picked the Eat-the-paint death as my second moment, because of Chris and because it shows a player can reload the game.
+  - Had Claude build the deck because of time. Slides 5 and 6 use my own words from the concept map and write-up.
+- **What I learned:** (not filled in: I skipped the practice Q&A because of time)
+- **Next:** Swap in a real game screenshot on slide 2, practice the demo out loud with a timer, upload `docs/slides.pdf` to Canvas.
