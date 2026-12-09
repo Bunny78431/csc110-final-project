@@ -1,18 +1,24 @@
-# <App Name>
-<!-- /final-writeup will fill this in. -->
+# Hidden in the Colors
 
-One-line description of the app.
+An art-themed escape room: solve five puzzles, each a childhood memory, to find your way out of a dark house full of odd paintings.
 
-![Screenshot](docs/images/screenshot.png)
+![Screenshot of Room 1](docs/images/Room1Screenshot.png)
 
 ## How to run
 Requires Java 21 or newer.
 - **Windows:** double-click `run.bat`
 - **Mac / Linux:** `bash run.sh`
 - **Tests:** `test.bat` or `bash test.sh`
+- **Sample save:** click **Load sample** on the start screen to start in Room 5, near the end (`data/sample-save.txt`).
 
 ## Features
--
+- Five connected rooms (The Library, The Gallery, The Kitchen, The Playroom, The Family Room) with a map to unlock doors and move between them
+- Five puzzles: a 3-letter word puzzle with a colored keyboard, neon ink on a painting, mixing paint for a clickable canvas, a shape sorter, and a hunt for 4 photo pieces
+- Items to pick up, hold and use: Master Key, Neon Ink and Brush, Green Paint, Photo Pieces, Heart Key
+- Objectives tab with an All / Solved / Unsolved puzzle filter, a Found clues tab, and an Inventory tab
+- Clear (and sometimes funny) messages for wrong moves; solved puzzles never reward twice
+- Two ways to die (leaving too early, or eating the paint), with Continue to try again
+- Auto-save after every action; Continue picks up exactly where you left off
 
 ## Project documents
 - [Proposal](docs/01-proposal.md) · [Plan](docs/02-project-plan.md) · [Class design](docs/03-class-design.md) · [UI prototype](docs/04-ui-prototype.md)

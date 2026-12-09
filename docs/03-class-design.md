@@ -30,6 +30,8 @@ classDiagram
         +mixColors(String, String) String
         +placeShape(String, String) String
         +search(String) String
+        +inspect(String) String
+        +flipLightSwitch() String
         +useFrontDoor() String
         +toSaveLines() ArrayList~String~
         +applySaveLines(ArrayList~String~)

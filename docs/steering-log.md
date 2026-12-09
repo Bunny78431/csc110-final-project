@@ -249,3 +249,19 @@ You'll use these in your write-up and slides. Template:
   `/final-writeup` makes the write-up and concept map, and `/demo-prep` makes the presentation, so the write-up comes first.
 - **Next:** /final-writeup (concept map + write-up), then /demo-prep (demo script, slide content, practice Q&A),
   slides PDF, and a fresh-download test before class.
+
+## Dec 8–9, 2026 — Concept map + final write-up
+- **Goal:** Finish the concept map and the final write-up (due Dec 9), and polish the README.
+- **What I asked for:** /final-writeup. Asked Claude to draft its sections overnight so I could sleep and
+  write my own sections in the morning.
+- **How I steered / corrected Claude:**
+  - Picked my own top 3 (objects holding objects, if/else, booleans) instead of Claude's suggestions
+    (filtering, if/else, parallel arrays), and asked to approve the grammar fixes before anything was written.
+  - Removed the rideshare detail from Claude's overview.
+  - Kept my own wording for section 8 #3, and asked for "transition" instead of Claude's "move" in #2.
+  - Asked Claude to teach me more about classes; chose if/else as the concept I understand better instead.
+  - Decided the text cursor in pop-ups stays a known small issue.
+- **What I learned:** if/else checks in `checkGuess` catch each kind of bad input before a guess is accepted;
+  `mixColors` uses `&&` (both colors right) and `||` (order doesn't matter); items are what you carry,
+  objects stay in a room.
+- **Next:** /demo-prep (demo script, slides content, practice Q&A), slides PDF, and a fresh-download test before class.
