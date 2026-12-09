@@ -236,3 +236,16 @@ You'll use these in your write-up and slides. Template:
   - Ran the game and checked that the new text looks right.
 - **What I learned:** (not filled in: I didn't answer the check-yourself questions about `useNeonInk()` or `\"` in Strings)
 - **Next:** Upload my teacher's file. Then run the full manual test checklist, write-up, slides, and demo practice.
+
+## Dec 8, 2026 — Full manual test checklist
+- **Goal:** Check that every Must feature works before the Dec 9 submission.
+- **What I asked for:** Asked Claude to run the manual checklist or show it to me. Claude can't click the app, so it ran the
+  34 JUnit tests (all pass) and gave me the checklist in playthrough order.
+- **How I steered / corrected Claude:**
+  - Played one full New Game and all 14 remaining tests passed. All 17 are now ticked.
+  - Found that one clue in the Found clues tab is long enough to need a scroll bar, and the scroll is very slow. I decided it's
+    not important with the time left, so it stays a known small issue (Claude found the cause: the default scroll speed in `SidePanel`).
+- **What I learned:** The JUnit tests only check the model rules. The Swing screens can only be checked by playing the game.
+  `/final-writeup` makes the write-up and concept map, and `/demo-prep` makes the presentation, so the write-up comes first.
+- **Next:** /final-writeup (concept map + write-up), then /demo-prep (demo script, slide content, practice Q&A),
+  slides PDF, and a fresh-download test before class.

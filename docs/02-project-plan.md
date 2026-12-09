@@ -97,20 +97,20 @@
 ## Manual test checklist
 | # | Do this | Expect this | Pass? |
 |---|---|---|---|
-| 1 | New Game, click past the intro | Room 1 with description, things to inspect, objective "Solve the Wordle" | ☐ |
-| 2 | Inspect the pink curtains | A short description; nothing else changes | ☐ |
-| 3 | Guess "cat", then "ke", then "cat" | Gray letters for "cat"; "ke" rejected (not 3 letters); "cat" rejected because "a" and "c" are gray | ☐ |
-| 4 | Guess "key" | Door appears with the Master Key; objective checks off | ☐ |
+| 1 | New Game, click past the intro | Room 1 with description, things to inspect, objective "Solve the Wordle" | ☑ |
+| 2 | Inspect the pink curtains | A short description; nothing else changes | ☑ |
+| 3 | Guess "cat", then "ke", then "cat" | Gray letters for "cat"; "ke" rejected (not 3 letters); "cat" rejected because "a" and "c" are gray | ☑ |
+| 4 | Guess "key" | Door appears with the Master Key; objective checks off | ☑ |
 | 5 | Leave by the front door before opening door 2 | "Shot on sight" pop-up → OK → start screen → New Game → fresh Room 1, no pop-up (Continue instead → same game + "weird fuzzy feeling") | ☑ |
-| 6 | Use the Master Key on door 2 | "Front door status: Locked", "The game begins", objective "Find your way out" | ☐ |
-| 7 | Try the front door now | Message that a second lock needs a key | ☐ |
-| 8 | Paint the Christmas tree, then the bookshelf | "Nothing happened", then "No result" | ☐ |
-| 9 | Paint the woman's painting twice | 1989 + door 3 the first time; "Completed" the second, no new reward | ☐ |
-| 10 | Mix red + white and paint the canvas | "Don't do that again. Don't ever do that again" | ☐ |
-| 11 | Mix yellow + black, click the 3 white spots on the canvas | Each spot turns green (no pop-up); then the memory pop-up and door 4 | ☐ |
+| 6 | Use the Master Key on door 2 | "Front door status: Locked", "The game begins", objective "Find your way out" | ☑ |
+| 7 | Try the front door now | Message that a second lock needs a key | ☑ |
+| 8 | Paint the Christmas tree, then the bookshelf | "Nothing happened", then "No result" | ☑ |
+| 9 | Paint the woman's painting twice | 1989 + door 3 the first time; "Completed" the second, no new reward | ☑ |
+| 10 | Mix red + white and paint the canvas | "Don't do that again. Don't ever do that again" | ☑ |
+| 11 | Mix yellow + black, click the 3 white spots on the canvas | Each spot turns green (no pop-up); then the memory pop-up and door 4 | ☑ |
 | 11b | Hold Green Paint, click Eat, then Continue | "MMMmm.. Yummy" → "You died" → start screen → Continue → same room, paint still there, "weird fuzzy feeling" | ☑ |
-| 12 | Put a shape in the wrong hole | ":( Wrong Shape. Try Again." | ☐ |
-| 13 | Find the 4 photo pieces | Counter goes 0/4 → 4/4; painting, light switch, Heart Key | ☐ |
-| 14 | Use both keys on the front door | Ending screen | ☐ |
-| 15 | Check the tabs; set the filter to Solved | Found clues and Inventory are right; filter shows only solved puzzles | ☐ |
+| 12 | Put a shape in the wrong hole | ":( Wrong Shape. Try Again." | ☑ |
+| 13 | Find the 4 photo pieces | Counter goes 0/4 → 4/4; painting, light switch, Heart Key | ☑ |
+| 14 | Use both keys on the front door | Ending screen | ☑ |
+| 15 | Check the tabs; set the filter to Solved | Found clues and Inventory are right; filter shows only solved puzzles | ☑ |
 | 16 | Close the app mid-room, reopen, Continue | Same room, same items, same puzzles and opened places | ☑ |
