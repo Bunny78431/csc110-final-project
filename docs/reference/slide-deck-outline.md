@@ -1,20 +1,24 @@
-# CSC110 Final Project — Slide Deck Outline
+# Slide Deck Outline
 
-**8–10 slides** in any tool (Google Slides, PowerPoint, Canva). Slides + live demo take **about 5 minutes**, then about 3
-minutes of Q&A. Export a PDF to `docs/slides.pdf` **and** upload it to Canvas. `/demo-prep` drafts each slide's content;
-you make it look good and say it in your own words. Short bullets on the slide; the explanation comes from you.
+**6–7 slides plus a 2-slide appendix**, in any tool (Google Slides, PowerPoint, Canva). Show your app working, then how you built it, then how
+it connects to class. Slides + live demo take **about 5 minutes**, then about 3 minutes of Q&A. Export a PDF to
+`docs/slides.pdf` **and** upload it to Canvas. `/demo-prep` drafts each slide's content; you say it in your own words.
 
 | # | Slide | What goes on it |
 |---|---|---|
-| 1 | **Title** | App name, one-line pitch, your name, a screenshot |
-| 2 | **The problem & the user** | Who uses it and what they need (from your proposal) |
-| 3 | **Demo roadmap** | The 3–4 things you're about to show live (then switch to the app) |
-| 4 | **Architecture** | Your class diagram (simplified), with one sentence: "Model classes hold data and rules; the UI calls them." |
-| 5 | **A rule I'm proud of** | One consistency/validation rule: the code snippet (≤ 12 lines) and how it works |
-| 6 | **Save & reopen** | Your save-file format (a few example lines) and how loading rebuilds objects |
-| 7 | **CSC110 concepts in my code** | Your ⭐ top 3 from the concept map: concept → where → why it matters |
-| 8 | **How I steered Claude** | 2–3 real moments from your steering log: what Claude did, what you changed, why |
-| 9 | **What I learned / what's next** | One lesson about programming, one about working with AI, one feature you'd add |
-| 10 | *(optional)* **Testing** | Your JUnit tests by name, and a bug they caught |
+| 1 | **The app & the user** | App name, who it's for, the problem in one sentence, your name. |
+| 2 | **Features** | A screenshot of your app with a list of its features, or what makes yours different. **Then switch to the live demo (about 3 minutes).** |
+| 3–4 | **How I built it** | 2–3 real moments from your steering log: what Claude suggested, what you changed, what happened. |
+| 5 | **Connecting it to class** | How your project ties to what we learned. **Think this through yourself:** pick something from your app, name the concept, and explain how it works there and why it matters. |
+| 6 | **What I learned** | One lesson about programming and one about working with AI. |
+| 7 | **Questions?** | A simple slide to stay on while you answer. It separates your talk from the appendix. |
+| A1 | *Appendix:* **My classes** | Claude can generate this. Every class in `src/`, one line each, linked to its file on GitHub. |
+| A2 | *Appendix:* **My data** | Claude can generate this. Key fields, what's saved vs. calculated, and 3–5 real lines of your save file. |
 
-**Tips:** include screenshots as a backup in case the app misbehaves. For code: big font, a small snippet, the key line highlighted.
+You don't present the appendix, but you can use it to answer questions.
+
+**GitHub links:** open the file on your repo page and copy the address, for example
+`https://github.com/<you>/<repo>/blob/main/src/Garden.java`. Add `#L70-L82` to the end to highlight lines 70–82.
+
+**Tips:** short bullets, big code font, the key line highlighted. Put screenshots in as a backup in case the app
+misbehaves. Don't paste whole classes: the snippet is the 8 lines that matter, and the link is the rest.

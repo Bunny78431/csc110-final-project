@@ -35,7 +35,7 @@ kindly and suggest what to cut (Could → Should → never Must).
 | `/grill-me` | stuck on any decision |
 | `/checkpoint` | end of every task: log + commit + push |
 | `/final-writeup` | concept map (class concepts → your code), write-up, README |
-| `/demo-prep` | demo script, slides, practice Q&A |
+| `/demo-prep` | demo practice notes, slides, practice Q&A |
 | `/coach` | this! how to use AI well + what next |
 
 ## 3. Good prompts (teach these)

@@ -1,4 +1,4 @@
-# CSC110 Final Project — Project Ideas
+# Project Ideas
 
 Pick **one**. All six are Java Swing desktop apps with about the same amount of work. Choose the one you'd most enjoy demoing.
 
