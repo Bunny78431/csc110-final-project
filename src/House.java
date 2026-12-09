@@ -60,20 +60,20 @@ public class House {
     }
 
     private void buildRooms() {
-        Room library = new Room(1, "The Living Library", "Bookshelves, books, knick knacks, a safe and silky pink curtains. This home was lived in.");
+        Room library = new Room(1, "The Library", "Bookshelves tower over you, holding knick knacks and aged books. There is a safe in the corner and silky pink curtains covering a window. This home looks lived in.");
         library.setDoorStatus(Room.OPEN);
-        library.addObject(new RoomObject("Bookshelves", "Tall shelves, packed tight. Some books lean like they're tired.", false));
-        library.addObject(new RoomObject("Books", "Old spines, cracked from being read over and over.", false));
-        library.addObject(new RoomObject("Knick knacks", "Tiny ceramic animals. One cat is missing an ear.", false));
-        library.addObject(new RoomObject("Safe", "A heavy safe with a keyhole. It doesn't open.", false));
-        library.addObject(new RoomObject("Pink curtains", "Silky pink curtains. They sway a little, but there's no window draft.", false));
+        library.addObject(new RoomObject("Bookshelves", "Tall wooden shelves with engravings along the sides. The books seem loved, yet forgotten.", false));
+        library.addObject(new RoomObject("Books", "Covered in dust, they have worn spines with crease lines from repetitive use.", false));
+        library.addObject(new RoomObject("Knick knacks", "Little ceramic pieces. One of a fairy lying on a bed of grass, another of a cat missing an ear.", false));
+        library.addObject(new RoomObject("Safe", "A heavy safe with a keypad. A lace cloth sits on top, failing to conceal it.", false));
+        library.addObject(new RoomObject("Pink curtains", "Silky pink curtains. They look like something from a memory.", false));
         rooms.add(library);
 
-        Room gallery = new Room(2, "The Gallery", "A tall room. Paintings cover every wall. One shelf hangs on the wall.");
+        Room gallery = new Room(2, "The Gallery", "A tall room, covered in handmade paintings. One shelf hangs on the wall.");
         gallery.addObject(new RoomObject("Woman's painting", "A blonde woman wearing a birthday hat. She's smiling at you.", true));
-        gallery.addObject(new RoomObject("Stick figure painting", "Three people and a dog, drawn by a little kid.", true));
-        gallery.addObject(new RoomObject("Ferris wheel painting", "A ferris wheel at sunset.", true));
-        gallery.addObject(new RoomObject("Christmas tree painting", "A Christmas tree with too many ornaments.", true));
+        gallery.addObject(new RoomObject("Child's drawing", "Three stick figures and a dog, drawn in crayon by a little kid.", true));
+        gallery.addObject(new RoomObject("Ferris wheel painting", "A ferris wheel at sunset. The lights have a nostalgic hue to them.", true));
+        gallery.addObject(new RoomObject("Christmas tree painting", "A Christmas tree with a ton of ornaments. Everything sits slightly uneven.", true));
         gallery.addObject(new RoomObject("Shelf", "A small wall shelf.", false));
         gallery.addItem(makeItem("Neon Ink and Brush"));
         rooms.add(gallery);
@@ -82,24 +82,24 @@ public class House {
     }
 
     private void buildLaterRooms() {
-        Room kitchen = new Room(3, "The Kitchen", "Sparkly pink backsplash, tan countertops, flower and lace patterns everywhere. On the dining table: a color palette and an unfinished canvas.");
+        Room kitchen = new Room(3, "The Kitchen", "There are tan countertops accented with a sparkly pink backsplash. Flower and lace patterns surround you. On the dining table there is a color palette and an unfinished canvas.");
         kitchen.addObject(new RoomObject("Backsplash", "Pink tiles that sparkle when you move.", false));
         kitchen.addObject(new RoomObject("Countertops", "Tan and spotless.", false));
-        kitchen.addObject(new RoomObject("Canvas", "A landscape with blank spots where grass and shrubs should be.", false));
-        kitchen.addObject(new RoomObject("Sink", "A deep farmhouse sink.", false));
-        kitchen.addObject(new RoomObject("Cabinet", "A cabinet under the sink, painted with lace flowers.", false));
+        kitchen.addObject(new RoomObject("Canvas", "A landscape that's missing some color.", false));
+        kitchen.addObject(new RoomObject("Sink", "A bronze sink that looks untouched.", false));
+        kitchen.addObject(new RoomObject("Cabinet", "A cabinet that has flowers glued to the corner and lace lining the bottom.", false));
         rooms.add(kitchen);
 
-        Room childsRoom = new Room(4, "The Child's Room", "A dollhouse, a white framed bed, and a closet full of children's clothes. A shape-sorter board sits on the floor.");
+        Room childsRoom = new Room(4, "The Playroom", "There is an old dollhouse, a white bed frame, and a closet full of children's clothes. A shape-sorter sits on the floor.");
         childsRoom.addObject(new RoomObject("Dollhouse", "A dollhouse with a tiny front door.", false));
-        childsRoom.addObject(new RoomObject("White framed bed", "A small bed with a white frame, neatly made.", false));
-        childsRoom.addObject(new RoomObject("Closet", "Little dresses and tiny shoes.", false));
+        childsRoom.addObject(new RoomObject("White bed frame", "A small bed with a white frame and a handmade blanket.", false));
+        childsRoom.addObject(new RoomObject("Closet", "Children's clothes and small shoes.", false));
         rooms.add(childsRoom);
 
-        Room familiar = new Room(5, "The Familiar Room", "A very familiar room: a worn couch, a TV, a night stand with a pretty lamp, the only light.");
+        Room familiar = new Room(5, "The Family Room", "A very familiar room. You see a worn couch, a TV, and a night stand with a pretty lamp. It emits a dim glow.");
         familiar.addObject(new RoomObject("Worn couch", "The cushions sag in exactly the right places.", false));
-        familiar.addObject(new RoomObject("TV", "An old TV. Your reflection looks back.", false));
-        familiar.addObject(new RoomObject("Lamp", "The only light in the room.", false));
+        familiar.addObject(new RoomObject("TV", "An old TV that sits on a small table.", false));
+        familiar.addObject(new RoomObject("Lamp", "The lamp shade is lined with lace and a soft white fabric. The light has almost burned out.", false));
         familiar.addObject(new RoomObject("Light switch", "A light switch on the wall.", false));
         rooms.add(familiar);
     }
@@ -273,7 +273,7 @@ public class House {
                 return item.getDescription();
             }
         }
-        return "You don't see that here.";
+        return "No result";
     }
 
     // You can walk to any room whose doors are all open, near or far (D34).
@@ -370,7 +370,7 @@ public class House {
             return "Your hands are empty. Press Hold next to an item in the Inventory tab first.";
         }
         if (getCurrentRoom().findObject(target) == null) {
-            return "You don't see that here.";
+            return "No result";
         }
         if (itemName.equals("Neon Ink and Brush")) {
             return useNeonInk(target);
@@ -391,7 +391,7 @@ public class House {
             foundClues.add("1989: glowing in neon ink across the woman's painting");
             getRoom(3).setDoorStatus(Room.LOCKED);
             findObjective(2).complete();
-            return "The neon ink glows. A date appears: 1989" + NEXT_PAGE + "A door appears!";
+            return "The neon ink reveals a date: 1989" + NEXT_PAGE + "A door appears!";
         }
         if (getCurrentRoom().findObject(target).isPainting()) {
             return "Nothing happened";
@@ -416,7 +416,7 @@ public class House {
             return "You already have Green Paint.";
         }
         inventory.add(makeItem("Green Paint"));
-        return "Yellow and black make... green! Green Paint added to your inventory.";
+        return "Success! Green Paint has been added to your inventory.";
     }
 
     // The Use button on the Canvas row: paints the first blank spot (the picture isn't visible from that tab).
@@ -462,7 +462,7 @@ public class House {
     // A right shape that isn't the last one returns "" (no pop-up; the board just redraws).
     public String placeShape(String shape, String hole) {
         if (currentRoom != 4) {
-            return "The shape sorter is in the Child's Room.";
+            return "The shape sorter is in the Playroom.";
         }
         if (shapeBoard.isComplete()) {
             return "Completed";
@@ -495,10 +495,10 @@ public class House {
     // Search only works after door 5 opens (objective 5 showing).
     public String search(String objectName) {
         if (!findObjective(5).isRevealed()) {
-            return "You don't know what you're looking for yet.";
+            return "No result";
         }
         if (getCurrentRoom().findObject(objectName) == null) {
-            return "You don't see that here.";
+            return "No result";
         }
         if (objectName.equals("Pink curtains") && !curtainsSearched) {
             curtainsSearched = true;
@@ -543,7 +543,7 @@ public class House {
     // the Family painting with the Heart Key hanging from it (D32).
     public String flipLightSwitch() {
         if (currentRoom != 5) {
-            return "The light switch is in the Familiar Room.";
+            return "The light switch is in the Family Room.";
         }
         if (lightOn) {
             return "Completed";
@@ -594,7 +594,7 @@ public class House {
     private void showFamilyPainting() {
         Room familiar = getRoom(5);
         familiar.removeObject("???");
-        familiar.addObject(new RoomObject("Family painting", "It's a family painting. In the corner: May 10th, 1989.", true));
+        familiar.addObject(new RoomObject("Family painting", "A painting of a woman, your dad, a child and a dog. There are birthday hats stickered onto the painting. In the corner, a date: May 10th, 1989.", true));
     }
 
     // Makes an item from its name. Every item is made here, so a save file only needs to store names.

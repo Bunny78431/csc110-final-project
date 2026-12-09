@@ -223,3 +223,16 @@ You'll use these in your write-up and slides. Template:
 - **What I learned:** (not filled in: I didn't answer the check-yourself question about clearItems() in applySaveLines)
 - **Next:** Change game text (descriptions, labels, messages) one room at a time or as one list (docs/game-text.md);
   rewrite the ending text. Feature freeze Dec 7. Then run the full manual test checklist, write-up, slides, demo practice.
+
+## Dec 8, 2026 — Rewrite game text, intro and ending
+- **Goal:** Replace the game's descriptions, names and messages with my own wording before the feature freeze.
+- **What I asked for:** To reword almost all the descriptions and items. I asked for an easier way to do it that clearly
+  showed which renames were high risk, so Claude made a fill-in worksheet (`docs/text-rewrite.md`) with 🟢/🟡/🔴 risk labels.
+- **How I steered / corrected Claude:**
+  - Decided to reword only and not rename any 🔴 names. I renamed only 🟢 safe ones (Child's drawing, White bed frame, three room names).
+  - Asked for name ideas for the child's room. Claude's pick was "The Little Bedroom", but I chose **The Playroom**.
+  - Changed "You don't see that here." and "You don't know what you're looking for yet." to "No result".
+  - Noticed the intro and outro weren't in the worksheet, and gave my own versions. They replaced Claude's draft ending.
+  - Ran the game and checked that the new text looks right.
+- **What I learned:** (not filled in: I didn't answer the check-yourself questions about `useNeonInk()` or `\"` in Strings)
+- **Next:** Upload my teacher's file. Then run the full manual test checklist, write-up, slides, and demo practice.

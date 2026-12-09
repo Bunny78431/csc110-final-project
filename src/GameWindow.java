@@ -9,19 +9,19 @@ import javax.swing.JPanel;
 // BEYOND CSC110: "extends JFrame" means GameWindow IS a window and gets all of JFrame's methods (inheritance).
 public class GameWindow extends JFrame {
     private static final String INTRO = "2014.\n\n"
-            + "A woman sits in the back of a rideshare. She asks the driver a few questions. He doesn't answer.\n\n"
-            + "After a few minutes he pipes up in a low hum: \"Have you ever wanted to be a millionaire?\"\n\n"
-            + "She laughs, a little uneasy. \"Of course.\"\n\n"
-            + "Silence. They stop at a stop sign.\n"
-            + "\"Turn left and you can go home. Turn right, and you can find out if you're the lucky one.\"\n\n"
+            + "A woman sits in the back of a rideshare. She asks the driver a few questions, but no response.\n\n"
+            + "After a few minutes in silence, the driver says, quietly, \"Have you ever wanted to be a millionaire?\"\n\n"
+            + "The woman laughs, a little uneasy. \"Of course.\"\n\n"
+            + "She tries asking more questions, but once again, silence.\n\n"
+            + "They stop at a stop sign. He speaks in a calm tone.\n"
+            + "\"Turn left, and you can go home. Turn right, and you can find out if you're the lucky one.\"\n\n"
             + "\"Let's go right,\" she says. \"I'm intrigued.\"";
-    // DRAFT ending written by Claude from Bekah's notes. Bekah will rewrite it in her own words.
-    private static final String ENDING = "The front door swings open, and she steps out into the daylight.\n\n"
-            + "The money was never a prize. It was her mother's: the smiling woman in the birthday hat, "
-            + "the woman in the family painting. A quick-acting cancer took her soon after her daughter's 4th birthday.\n\n"
-            + "Every room in the house held a memory she had left behind for her: the paintings, the vacation, "
-            + "the toys, the family photo from May 10th, 1989.\n\n"
-            + "She was always the lucky one. She just had to remember.";
+    private static final String ENDING = "The front door swings open. The woman is free to leave.\n\n"
+            + "She was presented with the money, which came from her mother.\n\n"
+            + "The smiling woman in the birthday hat, the woman next to her dad, was her mom. "
+            + "She passed from a quick-acting cancer after her daughter's 4th birthday.\n\n"
+            + "Every room in the house held a memory she had left behind for her.\n\n"
+            + "She was always in her daughter's heart. She just had to remember.";
 
     // What a click on the story screen does next: go to the game, or go back to the start screen.
     private static final String NEXT_GAME = "game";
