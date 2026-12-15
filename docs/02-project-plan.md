@@ -67,7 +67,7 @@
   - Note (Dec 3): picking up a new item must NOT change what you're holding. Done: only Hold changes it.
 - [x] Auto-save + Continue; sample save file (D36)
 ### Should (makes it good)
-- [ ] Short replies ("Nothing here.", "You picked up X", inspect text, photo pieces) show in a message line under the room description instead of a pop-up; pop-ups stay for story moments, new doors and deaths (Bekah, Dec 4: clicking a pop-up for every search felt unnatural)
+- [x] Short replies ("Nothing here.", "You picked up X", inspect text, photo pieces) show in a message line under the room description instead of a pop-up; pop-ups stay for story moments, new doors and deaths (Bekah, Dec 4: clicking a pop-up for every search felt unnatural). Done Dec 13 as an Xbox-style toast instead of a line (D38)
 - [ ] Funny, specific error messages for each kind of mistake
 ### Could (stretch)
 - [ ] Difficulty choice on New Game (replaces the plain hint button idea): **Guided** = very step-by-step objectives (easiest); **Hints** = a Hint button that gives one hint at a time (wording by me, e.g. photo hunt: "Make sure to check every room for pieces of the picture!"); **No hints** = hardest. The chosen mode must be saved too.

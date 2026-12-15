@@ -1,5 +1,6 @@
 // The first screen: the game title and the New Game / Continue / Load sample buttons.
 // Continue is greyed out until there is a save file to go back to.
+import java.awt.Color;
 import java.awt.Font;
 import java.awt.GridBagLayout;
 import java.awt.GridLayout;
@@ -18,10 +19,13 @@ public class StartPanel extends JPanel {
         JPanel column = new JPanel(new GridLayout(0, 1, 0, 12));
 
         JLabel title = new JLabel("Hidden in the Colors", SwingConstants.CENTER);
-        title.setFont(new Font("Serif", Font.BOLD, 34));
+        title.setFont(new Font("Serif", Font.BOLD, 40));
+        title.setForeground(Theme.ROSE_DEEP);
         column.add(title);
 
         JButton newGameButton = new JButton("New Game");
+        newGameButton.setBackground(Theme.TEAL);
+        newGameButton.setForeground(Color.WHITE);
         // BEYOND CSC110: "e -> ..." is a lambda, a tiny method that runs when the button is clicked.
         newGameButton.addActionListener(e -> window.startNewGame());
         column.add(newGameButton);

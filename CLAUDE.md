@@ -5,6 +5,14 @@ desktop app. The student is the developer; you are their pair programmer and tut
 **Claude may write most of the code, but the student must be able to explain every class.**
 Teaching as you go is part of the job, not an extra.
 
+## After the class (Dec 2026, D37)
+The class is over and the graded version is tagged `final`. The student keeps building for fun.
+- Still Java + Swing, no build tool, no external libraries, flat default-package layout, model/UI split.
+- Code may now use Java beyond CSC110 (enums, interfaces, inheritance, etc.) when it is the clearest tool.
+  Drop the `// BEYOND CSC110:` comments for new code; keep a plain class-purpose comment on every class.
+- Don't teach mid-task: report **What I changed** + **Try it**, and offer a concept review at the end.
+- The "Code style" and "Who the student is" sections below describe the class-era rules and are relaxed by this section.
+
 ## Who the student is
 - Knows: variables, types, `Scanner`, `if/else`, loops (`for`, `while`, `do-while`), methods
   (parameters, return values, scope), classes & objects (fields, constructors, getters/setters,

@@ -1,11 +1,13 @@
 // One pop-up window that shows a message one page at a time. Clicking anywhere (or pressing Enter or Space) shows
 // the next page, and the last click closes it. House marks page breaks with House.NEXT_PAGE (D27).
 import java.awt.BorderLayout;
+import java.awt.Color;
 import java.awt.FlowLayout;
 import java.awt.Font;
 import java.awt.Insets;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
+import javax.swing.BorderFactory;
 import javax.swing.JButton;
 import javax.swing.JDialog;
 import javax.swing.JFrame;
@@ -37,9 +39,14 @@ public class MessageDialog extends JDialog {
         add(textArea, BorderLayout.CENTER);
 
         nextButton = new JButton();
+        nextButton.setBackground(Theme.TEAL);
+        nextButton.setForeground(Color.WHITE);
         // BEYOND CSC110: "e -> ..." is a lambda, a tiny method that runs when the button is clicked.
         nextButton.addActionListener(e -> nextPage());
         JPanel buttonRow = new JPanel(new FlowLayout(FlowLayout.RIGHT));
+        buttonRow.setBackground(Theme.PAPER);
+        // A cream card with a dusty rose frame (warm theme, D39).
+        getRootPane().setBorder(BorderFactory.createLineBorder(Theme.ROSE, 3));
         buttonRow.add(nextButton);
         add(buttonRow, BorderLayout.SOUTH);
 

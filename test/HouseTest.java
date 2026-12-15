@@ -431,4 +431,21 @@ public class HouseTest {
         assertEquals(1, unsolved.size());                   // hidden puzzles stay out
         assertEquals(2, unsolved.get(0).getId());
     }
+
+    @Test
+    void shortRepliesGoInTheMessageLine() {
+        House house = new House();
+        assertFalse(House.needsPopUp(house.inspect("Books")));
+        assertFalse(House.needsPopUp("Nothing here."));
+        assertFalse(House.needsPopUp(house.moveTo(2)));      // "That door isn't open."
+        assertFalse(House.needsPopUp(""));
+    }
+
+    @Test
+    void bigMomentsStillGetAPopUp() {
+        House house = new House();
+        assertTrue(House.needsPopUp(house.useFrontDoor()));  // shot on sight: two pages
+        assertTrue(House.needsPopUp(House.UNLOCKED));
+        assertTrue(House.needsPopUp(House.FUZZY_FEELING));
+    }
 }

@@ -13,6 +13,13 @@ public class House {
     public static final String UNSOLVED = "Unsolved";
     // Marks where one pop-up page ends and the next begins (see MessageDialog, D27).
     public static final String NEXT_PAGE = "##";
+    // One-page story lines that still get a pop-up. Every other one-page reply goes in the message line (D38).
+    public static final String UNLOCKED = "Unlocked!";
+    public static final String SECOND_LOCK = "The Master Key turns, but there's a second lock. It has a little heart around the keyhole.";
+    public static final String DONT_DO_THAT = "Don't do that again. Don't ever do that again";
+    public static final String LAMP_ON = "Click! The lamp flickers on.";
+    public static final String FUZZY_FEELING = "This house gives me a weird fuzzy feeling";
+    private static final String[] POP_UP_LINES = { UNLOCKED, SECOND_LOCK, DONT_DO_THAT, LAMP_ON, FUZZY_FEELING };
 
     private ArrayList<Room> rooms;
     private ArrayList<Item> inventory;
@@ -115,6 +122,22 @@ public class House {
         objectives.add(new Objective(6, "Escape the house", "Final objective", false));
         objectives.add(new Objective(7, "???", "???", false));
         objectives.get(0).reveal();
+    }
+
+    // ---------- Messages ----------
+
+    // True if a reply is a big moment that needs a pop-up: more than one page (new doors, deaths,
+    // the Heart Key...) or one of the POP_UP_LINES. Everything else goes in the message line (D38).
+    public static boolean needsPopUp(String message) {
+        if (message.contains(NEXT_PAGE)) {
+            return true;
+        }
+        for (String line : POP_UP_LINES) {
+            if (message.equals(line)) {
+                return true;
+            }
+        }
+        return false;
     }
 
     // ---------- Getters and lookups ----------
@@ -309,7 +332,7 @@ public class House {
             frontDoorLocked = true;
             return "Unlocked!" + NEXT_PAGE + "Front door status: Locked." + NEXT_PAGE + "The game begins.";
         }
-        return "Unlocked!";
+        return UNLOCKED;
     }
 
     // The Enter key on the word puzzle. Solving it shows door 2 (locked) and puts the Master Key in room 1.
@@ -345,7 +368,7 @@ public class House {
             gameState = ESCAPED;
             return "";
         }
-        return "The Master Key turns, but there's a second lock. It has a little heart around the keyhole.";
+        return SECOND_LOCK;
     }
 
     // Moves an item from the current room into the inventory.
@@ -410,7 +433,7 @@ public class House {
         boolean yellowAndBlack = (first.equals("Yellow") && second.equals("Black"))
                 || (first.equals("Black") && second.equals("Yellow"));
         if (!yellowAndBlack) {
-            return "Don't do that again. Don't ever do that again";
+            return DONT_DO_THAT;
         }
         if (hasItem("Green Paint")) {
             return "You already have Green Paint.";
@@ -554,7 +577,7 @@ public class House {
         lightOn = true;
         findObjective(8).complete();
         showFamilyPainting();
-        return "Click! The lamp flickers on.";
+        return LAMP_ON;
     }
 
     // The one time Inspect changes the game: the first look at the Family painting shows the date

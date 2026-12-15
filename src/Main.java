@@ -10,7 +10,8 @@ public class Main {
         SwingUtilities.invokeLater(() -> new GameWindow().setVisible(true));
     }
 
-    // Uses the computer's own look (Windows on Windows) and makes the default text bigger.
+    // Uses the computer's own look (Windows on Windows), makes the default text bigger,
+    // then puts the warm theme's colors on top (D39).
     private static void setUpLook() {
         // BEYOND CSC110: try/catch runs the code in "try"; if it fails, "catch" runs instead of crashing.
         try {
@@ -27,5 +28,6 @@ public class Main {
         UIManager.put("TitledBorder.font", new Font("SansSerif", Font.BOLD, 17));
         UIManager.put("OptionPane.messageFont", new Font("SansSerif", Font.PLAIN, 18));
         UIManager.put("OptionPane.buttonFont", normal);
+        Theme.install();
     }
 }

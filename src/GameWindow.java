@@ -36,6 +36,7 @@ public class GameWindow extends JFrame {
     private RoomPanel roomPanel;
     private NavigationPanel navigationPanel;
     private SidePanel sidePanel;
+    private Toast toast;
     // The item picked with Hold in the Inventory tab, or "" for nothing. Picking up a new item doesn't change it.
     private String heldItem;
 
@@ -56,6 +57,7 @@ public class GameWindow extends JFrame {
         screens.add(storyPanel, "story");
         screens.add(buildGameScreen(), "game");
         add(screens);
+        toast = new Toast(getLayeredPane());
         startPanel.setContinueEnabled(SaveFile.exists(SaveFile.SAVE_PATH));
 
         setSize(1120, 700);
@@ -112,7 +114,7 @@ public class GameWindow extends JFrame {
         house = saved;
         showGame();
         if (died) {
-            showResult("This house gives me a weird fuzzy feeling");
+            showResult(House.FUZZY_FEELING);
         }
     }
 
@@ -150,19 +152,25 @@ public class GameWindow extends JFrame {
         }
     }
 
+    // Every way into the game screen starts with no toast left over.
     private void showGame() {
+        toast.hideNow();
         refresh();
         cards.show(screens, "game");
     }
 
-    // Every game button ends here: save, show what happened in a pop-up (if there's anything to say),
-    // then go back to the start screen if you died, show the ending if you escaped, or redraw the room.
+    // Every game button ends here: save, show what happened (big moments in a pop-up, short replies
+    // in a toast, D38), then go back to the start screen if you died, show the ending if
+    // you escaped, or redraw the room.
     // Saving here also covers inspecting, which only changes the game once (the Family painting, D32).
     public void showResult(String message) {
         SaveFile.save(house, SaveFile.SAVE_PATH);
-        if (!message.equals("")) {
+        if (House.needsPopUp(message)) {
+            toast.hideNow();
             // setVisible(true) waits here until the player clicks through every page.
             new MessageDialog(this, message).setVisible(true);
+        } else if (!message.equals("")) {
+            toast.display(message);
         }
         if (house.isDead()) {
             // New Game makes a brand-new House (D12); Continue loads this one from the save.

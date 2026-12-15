@@ -1,4 +1,4 @@
-// The shared teal look: colors a tab bar so you can always see which tab is open (the open tab is dark teal with bold
+// The shared tab look (warm theme, D39): colors a tab bar so you can always see which tab is open (the open tab is dark teal with bold
 // white text, the others light gray), and styles the Holding bars. Used by RoomPanel and SidePanel.
 import java.awt.Color;
 import java.awt.Font;
@@ -7,9 +7,9 @@ import javax.swing.JLabel;
 import javax.swing.JTabbedPane;
 
 public class TabStyle {
-    private static final Color OPEN_TAB = new Color(30, 110, 125);
-    private static final Color HOLDING_BAR = new Color(215, 238, 240);
-    private static final Color OTHER_TAB = new Color(225, 225, 225);
+    private static final Color OPEN_TAB = Theme.TEAL;
+    private static final Color HOLDING_BAR = Theme.TEAL_LIGHT;
+    private static final Color OTHER_TAB = Theme.SAND;
 
     // Call once after all the tabs are added. Keeps all tabs in one row so they never jump around.
     public static void highlightOpenTab(JTabbedPane tabs) {
@@ -37,7 +37,7 @@ public class TabStyle {
                 title.setFont(title.getFont().deriveFont(Font.BOLD));
             } else {
                 title.setBackground(OTHER_TAB);
-                title.setForeground(Color.DARK_GRAY);
+                title.setForeground(Theme.COCOA);
                 title.setFont(title.getFont().deriveFont(Font.PLAIN));
             }
         }

@@ -14,8 +14,8 @@ import javax.swing.JTabbedPane;
 
 // BEYOND CSC110: "extends JPanel" makes SidePanel a kind of panel (inheritance).
 public class SidePanel extends JPanel {
-    // Pale gold behind the objective you're working on now.
-    private static final Color CURRENT_BOX = new Color(255, 236, 170);
+    // Gold behind the objective you're working on now.
+    private static final Color CURRENT_BOX = Theme.GOLD;
 
     private GameWindow window;
     private JComboBox<String> filterBox;
@@ -100,11 +100,11 @@ public class SidePanel extends JPanel {
             line.setBorder(BorderFactory.createEmptyBorder(3, 6, 3, 6));
             if (!objective.isRevealed()) {
                 line.setOpaque(true);
-                line.setBackground(Color.DARK_GRAY);
-                line.setForeground(Color.LIGHT_GRAY);
+                line.setBackground(Theme.SHADOW);
+                line.setForeground(Theme.SHADOW_TEXT);
             } else if (objective.isDone()) {
                 line.setText("✓ " + objective.getDisplayText());
-                line.setForeground(Color.GRAY);
+                line.setForeground(Theme.MUTED);
             } else {
                 line.setText("▶ " + objective.getDisplayText());
                 line.setFont(line.getFont().deriveFont(Font.BOLD));

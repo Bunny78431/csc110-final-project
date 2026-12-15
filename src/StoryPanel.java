@@ -28,6 +28,7 @@ public class StoryPanel extends JPanel {
 
         hintLabel = new JLabel("", SwingConstants.CENTER);
         hintLabel.setFont(new Font("SansSerif", Font.BOLD, 22));
+        hintLabel.setForeground(Theme.TEAL);
         hintLabel.setBorder(BorderFactory.createEmptyBorder(16, 0, 24, 0));
         add(hintLabel, BorderLayout.SOUTH);
 

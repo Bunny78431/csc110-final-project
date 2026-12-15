@@ -45,6 +45,7 @@ public class RoomPanel extends JPanel {
     private JPanel buildTop() {
         nameLabel = new JLabel();
         nameLabel.setFont(new Font("Serif", Font.BOLD, 22));
+        nameLabel.setForeground(Theme.ROSE_DEEP);
         descriptionArea = new JTextArea(3, 30);
         descriptionArea.setEditable(false);
         descriptionArea.setLineWrap(true);
