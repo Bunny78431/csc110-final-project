@@ -276,3 +276,16 @@ You'll use these in your write-up and slides. Template:
   - Had Claude build the deck because of time. Slides 5 and 6 use my own words from the concept map and write-up.
 - **What I learned:** (not filled in: I skipped the practice Q&A because of time)
 - **Next:** Swap in a real game screenshot on slide 2, practice the demo out loud with a timer, upload `docs/slides.pdf` to Canvas.
+
+## Dec 17, 2026 — The big upgrade: room pictures, sound, difficulty, hints, the easter egg
+- **Goal:** Turn the game into something amazing, all in one go.
+- **What I asked for:** To "go crazy" and build everything at once. When Claude asked which upgrades, I picked all four:
+  the easter egg + safe, illustrated rooms, sound and music, and difficulty + hints + stats.
+- **How I steered / corrected Claude:**
+  - Told Claude to keep my existing text (descriptions, intro, ending, messages) exactly as-is. All new text is Claude's
+    draft, listed in `docs/new-text-drafts.md` for me to rewrite.
+  - Told Claude to build everything first and said I'd review every button and look for bugs myself afterward,
+    instead of approving each feature one at a time.
+- **What I learned:** (not filled in yet)
+- **Next:** Play through every button (Easy, Normal, Hard, Hint, the pictures, Music/Sound, the safe), report bugs,
+  and rewrite the draft text in my own words.

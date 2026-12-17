@@ -1,0 +1,116 @@
+// Tests the after-class rules: the easter egg and safe, hints by difficulty, Hard mode's Wordle,
+// mistake counting and sounds, and that all of it survives a save and load.
+import static org.junit.jupiter.api.Assertions.*;
+import org.junit.jupiter.api.Test;
+
+public class ExtrasTest {
+
+    // The sample save (Room 5, every puzzle done), with the light on and the painting looked at.
+    private House houseWithFamilyPainting() {
+        House house = SaveFile.load(SaveFile.SAMPLE_PATH);
+        house.flipLightSwitch();
+        house.inspect("Family painting");
+        return house;
+    }
+
+    @Test
+    void neonInkOnFamilyPaintingDropsSilverKeyAndRevealsSecretObjective() {
+        House house = houseWithFamilyPainting();
+        assertFalse(house.findObjective(7).isRevealed());
+        house.useItemOn("Neon Ink and Brush", "Family painting");
+        assertNotNull(house.getRoom(5).findItem("Silver Key"));
+        assertTrue(house.findObjective(7).isRevealed());
+        assertEquals("Completed", house.useItemOn("Neon Ink and Brush", "Family painting"));
+    }
+
+    @Test
+    void silverKeyOpensSafeOnceAndPutsKeepsakesInRoomOne() {
+        House house = houseWithFamilyPainting();
+        house.useItemOn("Neon Ink and Brush", "Family painting");
+        house.pickUp("Silver Key");
+        house.moveTo(1);
+        assertEquals("No result", house.useItemOn("Silver Key", "Pink curtains"));
+        house.useItemOn("Silver Key", "Safe");
+        assertTrue(house.isSafeOpen());
+        assertNotNull(house.getRoom(1).findItem("Cassette tape"));
+        assertTrue(house.findObjective(7).isDone());
+        assertEquals("Completed", house.useItemOn("Silver Key", "Safe"));
+    }
+
+    @Test
+    void hintsGetClearerButNormalNeverGivesTheAnswer() {
+        House house = new House(House.NORMAL);
+        String first = house.getHint();
+        String second = house.getHint();
+        String third = house.getHint();
+        assertNotEquals(first, second);
+        assertEquals(second, third);            // stuck at Normal's limit of 2
+        assertEquals(2, house.getHintsUsed());
+        assertFalse(third.contains("KEY"));
+    }
+
+    @Test
+    void easyGivesTheAnswerAndHardGivesNoHints() {
+        House easy = new House(House.EASY);
+        easy.getHint();
+        easy.getHint();
+        assertTrue(easy.getHint().contains("KEY"));
+
+        House hard = new House(House.HARD);
+        hard.getHint();
+        assertEquals(0, hard.getHintsUsed());
+    }
+
+    @Test
+    void hintsFollowTheGameNotTheObjectives() {
+        House house = new House();
+        house.guessWord("key");                 // solved, but the Master Key is still on the wall
+        assertEquals(HintBook.MASTER_KEY, house.getHintStep());
+        house.pickUp("Master Key");
+        assertEquals(HintBook.DOOR, house.getHintStep());
+    }
+
+    @Test
+    void hardModeClearsTheWordleAfterSixWrongGuesses() {
+        House house = new House(House.HARD);
+        // Every word keeps the green "e" and uses new letters, so none is blocked by an earlier gray.
+        String[] wrong = {"bed", "hem", "wet", "leg", "sea", "pen"};
+        String last = "";
+        for (String guess : wrong) {
+            last = house.guessWord(guess);
+        }
+        assertEquals(House.OUT_OF_GUESSES, last);
+        assertEquals(0, house.getWordPuzzle().getGuesses().size());
+        assertEquals(-1, new House(House.NORMAL).getGuessesLeft());
+    }
+
+    @Test
+    void mistakesAreCountedAndGetTheMistakeSound() {
+        House house = new House();
+        house.recordResult(":( Wrong Shape. Try Again.");
+        house.recordResult("You picked up the Master Key.");
+        assertEquals(2, house.getMoves());
+        assertEquals(1, house.getMistakes());
+        assertEquals(House.SOUND_MISTAKE, House.soundFor("No result"));
+        assertEquals(House.SOUND_DEATH, House.soundFor("MMMmm.. Yummy" + House.NEXT_PAGE + "You died"));
+    }
+
+    @Test
+    void difficultyStatsAndSecretSurviveSaveAndLoad() {
+        House house = houseWithFamilyPainting();
+        house.useItemOn("Neon Ink and Brush", "Family painting");
+        house.recordResult("No result");
+        house.tickSecond();
+        House copy = new House();
+        copy.applySaveLines(house.toSaveLines());
+        assertTrue(copy.isFamilyInked());
+        assertTrue(copy.findObjective(7).isRevealed());
+        assertEquals(1, copy.getMistakes());
+        assertEquals(1, copy.getSecondsPlayed());
+
+        House hard = new House(House.HARD);
+        House hardCopy = new House();
+        hardCopy.applySaveLines(hard.toSaveLines());
+        assertEquals(House.HARD, hardCopy.getDifficulty());
+    }
+}

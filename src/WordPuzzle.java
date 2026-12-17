@@ -41,6 +41,11 @@ public class WordPuzzle {
         guesses.add(guess);
     }
 
+    // Hard mode: after too many guesses the board is wiped and you start over.
+    public void clearGuesses() {
+        guesses.clear();
+    }
+
     public boolean isSolved() {
         return guesses.size() > 0 && guesses.get(guesses.size() - 1).equals(ANSWER);
     }

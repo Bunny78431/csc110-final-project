@@ -20,6 +20,12 @@ Requires Java 21 or newer.
 - Two ways to die (leaving too early, or eating the paint), with Continue to try again
 - Auto-save after every action; Continue picks up exactly where you left off
 
+### Added after the class (Dec 2026)
+- **Look around:** every room drawn as a clickable picture that changes as you play (curtains, neon ink, the dark Family Room)
+- **Easy / Normal / Hard** difficulty, a **Hint** button that gets clearer each press, and a **stats screen** after the ending
+- **Music and sound** made entirely in code: a music-box waltz, and a sound for every discovery, mistake and unlock
+- **A secret:** try the neon ink somewhere you haven't yet...
+
 ## Project documents
 - [Proposal](docs/01-proposal.md) · [Plan](docs/02-project-plan.md) · [Class design](docs/03-class-design.md) · [UI prototype](docs/04-ui-prototype.md)
 - [Final write-up](docs/final-writeup.md) · [Concept map](docs/concept-map.md) · [Steering log](docs/steering-log.md)

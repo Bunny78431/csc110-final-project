@@ -20,6 +20,34 @@ public class House {
     public static final String LAMP_ON = "Click! The lamp flickers on.";
     public static final String FUZZY_FEELING = "This house gives me a weird fuzzy feeling";
     private static final String[] POP_UP_LINES = { UNLOCKED, SECOND_LOCK, DONT_DO_THAT, LAMP_ON, FUZZY_FEELING };
+    public static final String HANDS_EMPTY = "Your hands are empty. Press Hold next to an item in the Inventory tab first.";
+    public static final String OUT_OF_GUESSES = "Out of guesses! The letters fade from the board. Try again.";
+    public static final String HINT_PREFIX = "Hint: ";
+    // Replies that mean "that didn't work". They count as mistakes on the stats screen and play the "nope" sound.
+    private static final String[] MISTAKE_LINES = { "No result", "Nothing happened", "Nothing here.", DONT_DO_THAT,
+        ":( Wrong Shape. Try Again.", "You can't eat that.", "You can't use this here", "That door isn't open.",
+        "The door is locked. You need a key.", "Click. Nothing happens.", HANDS_EMPTY, OUT_OF_GUESSES,
+        "You already have Green Paint." };
+    private static final String[] MISTAKE_STARTS = { "Your guess must be", "You already know" };
+
+    // Difficulty, picked on the start screen. It changes hints, the Wordle and how the room pictures show things.
+    public static final String EASY = "Easy";
+    public static final String NORMAL = "Normal";
+    public static final String HARD = "Hard";
+    public static final int HARD_GUESS_LIMIT = 6;
+
+    // Which sound a reply plays (SoundPlayer turns these names into actual sounds).
+    public static final String SOUND_TICK = "tick";
+    public static final String SOUND_MISTAKE = "mistake";
+    public static final String SOUND_PICKUP = "pickup";
+    public static final String SOUND_SUCCESS = "success";
+    public static final String SOUND_DISCOVER = "discover";
+    public static final String SOUND_UNLOCK = "unlock";
+    public static final String SOUND_DEATH = "death";
+    public static final String SOUND_LIGHT = "light";
+    public static final String SOUND_HINT = "hint";
+    public static final String SOUND_EERIE = "eerie";
+    public static final String SOUND_ESCAPE = "escape";
 
     private ArrayList<Room> rooms;
     private ArrayList<Item> inventory;
@@ -42,9 +70,26 @@ public class House {
     private boolean lightOn;
     // True after the first look at the Family painting (that look shows the Heart Key).
     private boolean paintingInspected;
+    // The easter egg: neon ink on the Family painting drops the Silver Key, which opens Room 1's safe.
+    private boolean familyInked;
+    private boolean safeOpen;
+    private String difficulty;
+    // Hints: the step the last hint was for, and how many hints for that step you've seen.
+    private String hintStep;
+    private int hintTier;
+    // Stats for the end screen.
+    private int moves;
+    private int mistakes;
+    private int hintsUsed;
+    private int secondsPlayed;
+
+    // A new game on Normal (the tests and old saves use this).
+    public House() {
+        this(NORMAL);
+    }
 
     // Builds a brand-new game: 5 rooms, the ink on room 2's shelf, objective 1 showing.
-    public House() {
+    public House(String difficulty) {
         rooms = new ArrayList<Room>();
         inventory = new ArrayList<Item>();
         objectives = new ArrayList<Objective>();
@@ -62,6 +107,15 @@ public class House {
         dollhouseSearched = false;
         lightOn = false;
         paintingInspected = false;
+        familyInked = false;
+        safeOpen = false;
+        setDifficulty(difficulty);
+        hintStep = "";
+        hintTier = 0;
+        moves = 0;
+        mistakes = 0;
+        hintsUsed = 0;
+        secondsPlayed = 0;
         buildRooms();
         buildObjectives();
     }
@@ -120,7 +174,8 @@ public class House {
         // Id 8 was added later (Dec 4), so it sits here in the list to keep the story order.
         objectives.add(new Objective(8, "Investigate the noise", "???", false));
         objectives.add(new Objective(6, "Escape the house", "Final objective", false));
-        objectives.add(new Objective(7, "???", "???", false));
+        // The secret objective: it stays "???" until the neon ink finds the Silver Key.
+        objectives.add(new Objective(7, "Open the safe", "???", false));
         objectives.get(0).reveal();
     }
 
@@ -138,6 +193,53 @@ public class House {
             }
         }
         return false;
+    }
+
+    // True if a reply means the move didn't work (wrong guess, wrong shape, nothing there...).
+    public static boolean isMistake(String message) {
+        for (String line : MISTAKE_LINES) {
+            if (message.equals(line)) {
+                return true;
+            }
+        }
+        for (String start : MISTAKE_STARTS) {
+            if (message.startsWith(start)) {
+                return true;
+            }
+        }
+        return message.contains("isn't in my word list");
+    }
+
+    // Which sound a reply plays. Big discoveries chime, mistakes go "nope", everything else ticks.
+    public static String soundFor(String message) {
+        if (message.contains("You died")) {
+            return SOUND_DEATH;
+        }
+        if (isMistake(message)) {
+            return SOUND_MISTAKE;
+        }
+        if (message.startsWith(HINT_PREFIX)) {
+            return SOUND_HINT;
+        }
+        if (message.equals(LAMP_ON)) {
+            return SOUND_LIGHT;
+        }
+        if (message.equals(FUZZY_FEELING)) {
+            return SOUND_EERIE;
+        }
+        if (message.startsWith(UNLOCKED) || message.equals(SECOND_LOCK)) {
+            return SOUND_UNLOCK;
+        }
+        if (message.contains(NEXT_PAGE) || message.contains("photo piece")) {
+            return SOUND_DISCOVER;
+        }
+        if (message.startsWith("You picked up")) {
+            return SOUND_PICKUP;
+        }
+        if (message.startsWith("Success!") || message.startsWith("You painted")) {
+            return SOUND_SUCCESS;
+        }
+        return SOUND_TICK;
     }
 
     // ---------- Getters and lookups ----------
@@ -196,6 +298,72 @@ public class House {
 
     public boolean isFrontDoorLocked() {
         return frontDoorLocked;
+    }
+
+    public boolean isLightOn() {
+        return lightOn;
+    }
+
+    public boolean isFamilyInked() {
+        return familyInked;
+    }
+
+    public boolean isSafeOpen() {
+        return safeOpen;
+    }
+
+    public boolean isWomanPaintingDone() {
+        return womanPaintingDone;
+    }
+
+    // Was this photo-piece hiding spot already searched? ("Pink curtains", "Sink", "Cabinet", "Dollhouse")
+    public boolean wasSearched(String objectName) {
+        if (objectName.equals("Pink curtains")) {
+            return curtainsSearched;
+        } else if (objectName.equals("Sink")) {
+            return sinkSearched;
+        } else if (objectName.equals("Cabinet")) {
+            return cabinetSearched;
+        } else if (objectName.equals("Dollhouse")) {
+            return dollhouseSearched;
+        }
+        return false;
+    }
+
+    public String getDifficulty() {
+        return difficulty;
+    }
+
+    // Only the three difficulty names are allowed; anything else means Normal.
+    private void setDifficulty(String name) {
+        difficulty = NORMAL;
+        if (name.equals(EASY) || name.equals(HARD)) {
+            difficulty = name;
+        }
+    }
+
+    public int getMoves() {
+        return moves;
+    }
+
+    public int getMistakes() {
+        return mistakes;
+    }
+
+    public int getHintsUsed() {
+        return hintsUsed;
+    }
+
+    public int getSecondsPlayed() {
+        return secondsPlayed;
+    }
+
+    // Guesses left before the board clears on Hard, or -1 when there is no limit.
+    public int getGuessesLeft() {
+        if (!difficulty.equals(HARD)) {
+            return -1;
+        }
+        return HARD_GUESS_LIMIT - wordPuzzle.getGuesses().size();
     }
 
     // The objectives in the order the Objectives tab shows them: current ones first, hidden ones next,
@@ -288,6 +456,9 @@ public class House {
         if (object != null && name.equals("Family painting")) {
             return inspectFamilyPainting(object);
         }
+        if (object != null && name.equals("Safe") && safeOpen) {
+            return "The safe door hangs open. Whatever was kept here was kept for you.";
+        }
         if (object != null) {
             return object.getDescription();
         }
@@ -345,6 +516,10 @@ public class House {
             return error;
         }
         if (!wordPuzzle.isSolved()) {
+            if (getGuessesLeft() == 0) {
+                wordPuzzle.clearGuesses();
+                return OUT_OF_GUESSES;
+            }
             return "";
         }
         getRoom(2).setDoorStatus(Room.LOCKED);
@@ -390,7 +565,7 @@ public class House {
     // (Keys aren't used here: doors have their own Unlock button, D26.)
     public String useItemOn(String itemName, String target) {
         if (!hasItem(itemName)) {
-            return "Your hands are empty. Press Hold next to an item in the Inventory tab first.";
+            return HANDS_EMPTY;
         }
         if (getCurrentRoom().findObject(target) == null) {
             return "No result";
@@ -400,6 +575,9 @@ public class House {
         }
         if (itemName.equals("Green Paint")) {
             return useGreenPaint(target);
+        }
+        if (itemName.equals("Silver Key")) {
+            return useSilverKey(target);
         }
         return "No result";
     }
@@ -415,6 +593,9 @@ public class House {
             getRoom(3).setDoorStatus(Room.LOCKED);
             findObjective(2).complete();
             return "The neon ink reveals a date: 1989" + NEXT_PAGE + "A door appears!";
+        }
+        if (target.equals("Family painting")) {
+            return inkFamilyPainting();
         }
         if (getCurrentRoom().findObject(target).isPainting()) {
             return "Nothing happened";
@@ -505,7 +686,7 @@ public class House {
     // so Continue can put you right back where you were.
     public String eat(String itemName) {
         if (!hasItem(itemName)) {
-            return "Your hands are empty. Press Hold next to an item in the Inventory tab first.";
+            return HANDS_EMPTY;
         }
         if (!itemName.equals("Green Paint")) {
             return "You can't eat that.";
@@ -592,6 +773,192 @@ public class House {
         return painting.getDescription() + NEXT_PAGE + "A little heart-shaped key hangs from the frame.";
     }
 
+    // ---------- The easter egg (game details, Part 6) ----------
+
+    // Neon ink on the Family painting: handprints glow, and a Silver Key drops from behind the frame.
+    // The secret objective appears. (Draft text.)
+    private String inkFamilyPainting() {
+        if (familyInked) {
+            return "Completed";
+        }
+        familyInked = true;
+        getRoom(5).addItem(makeItem("Silver Key"));
+        findObjective(7).reveal();
+        foundClues.add("Tiny glowing handprints around the dog on the family painting");
+        return "The neon ink glows across the painting. Tiny handprints appear all around the dog."
+                + NEXT_PAGE + "Something was taped behind the frame. A little silver key drops to the floor.";
+    }
+
+    // The Silver Key opens Room 1's safe, once. Inside: three keepsakes to pick up. (Draft text.)
+    private String useSilverKey(String target) {
+        if (!target.equals("Safe")) {
+            return "No result";
+        }
+        if (safeOpen) {
+            return "Completed";
+        }
+        safeOpen = true;
+        Room library = getRoom(1);
+        library.addItem(makeItem("Birthday card"));
+        library.addItem(makeItem("Cassette tape"));
+        library.addItem(makeItem("Letter from Mom"));
+        findObjective(7).complete();
+        return "The silver key slides into a tiny keyhole under the keypad. Click!"
+                + NEXT_PAGE + "Inside the safe: a birthday card, a cassette tape, and a folded letter.";
+    }
+
+    // ---------- Hints ----------
+
+    // Works out what the player should do next, from the state of the game. (Not from the objectives:
+    // between puzzles, like right after the Wordle, no objective is "current".)
+    public String getHintStep() {
+        if (!wordPuzzle.isSolved()) {
+            return HintBook.WORDLE;
+        }
+        if (!hasItem("Master Key")) {
+            return HintBook.MASTER_KEY;
+        }
+        if (isDoorLocked(2) || isDoorLocked(3) || isDoorLocked(4) || isDoorLocked(5)) {
+            return HintBook.DOOR;
+        }
+        if (!womanPaintingDone) {
+            if (!hasItem("Neon Ink and Brush")) {
+                return HintBook.INK;
+            }
+            return HintBook.NEON;
+        }
+        return getLaterHintStep();
+    }
+
+    private String getLaterHintStep() {
+        if (getPaintedSpotCount() < 3) {
+            if (!hasItem("Green Paint")) {
+                return HintBook.MIX;
+            }
+            return HintBook.PAINT;
+        }
+        if (!shapeBoard.isComplete()) {
+            return HintBook.SHAPES;
+        }
+        if (getPhotoPieceCount() < 4) {
+            return HintBook.PHOTOS;
+        }
+        if (!lightOn) {
+            return HintBook.LIGHT;
+        }
+        if (!paintingInspected) {
+            return HintBook.PAINTING;
+        }
+        if (hasItem("Silver Key") && !safeOpen) {
+            return HintBook.SAFE;
+        }
+        if (!hasItem("Heart Key")) {
+            return HintBook.HEART_KEY;
+        }
+        if (!findObjective(6).isDone()) {
+            return HintBook.ESCAPE;
+        }
+        return HintBook.DONE;
+    }
+
+    private boolean isDoorLocked(int doorNumber) {
+        return getRoom(doorNumber).getDoorStatus().equals(Room.LOCKED);
+    }
+
+    // How many hints per step this difficulty allows: Easy all 3, Normal 2 (never the full answer), Hard none.
+    public int getHintLimit() {
+        if (difficulty.equals(EASY)) {
+            return 3;
+        }
+        if (difficulty.equals(HARD)) {
+            return 0;
+        }
+        return 2;
+    }
+
+    // The Hint button. Each press on the same step gives the next, clearer hint, up to the difficulty's limit.
+    // Asking again at the limit repeats the last hint and doesn't count as a new one.
+    public String getHint() {
+        if (getHintLimit() == 0) {
+            return "No hints on Hard. You've got this.";
+        }
+        String step = getHintStep();
+        if (!step.equals(hintStep)) {
+            hintStep = step;
+            hintTier = 0;
+        }
+        if (hintTier < getHintLimit()) {
+            hintTier++;
+            hintsUsed++;
+        }
+        return HINT_PREFIX + HintBook.hintsFor(step)[hintTier - 1];
+    }
+
+    // ---------- Stats ----------
+
+    // Every button reply passes through here (GameWindow.showResult): one move, plus a mistake if it didn't work.
+    public void recordResult(String message) {
+        moves++;
+        if (isMistake(message)) {
+            mistakes++;
+        }
+    }
+
+    // Called once a second by the window's clock. Only counts while playing (not after escaping).
+    public void tickSecond() {
+        if (gameState.equals(PLAYING)) {
+            secondsPlayed++;
+        }
+    }
+
+    // Seconds as minutes:seconds, e.g. 754 -> "12:34". Over an hour: "1:02:34".
+    public static String formatTime(int seconds) {
+        int hours = seconds / 3600;
+        int minutes = seconds / 60 % 60;
+        String text = twoDigits(minutes) + ":" + twoDigits(seconds % 60);
+        if (hours > 0) {
+            return hours + ":" + text;
+        }
+        return text;
+    }
+
+    private static String twoDigits(int number) {
+        if (number < 10) {
+            return "0" + number;
+        }
+        return "" + number;
+    }
+
+    // The stats screen after the ending. (Draft text.)
+    public String getStatsSummary() {
+        String secret = "Not yet. Something in this house is still hiding...";
+        if (safeOpen) {
+            secret = "Yes! You opened the safe.";
+        }
+        return "Your escape, in numbers\n\n"
+                + "Difficulty:  " + difficulty + "\n"
+                + "Time:  " + formatTime(secondsPlayed) + "\n"
+                + "Moves:  " + moves + "\n"
+                + "Mistakes:  " + mistakes + "\n"
+                + "Hints used:  " + hintsUsed + "\n"
+                + "Secret found:  " + secret + "\n\n"
+                + "Your title:  " + getRating();
+    }
+
+    // A title for the stats screen, from how cleanly you played. (Draft text.)
+    public String getRating() {
+        if (hintsUsed == 0 && mistakes <= 5) {
+            if (difficulty.equals(HARD)) {
+                return "Keeper of Every Color";
+            }
+            return "Sharp Eye";
+        }
+        if (hintsUsed <= 3 && mistakes <= 15) {
+            return "Memory Painter";
+        }
+        return "Wandering Dreamer";
+    }
+
     // Counts the "Photo Piece ..." items you carry.
     public int getPhotoPieceCount() {
         int count = 0;
@@ -634,6 +1001,23 @@ public class House {
         if (name.equals("Heart Key")) {
             return new Item(name, "A small gold key shaped like a heart.");
         }
+        return makeSecretItem(name);
+    }
+
+    // The easter egg's items (draft text). Anything else is a photo piece.
+    private Item makeSecretItem(String name) {
+        if (name.equals("Silver Key")) {
+            return new Item(name, "A tiny silver key, still sticky from the tape.");
+        }
+        if (name.equals("Birthday card")) {
+            return new Item(name, "A pink card with a glittery 4 on the front. Inside: \"Happy birthday, my sweet girl. I love you more than all the colors. Love, Mom\"");
+        }
+        if (name.equals("Cassette tape")) {
+            return new Item(name, "A cassette labeled \"Lullabies\" in round, loopy handwriting. You can almost hear it.");
+        }
+        if (name.equals("Letter from Mom")) {
+            return new Item(name, "\"If you found this, you remembered. Everything in this house is yours. It always was.\"");
+        }
         return new Item(name, "A torn piece of an old family photo.");   // "Photo Piece 1" to "Photo Piece 4"
     }
 
@@ -652,6 +1036,11 @@ public class House {
         ArrayList<String> lines = new ArrayList<String>();
         lines.add("ROOM|" + currentRoom);
         lines.add("STATE|" + gameState);
+        lines.add("DIFF|" + difficulty);
+        lines.add("STATS|" + moves + "|" + mistakes + "|" + hintsUsed + "|" + secondsPlayed);
+        if (!hintStep.equals("")) {
+            lines.add("HINT|" + hintStep + "|" + hintTier);
+        }
         for (Room room : rooms) {
             lines.add("DOOR|" + room.getNumber() + "|" + room.getDoorStatus());
             for (Item item : room.getItems()) {
@@ -689,6 +1078,8 @@ public class House {
         lines.add("FLAG|dollhouseSearched|" + dollhouseSearched);
         lines.add("FLAG|lightOn|" + lightOn);
         lines.add("FLAG|paintingInspected|" + paintingInspected);
+        lines.add("FLAG|familyInked|" + familyInked);
+        lines.add("FLAG|safeOpen|" + safeOpen);
     }
 
     // Makes this brand-new House match the saved lines. Items lying in rooms are all listed in the
@@ -738,6 +1129,13 @@ public class House {
             foundClues.add(parts[1]);
         } else if (kind.equals("OBJ")) {
             applyObjectiveLine(parts);
+        } else if (kind.equals("DIFF")) {
+            setDifficulty(parts[1]);
+        } else if (kind.equals("STATS")) {
+            applyStatsLine(parts);
+        } else if (kind.equals("HINT")) {
+            hintStep = parts[1];
+            hintTier = Integer.parseInt(parts[2]);
         }
     }
 
@@ -758,7 +1156,19 @@ public class House {
             lightOn = value;
         } else if (name.equals("paintingInspected")) {
             paintingInspected = value;
+        } else if (name.equals("familyInked")) {
+            familyInked = value;
+        } else if (name.equals("safeOpen")) {
+            safeOpen = value;
         }
+    }
+
+    // STATS|moves|mistakes|hintsUsed|secondsPlayed
+    private void applyStatsLine(String[] parts) {
+        moves = Integer.parseInt(parts[1]);
+        mistakes = Integer.parseInt(parts[2]);
+        hintsUsed = Integer.parseInt(parts[3]);
+        secondsPlayed = Integer.parseInt(parts[4]);
     }
 
     // OBJ|id|revealed|done. Objectives only ever move forward, so only "true" needs doing.

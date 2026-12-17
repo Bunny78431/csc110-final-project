@@ -33,6 +33,7 @@ public class WordPuzzlePanel extends JPanel {
     private JPanel board;
     private JPanel keyboard;
     private ArrayList<JButton> letterKeys;
+    private JLabel title;
 
     public WordPuzzlePanel(GameWindow window) {
         this.window = window;
@@ -41,7 +42,7 @@ public class WordPuzzlePanel extends JPanel {
         setLayout(new BorderLayout());
         setBorder(BorderFactory.createEmptyBorder(10, 10, 10, 10));
 
-        JLabel title = new JLabel("Word puzzle: guess the 3-letter word", JLabel.CENTER);
+        title = new JLabel("", JLabel.CENTER);
         title.setFont(new Font("SansSerif", Font.BOLD, 16));
         board = new JPanel(new GridLayout(0, 1, 0, 4));
         JPanel boardHolder = new JPanel(new FlowLayout());
@@ -149,7 +150,8 @@ public class WordPuzzlePanel extends JPanel {
         WordPuzzle puzzle = house.getWordPuzzle();
         int guessesBefore = puzzle.getGuesses().size();
         String message = house.guessWord(typed);
-        if (puzzle.getGuesses().size() > guessesBefore) {
+        // Accepted (the list grew), or on Hard the board was just wiped: either way the typed row empties.
+        if (puzzle.getGuesses().size() > guessesBefore || message.equals(House.OUT_OF_GUESSES)) {
             typed = "";
         }
         if (puzzle.isSolved()) {
@@ -166,6 +168,12 @@ public class WordPuzzlePanel extends JPanel {
     // Redraws the board and recolors the keyboard from the House's WordPuzzle.
     public void refresh(House house) {
         WordPuzzle puzzle = house.getWordPuzzle();
+        String heading = "Word puzzle: guess the 3-letter word";
+        int left = house.getGuessesLeft();
+        if (left >= 0 && !puzzle.isSolved()) {
+            heading = heading + "  (" + left + " guesses left)";
+        }
+        title.setText(heading);
         board.removeAll();
         for (String guess : puzzle.getGuesses()) {
             board.add(makeRow(guess, puzzle.colorLetters(guess)));

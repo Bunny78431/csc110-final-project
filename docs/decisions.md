@@ -196,3 +196,26 @@ Newest at the bottom. Template:
 **Decided:** (Dec 13) Every screen uses one warm, nostalgic theme: cream backgrounds, dark cocoa text, dusty rose titles and borders, deep teal for the open tab and the main buttons (New Game, Next/OK), gold behind the current objective. `Theme` holds the colors and sets them as Swing's defaults at start-up; `ThemedButtonUI` draws every button rounded, lighter on hover and darker when pressed. Puzzle colors (Wordle letters, the canvas, the shape blocks, the paint palette) stay as they are.
 **Why:** Bekah wanted more color and picked one calm theme over a color per room or a dark mode. Putting the colors in one class means a later change is one line.
 **Other options:** A different color per room; dark mode; only the game screen.
+
+## D40: Room pictures you can click ("Look around" tab)
+**Decided:** (Dec 17) Every room is drawn as a picture (`RoomArt`) in a new first tab, **Look around** (`RoomScene`). It changes with the game: the curtains pull back, the neon "1989" glows, the canvas turns green, the shapes fill the sorter, the Family Room is dark until the light switch. Clicking an item picks it up, clicking a door uses it, clicking the letter board / palette / shape sorter opens the Room Puzzle tab, and clicking anything else opens a small menu with the same buttons as the list. Entering a room now opens Look around (replaces D34's "In this room" first). The list tab stays for anyone who prefers it.
+**Why:** Bekah asked to go all out; the picture makes the house feel like a place. The picture only *reads* the House, so no rule moved out of the model.
+**Other options:** Replace the list with the picture (rejected: the list is the reliable fallback); image files (rejected: no assets to draw them, and drawn art can change with the game state).
+
+## D41: Difficulty: Easy, Normal, Hard
+**Decided:** (Dec 17) Picked on the start screen and saved (`DIFF|`). Easy: every clickable thing glows, hints go all the way to the answer. Normal: things glow when you point at them, hints stop one short of the answer. Hard: no glow, no hints, and the Wordle clears after 6 wrong guesses. Old saves load as Normal.
+**Why:** From the D37 wishlist ("difficulty modes").
+
+## D42: A Hint button that reads the game, not the objective list
+**Decided:** (Dec 17) `House.getHintStep()` works out what you should do next from the game state (Wordle not solved, key not picked up, a door still locked...), and `HintBook` holds 3 hints per step. Each press gives the next, clearer hint up to the difficulty's limit. Hint step and level are saved.
+**Why:** Between puzzles (for example, right after the Wordle) no objective is "current", so objective-based hints would have nothing to say.
+
+## D43: Stats and a stats screen after the ending
+**Decided:** (Dec 17) House counts moves (every reply through `showResult`), mistakes (replies listed in `House.isMistake`), hints used, and play time (a 1-second clock on the game screen only). After the ending, a click shows the stats and a title. Saved as `STATS|`.
+
+## D44: Sound effects and music made in code
+**Decided:** (Dec 17) `SoundPlayer` builds every sound from sine waves (no audio files): a soft music-box waltz loops, and each reply plays a sound picked by `House.soundFor` (chime for discoveries, "nope" for mistakes, click for the light, and so on). The cassette tape from the safe switches the music to a lullaby. Music and Sound switches are saved in `data/settings.txt` (not committed). No sound device means the game just stays quiet.
+**Why:** No external libraries are allowed, and Java's built-in `javax.sound` can play generated sound.
+
+## D45: The easter egg: neon ink on the Family painting, the Silver Key and the safe
+**Decided:** (Dec 17) From game details Part 6. Using the Neon Ink and Brush on the Family painting makes handprints glow and drops a **Silver Key**, and reveals the secret objective (id 7, "Open the safe"). The Silver Key used on the Safe in Room 1 opens it once: a Birthday card, a Cassette tape and a Letter from Mom appear to pick up. Not needed to escape. The keepsakes and all new text are **Claude's drafts** for Bekah to rewrite (see `docs/new-text-drafts.md`).

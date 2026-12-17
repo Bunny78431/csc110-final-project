@@ -1,10 +1,14 @@
 // The main window. It holds the House, switches between screens (start, story, game),
-// and after every button click shows the message House returned, then redraws the game.
+// and after every button click shows the message House returned, plays its sound, then redraws the game.
+// It also runs the play-time clock and the music.
 import java.awt.BorderLayout;
 import java.awt.CardLayout;
 import java.awt.Dimension;
+import java.awt.event.WindowAdapter;
+import java.awt.event.WindowEvent;
 import javax.swing.JFrame;
 import javax.swing.JPanel;
+import javax.swing.Timer;
 
 // BEYOND CSC110: "extends JFrame" means GameWindow IS a window and gets all of JFrame's methods (inheritance).
 public class GameWindow extends JFrame {
@@ -23,8 +27,9 @@ public class GameWindow extends JFrame {
             + "Every room in the house held a memory she had left behind for her.\n\n"
             + "She was always in her daughter's heart. She just had to remember.";
 
-    // What a click on the story screen does next: go to the game, or go back to the start screen.
+    // What a click on the story screen does next: go to the game, show the stats, or go back to the start screen.
     private static final String NEXT_GAME = "game";
+    private static final String NEXT_STATS = "stats";
     private static final String NEXT_START = "start";
 
     private House house;
@@ -36,7 +41,10 @@ public class GameWindow extends JFrame {
     private RoomPanel roomPanel;
     private NavigationPanel navigationPanel;
     private SidePanel sidePanel;
+    private GameBar gameBar;
     private Toast toast;
+    private SoundPlayer sound;
+    private boolean onGameScreen;
     // The item picked with Hold in the Inventory tab, or "" for nothing. Picking up a new item doesn't change it.
     private String heldItem;
 
@@ -44,11 +52,13 @@ public class GameWindow extends JFrame {
         super("Hidden in the Colors");
         house = new House();
         heldItem = "";
+        sound = new SoundPlayer(Settings.load());
         startPanel = new StartPanel(this);
         storyPanel = new StoryPanel(this);
         roomPanel = new RoomPanel(this);
         navigationPanel = new NavigationPanel(this);
         sidePanel = new SidePanel(this);
+        gameBar = new GameBar(this);
 
         // BEYOND CSC110: CardLayout stacks the screens like a deck of cards and shows one at a time.
         cards = new CardLayout();
@@ -59,24 +69,52 @@ public class GameWindow extends JFrame {
         add(screens);
         toast = new Toast(getLayeredPane());
         startPanel.setContinueEnabled(SaveFile.exists(SaveFile.SAVE_PATH));
+        startClock();
+        saveOnClose();
 
-        setSize(1120, 700);
+        setSize(1240, 780);
+        setMinimumSize(new Dimension(1100, 700));
         setLocationRelativeTo(null);
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
     }
 
-    // Left: the room and its puzzle. Right: navigation on top, the Objectives / Found clues / Inventory tabs below.
+    // Left: the room and its puzzle. Right: the bar, navigation, then the Objectives / Found clues / Inventory tabs.
     private JPanel buildGameScreen() {
+        JPanel top = new JPanel(new BorderLayout());
+        top.add(gameBar, BorderLayout.NORTH);
+        top.add(navigationPanel, BorderLayout.CENTER);
         JPanel rightSide = new JPanel(new BorderLayout());
-        rightSide.add(navigationPanel, BorderLayout.NORTH);
+        rightSide.add(top, BorderLayout.NORTH);
         rightSide.add(sidePanel, BorderLayout.CENTER);
         // A fixed width for the right side; the room on the left gets whatever is left over.
-        rightSide.setPreferredSize(new Dimension(460, 0));
+        rightSide.setPreferredSize(new Dimension(470, 0));
 
         JPanel game = new JPanel(new BorderLayout());
         game.add(roomPanel, BorderLayout.CENTER);
         game.add(rightSide, BorderLayout.EAST);
         return game;
+    }
+
+    // Once a second: count play time (only on the game screen) and update the clock.
+    private void startClock() {
+        Timer clock = new Timer(1000, e -> {
+            if (onGameScreen) {
+                house.tickSecond();
+                refreshBar();
+            }
+        });
+        clock.start();
+    }
+
+    // Closing the window saves the game, so the play time isn't lost.
+    private void saveOnClose() {
+        addWindowListener(new WindowAdapter() {
+            public void windowClosing(WindowEvent e) {
+                if (onGameScreen) {
+                    SaveFile.save(house, SaveFile.SAVE_PATH);
+                }
+            }
+        });
     }
 
     public House getHouse() {
@@ -90,14 +128,31 @@ public class GameWindow extends JFrame {
     // The Hold button in the Inventory tab.
     public void holdItem(String itemName) {
         heldItem = itemName;
+        playSound(House.SOUND_TICK);
         refresh();
     }
 
-    // New Game button: a fresh House (saved right away, replacing the old save), then the intro story.
-    public void startNewGame() {
-        house = new House();
+    public void playSound(String name) {
+        sound.play(name);
+    }
+
+    public void toggleMusic() {
+        sound.setMusicOn(!sound.isMusicOn());
+        refreshBar();
+    }
+
+    public void toggleSound() {
+        sound.setSoundOn(!sound.isSoundOn());
+        refreshBar();
+    }
+
+    // New Game button: a fresh House on the chosen difficulty (saved right away, replacing the old save),
+    // then the intro story.
+    public void startNewGame(String difficulty) {
+        house = new House(difficulty);
         heldItem = "";
         SaveFile.save(house, SaveFile.SAVE_PATH);
+        playSound(House.SOUND_EERIE);
         showStory(INTRO, "Click the screen to enter the house", NEXT_GAME);
     }
 
@@ -133,20 +188,25 @@ public class GameWindow extends JFrame {
 
     // Shows the start screen. Continue is only clickable if there is a save to go back to.
     private void showStartScreen() {
+        onGameScreen = false;
+        sound.setTune(SoundPlayer.HOUSE_TUNE);
         startPanel.setContinueEnabled(SaveFile.exists(SaveFile.SAVE_PATH));
         cards.show(screens, "start");
     }
 
     private void showStory(String story, String hint, String next) {
+        onGameScreen = false;
         afterStory = next;
         storyPanel.setStory(story, hint);
         cards.show(screens, "story");
     }
 
-    // Called when the player clicks a story screen.
+    // Called when the player clicks a story screen (after the text has finished typing out).
     public void storyClicked() {
         if (afterStory.equals(NEXT_START)) {
             showStartScreen();
+        } else if (afterStory.equals(NEXT_STATS)) {
+            showStory(house.getStatsSummary(), "Click to go back to the start screen", NEXT_START);
         } else {
             showGame();
         }
@@ -155,16 +215,23 @@ public class GameWindow extends JFrame {
     // Every way into the game screen starts with no toast left over.
     private void showGame() {
         toast.hideNow();
+        onGameScreen = true;
         refresh();
         cards.show(screens, "game");
     }
 
-    // Every game button ends here: save, show what happened (big moments in a pop-up, short replies
-    // in a toast, D38), then go back to the start screen if you died, show the ending if
-    // you escaped, or redraw the room.
-    // Saving here also covers inspecting, which only changes the game once (the Family painting, D32).
+    // Every game button ends here: count the move, save, play its sound, show what happened (big moments in a
+    // pop-up, short replies in a toast, D38), then go back to the start screen if you died, show the ending
+    // if you escaped, or redraw the room.
     public void showResult(String message) {
+        house.recordResult(message);
         SaveFile.save(house, SaveFile.SAVE_PATH);
+        boolean escaped = house.getGameState().equals(House.ESCAPED);
+        if (escaped) {
+            playSound(House.SOUND_ESCAPE);
+        } else {
+            playSound(House.soundFor(message));
+        }
         if (House.needsPopUp(message)) {
             toast.hideNow();
             // setVisible(true) waits here until the player clicks through every page.
@@ -175,17 +242,28 @@ public class GameWindow extends JFrame {
         if (house.isDead()) {
             // New Game makes a brand-new House (D12); Continue loads this one from the save.
             showStartScreen();
-        } else if (house.getGameState().equals(House.ESCAPED)) {
-            showStory(ENDING, "The End. Click to go back to the start screen", NEXT_START);
+        } else if (escaped) {
+            showStory(ENDING, "The End. Click to see your stats", NEXT_STATS);
         } else {
             refresh();
         }
     }
 
-    // Redraws the room, navigation and tabs from the House. Public so a puzzle can redraw before a delayed pop-up.
+    // Redraws the room, navigation, tabs and bar from the House. Public so a puzzle can redraw before a delayed pop-up.
     public void refresh() {
         roomPanel.refresh(house);
         navigationPanel.refresh(house);
         sidePanel.refresh(house);
+        refreshBar();
+        // The cassette from the safe swaps the music for its lullaby.
+        if (house.hasItem("Cassette tape")) {
+            sound.setTune(SoundPlayer.LULLABY);
+        } else {
+            sound.setTune(SoundPlayer.HOUSE_TUNE);
+        }
+    }
+
+    private void refreshBar() {
+        gameBar.refresh(house, sound.isMusicOn(), sound.isSoundOn());
     }
 }

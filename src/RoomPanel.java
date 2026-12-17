@@ -1,20 +1,28 @@
-// The left side of the game screen: the room's name and description on top, then two tabs.
-// "In this room" lists things to inspect or use your held item on, and items to pick up;
-// "Room Puzzle" holds the puzzle.
+// The left side of the game screen: the room's name and description on top, then three tabs.
+// "Look around" is the room as a clickable picture; "In this room" lists things to inspect or use your
+// held item on, and items to pick up; "Room Puzzle" holds the puzzle.
 import java.awt.BorderLayout;
+import java.awt.Component;
 import java.awt.Font;
 import java.awt.GridLayout;
+import java.util.ArrayList;
 import javax.swing.BorderFactory;
 import javax.swing.JButton;
 import javax.swing.JLabel;
+import javax.swing.JMenuItem;
 import javax.swing.JPanel;
+import javax.swing.JPopupMenu;
 import javax.swing.JScrollPane;
 import javax.swing.JTabbedPane;
 import javax.swing.JTextArea;
 
 // BEYOND CSC110: "extends JPanel" makes RoomPanel a kind of panel (inheritance).
 public class RoomPanel extends JPanel {
+    private static final int SCENE_TAB = 0;
+    private static final int PUZZLE_TAB = 2;
+
     private GameWindow window;
+    private RoomScene scene;
     private JLabel nameLabel;
     private JTextArea descriptionArea;
     private JLabel holdingLabel;
@@ -36,6 +44,8 @@ public class RoomPanel extends JPanel {
 
         // BEYOND CSC110: JTabbedPane shows one tab at a time; it's built once so it remembers the open tab.
         tabs = new JTabbedPane();
+        scene = new RoomScene(this);
+        tabs.addTab("Look around", scene);
         tabs.addTab("In this room", buildThingsTab());
         tabs.addTab("Room Puzzle", buildPuzzleTab());
         TabStyle.highlightOpenTab(tabs);
@@ -120,23 +130,24 @@ public class RoomPanel extends JPanel {
     // Redraws everything from the House, so the screen always matches the game.
     public void refresh(House house) {
         Room room = house.getCurrentRoom();
-        // Entering a different room always opens the "In this room" tab first (D34).
+        // Entering a different room always opens the picture first (D34, now the "Look around" tab).
         if (room.getNumber() != shownRoomNumber) {
-            tabs.setSelectedIndex(0);
+            tabs.setSelectedIndex(SCENE_TAB);
             shownRoomNumber = room.getNumber();
         }
+        scene.refresh(house);
         nameLabel.setText("Room " + room.getNumber() + ": " + room.getName());
         descriptionArea.setText(room.getDescription());
 
         refreshHoldingLabel();
         thingsPanel.removeAll();
-        // Search buttons only show up once the photo hunt (objective 5) has started (D21).
-        boolean canSearch = house.findObjective(5).isRevealed();
         for (RoomObject object : room.getObjects()) {
-            addThingRow(object.getName(), "Inspect", true, canSearch);
+            addThingRow(object.getName(), objectActions(house, object.getName()));
         }
         for (Item item : room.getItems()) {
-            addThingRow(item.getName(), "Pick up", false, false);
+            ArrayList<String> pickUp = new ArrayList<String>();
+            pickUp.add("Pick up");
+            addThingRow(item.getName(), pickUp);
         }
         showPuzzleFor(house);
         // BEYOND CSC110: after adding/removing buttons, Swing must re-lay out and redraw the whole panel.
@@ -144,25 +155,74 @@ public class RoomPanel extends JPanel {
         repaint();
     }
 
+    // What you can do to a room object, used by both the list and the picture's click menu:
+    // Inspect, Use (your held item on it), Search once the photo hunt has started (D21), Flip for the light switch.
+    private ArrayList<String> objectActions(House house, String name) {
+        ArrayList<String> actions = new ArrayList<String>();
+        actions.add("Inspect");
+        actions.add("Use");
+        if (house.findObjective(5).isRevealed()) {
+            actions.add("Search");
+        }
+        if (name.equals("Light switch")) {
+            actions.add("Flip");
+        }
+        return actions;
+    }
+
     // A row: the thing's name on the left, its button(s) pinned to the right.
-    // Room objects also get a Use button (use the held item on it), and a Search button during the photo hunt.
-    private void addThingRow(String name, String action, boolean canUse, boolean canSearch) {
+    private void addThingRow(String name, ArrayList<String> actions) {
         JPanel row = new JPanel(new BorderLayout(10, 0));
         row.setBorder(BorderFactory.createEmptyBorder(2, 6, 2, 6));
         row.add(new JLabel(name), BorderLayout.CENTER);
         JPanel buttons = new JPanel(new GridLayout(1, 0, 6, 0));
-        buttons.add(makeButton(name, action));
-        if (canUse) {
-            buttons.add(makeButton(name, "Use"));
-        }
-        if (canSearch) {
-            buttons.add(makeButton(name, "Search"));
-        }
-        if (name.equals("Light switch")) {
-            buttons.add(makeButton(name, "Flip"));
+        for (String action : actions) {
+            buttons.add(makeButton(name, action));
         }
         row.add(buttons, BorderLayout.EAST);
         thingsPanel.add(row);
+    }
+
+    // A click in the picture. Items are picked up, doors are used and puzzles open right away;
+    // room objects get a small menu with the same buttons as the "In this room" list.
+    public void sceneClicked(Hotspot spot, Component source, int x, int y) {
+        House house = window.getHouse();
+        String kind = spot.getKind();
+        if (kind.equals(Hotspot.ITEM)) {
+            doAction(spot.getName(), "Pick up");
+        } else if (kind.equals(Hotspot.FRONT_DOOR)) {
+            window.showResult(house.useFrontDoor());
+        } else if (kind.equals(Hotspot.DOOR)) {
+            int number = spot.getRoomNumber();
+            if (house.getRoom(number).getDoorStatus().equals(Room.LOCKED)) {
+                window.showResult(house.unlockDoor(number));
+            } else {
+                window.showResult(house.moveTo(number));
+            }
+        } else if (kind.equals(Hotspot.PUZZLE)) {
+            window.playSound(House.SOUND_TICK);
+            tabs.setSelectedIndex(PUZZLE_TAB);
+        } else {
+            showObjectMenu(house, spot.getName(), source, x, y);
+        }
+    }
+
+    private void showObjectMenu(House house, String name, Component source, int x, int y) {
+        JPopupMenu menu = new JPopupMenu();
+        JMenuItem title = new JMenuItem(name);
+        title.setEnabled(false);
+        menu.add(title);
+        menu.addSeparator();
+        for (String action : objectActions(house, name)) {
+            String text = action;
+            if (action.equals("Use") && !window.getHeldItem().equals("")) {
+                text = "Use " + window.getHeldItem();
+            }
+            JMenuItem entry = new JMenuItem(text);
+            entry.addActionListener(e -> doAction(name, action));
+            menu.add(entry);
+        }
+        menu.show(source, x, y);
     }
 
     private JButton makeButton(String name, String action) {
