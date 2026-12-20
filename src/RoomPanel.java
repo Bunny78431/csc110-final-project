@@ -9,9 +9,7 @@ import java.util.ArrayList;
 import javax.swing.BorderFactory;
 import javax.swing.JButton;
 import javax.swing.JLabel;
-import javax.swing.JMenuItem;
 import javax.swing.JPanel;
-import javax.swing.JPopupMenu;
 import javax.swing.JScrollPane;
 import javax.swing.JTabbedPane;
 import javax.swing.JTextArea;
@@ -20,6 +18,9 @@ import javax.swing.JTextArea;
 public class RoomPanel extends JPanel {
     private static final int SCENE_TAB = 0;
     private static final int PUZZLE_TAB = 2;
+    // The action buttons. "Look closer" calls House.inspect().
+    private static final String LOOK_CLOSER = "Look closer";
+    private static final String USE = "Use";
 
     private GameWindow window;
     private RoomScene scene;
@@ -156,11 +157,11 @@ public class RoomPanel extends JPanel {
     }
 
     // What you can do to a room object, used by both the list and the picture's click menu:
-    // Inspect, Use (your held item on it), Search once the photo hunt has started (D21), Flip for the light switch.
+    // Look closer, Use (your held item on it), Search once the photo hunt has started (D21), Flip for the light switch.
     private ArrayList<String> objectActions(House house, String name) {
         ArrayList<String> actions = new ArrayList<String>();
-        actions.add("Inspect");
-        actions.add("Use");
+        actions.add(LOOK_CLOSER);
+        actions.add(USE);
         if (house.findObjective(5).isRevealed()) {
             actions.add("Search");
         }
@@ -207,22 +208,18 @@ public class RoomPanel extends JPanel {
         }
     }
 
+    // The cute bubble menu (ObjectMenu). "Use" says what you're holding, like "Use Brass key".
     private void showObjectMenu(House house, String name, Component source, int x, int y) {
-        JPopupMenu menu = new JPopupMenu();
-        JMenuItem title = new JMenuItem(name);
-        title.setEnabled(false);
-        menu.add(title);
-        menu.addSeparator();
-        for (String action : objectActions(house, name)) {
-            String text = action;
-            if (action.equals("Use") && !window.getHeldItem().equals("")) {
-                text = "Use " + window.getHeldItem();
+        ArrayList<String> actions = objectActions(house, name);
+        ArrayList<String> labels = new ArrayList<String>();
+        for (String action : actions) {
+            if (action.equals(USE) && !window.getHeldItem().equals("")) {
+                labels.add(USE + " " + window.getHeldItem());
+            } else {
+                labels.add(action);
             }
-            JMenuItem entry = new JMenuItem(text);
-            entry.addActionListener(e -> doAction(name, action));
-            menu.add(entry);
         }
-        menu.show(source, x, y);
+        new ObjectMenu(this, name, labels, actions).show(source, x, y);
     }
 
     private JButton makeButton(String name, String action) {
@@ -232,11 +229,12 @@ public class RoomPanel extends JPanel {
         return button;
     }
 
-    private void doAction(String name, String action) {
+    // Runs one action button, from the list or from the picture's bubble menu.
+    public void doAction(String name, String action) {
         House house = window.getHouse();
-        if (action.equals("Inspect")) {
+        if (action.equals(LOOK_CLOSER)) {
             window.showResult(house.inspect(name));
-        } else if (action.equals("Use")) {
+        } else if (action.equals(USE)) {
             window.showResult(house.useItemOn(window.getHeldItem(), name));
         } else if (action.equals("Search")) {
             window.showResult(house.search(name));

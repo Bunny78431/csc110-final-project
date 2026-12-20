@@ -15,6 +15,8 @@ public class Theme {
     public static final Color TEAL = new Color(46, 110, 115);         // the open tab, main buttons
     public static final Color TEAL_LIGHT = new Color(221, 236, 233);  // the Holding bar
     public static final Color SAND = new Color(238, 218, 204);        // normal buttons, closed tabs
+    public static final Color TEAL_BUBBLE = new Color(72, 158, 158);  // click-menu bubble buttons
+    public static final Color PINK_BUBBLE = new Color(242, 184, 196);
     public static final Color GOLD = new Color(250, 228, 170);        // the objective you're working on
     public static final Color SHADOW = new Color(112, 94, 88);        // hidden objectives
     public static final Color SHADOW_TEXT = new Color(232, 222, 214);
