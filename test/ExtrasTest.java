@@ -92,7 +92,8 @@ public class ExtrasTest {
         assertEquals(2, house.getMoves());
         assertEquals(1, house.getMistakes());
         assertEquals(House.SOUND_MISTAKE, House.soundFor("No result"));
-        assertEquals(House.SOUND_DEATH, House.soundFor("MMMmm.. Yummy" + House.NEXT_PAGE + "You died"));
+        assertEquals(House.SOUND_DEATH, House.soundFor("MMMmm.. Yummy" + House.NEXT_PAGE + House.YOU_DIED));
+        assertEquals(House.SOUND_SHOT, House.soundFor("You have been shot on sight." + House.NEXT_PAGE + House.YOU_DIED));
     }
 
     @Test

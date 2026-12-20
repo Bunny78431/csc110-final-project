@@ -1,6 +1,11 @@
 // One pop-up window that shows a message one page at a time. Clicking anywhere (or pressing Enter or Space) shows
 // the next page, and the last click closes it. House marks page breaks with House.NEXT_PAGE (D27).
+// The "fuzzy feeling" pop-up wobbles like the player is dizzy.
 import java.awt.BorderLayout;
+import java.awt.Point;
+import java.awt.event.WindowAdapter;
+import java.awt.event.WindowEvent;
+import javax.swing.Timer;
 import java.awt.Color;
 import java.awt.FlowLayout;
 import java.awt.Font;
@@ -65,6 +70,33 @@ public class MessageDialog extends JDialog {
         showPage();
         setSize(440, 220);
         setLocationRelativeTo(owner);
+        if (message.equals(House.FUZZY_FEELING)) {
+            wobbleWhenOpened();
+        }
+    }
+
+    // The "fuzzy feeling" pop-up sways in little dizzy circles for about a second, then settles.
+    private void wobbleWhenOpened() {
+        addWindowListener(new WindowAdapter() {
+            public void windowOpened(WindowEvent e) {
+                Point home = getLocation();
+                int[] step = { 0 };
+                Timer wobble = new Timer(25, null);
+                wobble.addActionListener(tick -> {
+                    step[0]++;
+                    double fade = 1 - step[0] / 45.0;
+                    double angle = step[0] * 0.45;
+                    int dx = (int) Math.round(Math.sin(angle) * 9 * fade);
+                    int dy = (int) Math.round(Math.cos(angle * 0.5) * 4 * fade);
+                    setLocation(home.x + dx, home.y + dy);
+                    if (step[0] >= 45) {
+                        setLocation(home);
+                        wobble.stop();
+                    }
+                });
+                wobble.start();
+            }
+        });
     }
 
     private void showPage() {

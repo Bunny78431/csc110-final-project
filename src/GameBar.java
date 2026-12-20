@@ -1,5 +1,5 @@
-// The strip above the Navigation map: the difficulty and play time on the left, then the Hint button
-// and the Music / Sound switches. GameWindow updates the clock every second.
+// The strip above the Navigation map: the difficulty ("Easy Mode") on the left, then the Hint button
+// and the Music / Sound switches. Play time is still counted for the stats screen, just not shown here.
 import java.awt.BorderLayout;
 import java.awt.Color;
 import java.awt.FlowLayout;
@@ -41,9 +41,9 @@ public class GameBar extends JPanel {
         add(buttons, BorderLayout.EAST);
     }
 
-    // e.g. "Normal · 04:12", and greys out Hint on Hard (no hints there).
+    // e.g. "Normal Mode", and greys out Hint on Hard (no hints there).
     public void refresh(House house, boolean musicOn, boolean soundOn) {
-        statusLabel.setText(house.getDifficulty() + "  ·  " + House.formatTime(house.getSecondsPlayed()));
+        statusLabel.setText(house.getDifficulty() + " Mode");
         hintButton.setEnabled(house.getHintLimit() > 0);
         musicButton.setText(onOff("♪ Music", musicOn));
         soundButton.setText(onOff("Sound", soundOn));

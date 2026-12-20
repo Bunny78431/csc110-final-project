@@ -19,6 +19,7 @@ public class House {
     public static final String DONT_DO_THAT = "Don't do that again. Don't ever do that again";
     public static final String LAMP_ON = "Click! The lamp flickers on.";
     public static final String FUZZY_FEELING = "This house gives me a weird fuzzy feeling";
+    public static final String YOU_DIED = "You Died :(";
     private static final String[] POP_UP_LINES = { UNLOCKED, SECOND_LOCK, DONT_DO_THAT, LAMP_ON, FUZZY_FEELING };
     public static final String HANDS_EMPTY = "Your hands are empty. Press Hold next to an item in the Inventory tab first.";
     public static final String OUT_OF_GUESSES = "Out of guesses! The letters fade from the board. Try again.";
@@ -44,6 +45,7 @@ public class House {
     public static final String SOUND_DISCOVER = "discover";
     public static final String SOUND_UNLOCK = "unlock";
     public static final String SOUND_DEATH = "death";
+    public static final String SOUND_SHOT = "shot";
     public static final String SOUND_LIGHT = "light";
     public static final String SOUND_HINT = "hint";
     public static final String SOUND_EERIE = "eerie";
@@ -212,7 +214,10 @@ public class House {
 
     // Which sound a reply plays. Big discoveries chime, mistakes go "nope", everything else ticks.
     public static String soundFor(String message) {
-        if (message.contains("You died")) {
+        if (message.contains("shot on sight")) {
+            return SOUND_SHOT;
+        }
+        if (message.contains(YOU_DIED)) {
             return SOUND_DEATH;
         }
         if (isMistake(message)) {
@@ -536,7 +541,7 @@ public class House {
         }
         if (!frontDoorLocked) {
             gameState = SHOT;
-            return "You have been shot on sight." + NEXT_PAGE + "You died";
+            return "You have been shot on sight." + NEXT_PAGE + YOU_DIED;
         }
         if (hasItem("Master Key") && hasItem("Heart Key")) {
             findObjective(6).complete();
@@ -692,7 +697,7 @@ public class House {
             return "You can't eat that.";
         }
         gameState = POISONED;
-        return "MMMmm.. Yummy" + NEXT_PAGE + "You died";
+        return "MMMmm.. Yummy" + NEXT_PAGE + YOU_DIED;
     }
 
     // Room 5 puzzle: the Search button. Four spots hide a photo piece, each found only once.

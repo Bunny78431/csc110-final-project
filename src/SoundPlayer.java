@@ -169,6 +169,8 @@ public class SoundPlayer {
             return softNotes(0.55, "A3 0 0.16 0.4", "F3 0.17 0.3 0.4");
         } else if (sound.equals(House.SOUND_DEATH)) {
             return softNotes(2.4, "E4 0 0.5 0.3", "C4 0.45 0.5 0.3", "A3 0.9 1.4 0.35", "A2 0.9 1.4 0.2");
+        } else if (sound.equals(House.SOUND_SHOT)) {
+            return shotgunPump();
         } else if (sound.equals(House.SOUND_LIGHT)) {
             float[] buffer = softNotes(1.2, "A4 0.08 1.0 0.12", "E5 0.12 1.0 0.08");
             click(buffer, 0, 0.7);
@@ -191,6 +193,34 @@ public class SoundPlayer {
         addSoft(buffer, freq("C4"), 0, 1.6, 0.12);
         addSoft(buffer, freq("G4"), 0, 1.6, 0.08);
         return buffer;
+    }
+
+    // "Chk-chk": a shotgun pump sliding back, then forward. Then the sad death notes play after a pause.
+    private float[] shotgunPump() {
+        double deathStart = 0.85;
+        float[] buffer = new float[(int) ((deathStart + 2.4) * RATE)];
+        clack(buffer, 0, 0.9);
+        clack(buffer, 0.2, 1.0);
+        addSoft(buffer, freq("E4"), deathStart, 0.5, 0.3);
+        addSoft(buffer, freq("C4"), deathStart + 0.45, 0.5, 0.3);
+        addSoft(buffer, freq("A3"), deathStart + 0.9, 1.4, 0.35);
+        addSoft(buffer, freq("A2"), deathStart + 0.9, 1.4, 0.2);
+        return buffer;
+    }
+
+    // One metal "chk": a low thump under a scrape of noise and a sharp click.
+    private void clack(float[] buffer, double start, double volume) {
+        int first = (int) (start * RATE);
+        int count = (int) (0.07 * RATE);
+        double smooth = 0;
+        for (int i = 0; i < count; i++) {
+            double t = i / RATE;
+            smooth = smooth * 0.3 + (random.nextDouble() * 2 - 1) * 0.7;
+            double scrape = smooth * Math.exp(-t * 60);
+            double thump = Math.sin(2 * Math.PI * 130 * t) * Math.exp(-t * 45);
+            addSample(buffer, first + i, (scrape * 0.8 + thump * 0.6) * volume, false);
+        }
+        click(buffer, start + 0.045, volume);
     }
 
     // Renders a whole tune once, as one loop. Notes that ring past the end wrap around to the start.
