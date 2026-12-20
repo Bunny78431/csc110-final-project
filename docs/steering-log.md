@@ -289,3 +289,18 @@ You'll use these in your write-up and slides. Template:
 - **What I learned:** (not filled in yet)
 - **Next:** Play through every button (Easy, Normal, Hard, Hint, the pictures, Music/Sound, the safe), report bugs,
   and rewrite the draft text in my own words.
+
+## Dec 19, 2026 — Room 1 polish, round by round
+- **Goal:** Go through every button in Room 1 and make it look, sound and play the way I want, before moving on to Room 2.
+- **What I asked for:** Three rounds of written notes (13, then 7, then 3 items) covering sounds, the click menu,
+  the tabs, the word puzzle and the Library art. I had Claude do each batch in rounds, one commit per round, and test the game myself at the end.
+- **How I steered / corrected Claude:**
+  - Switched from "one round at a time" to "all rounds at once" once I knew the tradeoffs (one commit per round so any round can be undone).
+  - Chose the answers on unclear notes: shotgun pump only when shot, REVEAL as a 6-letter answer, Found clues tab first, then changed it
+    to a plain Room Items list and dropped the big story clues.
+  - Rejected art that didn't look right: the tall church window (made it smaller, then a half-circle on a short strip),
+    the fairy (looked like someone face-down on a lily pad, so I replaced it with a silver constellation), the bench pillow, and the extra painting.
+  - Caught missing words (RATION) and had Claude switch to a real public-domain dictionary instead of a hand-written list.
+  - Rewrote hint 2 of the word puzzle ("contains R and V") and the safe's description in my own words.
+- **What I learned:** (not filled in yet)
+- **Next:** Any last Room 1 notes, then Room 2 (the Gallery), the same way.
