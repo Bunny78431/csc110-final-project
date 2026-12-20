@@ -171,6 +171,8 @@ public class SoundPlayer {
             return softNotes(2.4, "E4 0 0.5 0.3", "C4 0.45 0.5 0.3", "A3 0.9 1.4 0.35", "A2 0.9 1.4 0.2");
         } else if (sound.equals(House.SOUND_SHOT)) {
             return shotgunPump();
+        } else if (sound.equals(House.SOUND_DOOR_LOCK)) {
+            return deadbolt();
         } else if (sound.equals(House.SOUND_LIGHT)) {
             float[] buffer = softNotes(1.2, "A4 0.08 1.0 0.12", "E5 0.12 1.0 0.08");
             click(buffer, 0, 0.7);
@@ -205,6 +207,24 @@ public class SoundPlayer {
         addSoft(buffer, freq("C4"), deathStart + 0.45, 0.5, 0.3);
         addSoft(buffer, freq("A3"), deathStart + 0.9, 1.4, 0.35);
         addSoft(buffer, freq("A2"), deathStart + 0.9, 1.4, 0.2);
+        return buffer;
+    }
+
+    // A heavy deadbolt sliding shut behind you: a short scrape, a deep "clunk", then a low, ominous note.
+    private float[] deadbolt() {
+        float[] buffer = new float[(int) (1.6 * RATE)];
+        int first = (int) (0.12 * RATE);
+        int count = (int) (0.16 * RATE);
+        for (int i = 0; i < count; i++) {
+            double t = i / RATE;
+            double thump = Math.sin(2 * Math.PI * 70 * t) * Math.exp(-t * 18)
+                    + 0.5 * Math.sin(2 * Math.PI * 180 * t) * Math.exp(-t * 35);
+            addSample(buffer, first + i, thump * 0.9, false);
+        }
+        clack(buffer, 0, 0.5);
+        click(buffer, 0.12, 0.9);
+        addSoft(buffer, freq("D3"), 0.2, 1.3, 0.16);
+        addSoft(buffer, freq("D#3"), 0.2, 1.3, 0.1);
         return buffer;
     }
 

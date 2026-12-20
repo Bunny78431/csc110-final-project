@@ -103,6 +103,11 @@ public class RoomPanel extends JPanel {
         }
     }
 
+    // A new game always starts on the room picture.
+    public void openLookAround() {
+        tabs.setSelectedIndex(SCENE_TAB);
+    }
+
     // Redraws everything from the House, so the screen always matches the game.
     public void refresh(House house) {
         Room room = house.getCurrentRoom();

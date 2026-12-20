@@ -20,6 +20,7 @@ public class House {
     public static final String LAMP_ON = "Click! The lamp flickers on.";
     public static final String FUZZY_FEELING = "This house gives me a weird fuzzy feeling";
     public static final String YOU_DIED = "You Died :(";
+    public static final String FRONT_DOOR_LOCKED = "Front door status: Locked.";
     private static final String[] POP_UP_LINES = { UNLOCKED, SECOND_LOCK, DONT_DO_THAT, LAMP_ON, FUZZY_FEELING };
     public static final String HANDS_EMPTY = "Your hands are empty. Press Hold next to an item in the Inventory tab first.";
     public static final String OUT_OF_GUESSES = "Out of guesses! The letters fade from the board. Try again.";
@@ -46,6 +47,7 @@ public class House {
     public static final String SOUND_UNLOCK = "unlock";
     public static final String SOUND_DEATH = "death";
     public static final String SOUND_SHOT = "shot";
+    public static final String SOUND_DOOR_LOCK = "doorLock";
     public static final String SOUND_LIGHT = "light";
     public static final String SOUND_HINT = "hint";
     public static final String SOUND_EERIE = "eerie";
@@ -215,6 +217,14 @@ public class House {
         return message.contains("isn't in my word list");
     }
 
+    // A sound for one later page of a pop-up, played when the player clicks to it. "" = no sound.
+    public static String soundForPage(String page) {
+        if (page.trim().equals(FRONT_DOOR_LOCKED)) {
+            return SOUND_DOOR_LOCK;
+        }
+        return "";
+    }
+
     // Which sound a reply plays. Big discoveries chime, mistakes go "nope", everything else ticks.
     public static String soundFor(String message) {
         if (message.contains("shot on sight")) {
@@ -234,6 +244,10 @@ public class House {
         }
         if (message.equals(FUZZY_FEELING)) {
             return SOUND_EERIE;
+        }
+        // Door 2 just ticks; its "Front door status: Locked." page plays the deadbolt (see soundForPage).
+        if (message.contains(FRONT_DOOR_LOCKED)) {
+            return SOUND_TICK;
         }
         if (message.startsWith(UNLOCKED) || message.equals(SECOND_LOCK)) {
             return SOUND_UNLOCK;
@@ -545,7 +559,7 @@ public class House {
         findObjective(doorNumber).reveal();
         if (doorNumber == 2) {
             frontDoorLocked = true;
-            return "Unlocked!" + NEXT_PAGE + "Front door status: Locked." + NEXT_PAGE + "The game begins.";
+            return "Unlocked!" + NEXT_PAGE + FRONT_DOOR_LOCKED + NEXT_PAGE + "The game begins.";
         }
         return UNLOCKED;
     }

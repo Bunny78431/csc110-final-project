@@ -152,7 +152,8 @@ public class GameWindow extends JFrame {
         house = new House(difficulty);
         heldItem = "";
         SaveFile.save(house, SaveFile.SAVE_PATH);
-        playSound(House.SOUND_EERIE);
+        playSound(House.SOUND_TICK);
+        roomPanel.openLookAround();
         showStory(INTRO, "Click the screen to enter the house", NEXT_GAME);
     }
 

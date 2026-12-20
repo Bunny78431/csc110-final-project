@@ -1,6 +1,6 @@
 // One pop-up window that shows a message one page at a time. Clicking anywhere (or pressing Enter or Space) shows
 // the next page, and the last click closes it. House marks page breaks with House.NEXT_PAGE (D27).
-// The "fuzzy feeling" pop-up wobbles like the player is dizzy.
+// The "fuzzy feeling" pop-up wobbles like the player is dizzy, and some pages play their own sound.
 import java.awt.BorderLayout;
 import java.awt.Point;
 import java.awt.event.WindowAdapter;
@@ -15,7 +15,6 @@ import java.awt.event.MouseEvent;
 import javax.swing.BorderFactory;
 import javax.swing.JButton;
 import javax.swing.JDialog;
-import javax.swing.JFrame;
 import javax.swing.JPanel;
 import javax.swing.JTextArea;
 
@@ -25,10 +24,12 @@ public class MessageDialog extends JDialog {
     private int pageNumber;
     private JTextArea textArea;
     private JButton nextButton;
+    private GameWindow window;
 
-    public MessageDialog(JFrame owner, String message) {
+    public MessageDialog(GameWindow owner, String message) {
         // BEYOND CSC110: "true" makes the dialog modal: the game waits until it closes.
         super(owner, "Hidden in the Colors", true);
+        window = owner;
         pages = message.split(House.NEXT_PAGE);
         pageNumber = 0;
 
@@ -113,6 +114,8 @@ public class MessageDialog extends JDialog {
         pageNumber++;
         if (pageNumber < pages.length) {
             showPage();
+            // Some pages have their own sound, like the deadbolt on "Front door status: Locked."
+            window.playSound(House.soundForPage(pages[pageNumber]));
         } else {
             dispose();
         }

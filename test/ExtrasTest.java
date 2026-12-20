@@ -97,6 +97,18 @@ public class ExtrasTest {
     }
 
     @Test
+    void doorTwoTicksThenItsLockedPagePlaysTheDeadbolt() {
+        House house = new House();
+        house.guessWord("reveal");
+        house.pickUp("Master Key");
+        String message = house.unlockDoor(2);
+        assertEquals(House.SOUND_TICK, House.soundFor(message));
+        String[] pages = message.split(House.NEXT_PAGE);
+        assertEquals(House.SOUND_DOOR_LOCK, House.soundForPage(pages[1]));
+        assertEquals("", House.soundForPage(pages[2]));
+    }
+
+    @Test
     void lookingCloserAddsEachThingToTheGlossaryOnceAndItIsSaved() {
         House house = new House();
         assertEquals(0, house.getGlossary().size());
