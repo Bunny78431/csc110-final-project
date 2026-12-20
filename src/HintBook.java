@@ -100,7 +100,7 @@ public class HintBook {
         if (step.equals(SAFE)) {
             return new String[] {
                 "A little silver key has to open something. Something heavy, in the first room.",
-                "The Library has a safe in the corner.",
+                "The Library has a safe beside the bookshelf.",
                 "Hold the Silver Key, then click the Safe in the Library and choose Use." };
         }
         return new String[] {

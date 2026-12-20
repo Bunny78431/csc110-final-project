@@ -219,3 +219,11 @@ Newest at the bottom. Template:
 
 ## D45: The easter egg: neon ink on the Family painting, the Silver Key and the safe
 **Decided:** (Dec 17) From game details Part 6. Using the Neon Ink and Brush on the Family painting makes handprints glow and drops a **Silver Key**, and reveals the secret objective (id 7, "Open the safe"). The Silver Key used on the Safe in Room 1 opens it once: a Birthday card, a Cassette tape and a Letter from Mom appear to pick up. Not needed to escape. The keepsakes and all new text are **Claude's drafts** for Bekah to rewrite (see `docs/new-text-drafts.md`).
+
+## D46: The word puzzle answer is REVEAL (6 letters)
+**Decided:** (Dec 19) The Room 1 word puzzle changes from KEY (3 letters) to REVEAL (6 letters), with about 590 accepted 6-letter guesses. `WordPuzzle.LENGTH` drives the tiles, keyboard limit and picture. Old saves skip their 3-letter guesses, and a save where the puzzle was already solved stays solved.
+**Why:** Bekah's notes: the floating key reward stays, but the word itself should be "reveal".
+
+## D47: "In this room" tab replaced by a Found clues glossary
+**Decided:** (Dec 19) The room's list tab is gone: you play by clicking the picture, and each thing opens a bubble menu (bold title, teal/pink buttons; "Inspect" is now "Look closer"). Every thing you look closer at is added once to a glossary in the Found clues tab, saved as `SEEN|name`. This lets rooms have decorations that can't be clicked (the window seat and little paintings in the Library).
+**Why:** Bekah's notes: the picture already shows what's in the room, and a list would give away which things are clickable.

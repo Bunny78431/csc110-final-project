@@ -126,12 +126,12 @@ public class House {
     }
 
     private void buildRooms() {
-        Room library = new Room(1, "The Library", "Bookshelves tower over you, holding knick knacks and aged books. There is a safe in the corner and silky pink curtains covering a window. This home looks lived in.");
+        Room library = new Room(1, "The Library", "Bookshelves tower over you, holding knick knacks and aged books. A safe stands beside the shelves, and silky pink curtains frame a window with a cushioned seat beneath it. This home looks lived in.");
         library.setDoorStatus(Room.OPEN);
         library.addObject(new RoomObject("Bookshelves", "Tall wooden shelves with engravings along the sides. The books seem loved, yet forgotten.", false));
         library.addObject(new RoomObject("Books", "Covered in dust, they have worn spines with crease lines from repetitive use.", false));
         library.addObject(new RoomObject("Knick knacks", "Little ceramic pieces. One of a fairy lying on a bed of grass, another of a cat missing an ear.", false));
-        library.addObject(new RoomObject("Safe", "A heavy safe with a keypad. A lace cloth sits on top, failing to conceal it.", false));
+        library.addObject(new RoomObject("Safe", "A big, heavy safe with a keypad. A lace cloth is draped over it with books stacked on top, failing to conceal it.", false));
         library.addObject(new RoomObject("Pink curtains", "Silky pink curtains. They look like something from a memory.", false));
         rooms.add(library);
 
