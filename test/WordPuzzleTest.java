@@ -25,6 +25,14 @@ public class WordPuzzleTest {
     }
 
     @Test
+    void acceptsEverydayWordsFromTheWordFile() {
+        WordPuzzle puzzle = new WordPuzzle();
+        assertEquals("", puzzle.checkGuess("ration"));
+        assertEquals("", puzzle.checkGuess("ravish"));
+        assertEquals("", puzzle.checkGuess("planet"));
+    }
+
+    @Test
     void solvingRevealsDoorAndMasterKeyOnlyOnce() {
         House house = new House();
         house.guessWord("reveal");

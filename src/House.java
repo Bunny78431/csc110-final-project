@@ -25,6 +25,11 @@ public class House {
     public static final String HANDS_EMPTY = "Your hands are empty. Press Hold next to an item in the Inventory tab first.";
     public static final String OUT_OF_GUESSES = "Out of guesses! The letters fade from the board. Try again.";
     public static final String HINT_PREFIX = "Hint: ";
+    // Each room's puzzle, by room number (index 0 is unused). Rooms 2 and 5 have no puzzle to click.
+    public static final String WORD_PUZZLE = "Word puzzle";
+    public static final String PALETTE = "Color palette";
+    public static final String SORTER = "Shape sorter";
+    private static final String[] PUZZLE_NAMES = { "", WORD_PUZZLE, "", PALETTE, SORTER, "" };
     // Replies that mean "that didn't work". They count as mistakes on the stats screen and play the "nope" sound.
     private static final String[] MISTAKE_LINES = { "No result", "Nothing happened", "Nothing here.", DONT_DO_THAT,
         ":( Wrong Shape. Try Again.", "You can't eat that.", "You can't use this here", "That door isn't open.",
@@ -127,8 +132,8 @@ public class House {
         library.setDoorStatus(Room.OPEN);
         library.addObject(new RoomObject("Bookshelves", "Tall wooden shelves with engravings along the sides. The books seem loved, yet forgotten.", false));
         library.addObject(new RoomObject("Books", "Covered in dust, they have worn spines with crease lines from repetitive use.", false));
-        library.addObject(new RoomObject("Knick knacks", "Little ceramic pieces. One of a fairy lying on a bed of grass, another of a cat missing an ear.", false));
-        library.addObject(new RoomObject("Safe", "A big, heavy safe with a keypad. A lace cloth is draped over it with books stacked on top, failing to conceal it.", false));
+        library.addObject(new RoomObject("Knick knacks", "Little ceramic pieces. A small constellation, another of a cat missing an ear.", false));
+        library.addObject(new RoomObject("Safe", "A big, heavy safe with a keypad and books stacked on top. A lace cloth is draped over it, failing to conceal it.", false));
         library.addObject(new RoomObject("Pink curtains", "Silky pink curtains. They look like something from a memory.", false));
         rooms.add(library);
 
@@ -290,11 +295,16 @@ public class House {
         return shapeBoard;
     }
 
-    // The Room Items tab: the names of everything in the current room, objects first, then items lying there.
+    // The Room Items tab: the names of everything in the current room: objects, the room's puzzle (if it has one),
+    // then items lying there.
     public ArrayList<String> getRoomThingNames() {
         ArrayList<String> names = new ArrayList<String>();
         for (RoomObject object : getCurrentRoom().getObjects()) {
             names.add(object.getName());
+        }
+        String puzzle = PUZZLE_NAMES[getCurrentRoom().getNumber()];
+        if (!puzzle.equals("")) {
+            names.add(puzzle);
         }
         for (Item item : getCurrentRoom().getItems()) {
             names.add(item.getName());

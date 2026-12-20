@@ -231,3 +231,7 @@ Newest at the bottom. Template:
 ## D48: Room Items, Hints tab and How to play (replaces the glossary from D47)
 **Decided:** (Dec 19) The Found clues tab becomes **Room Items**: just the names of everything in the current room, listed automatically. The glossary (`SEEN|`) and the big story clues (`CLUE|`) are removed; old saves still load and skip those lines. A **Hints** tab on every mode has "Get a hint" and the hints you've had for your current step (Hard says no hints). The top bar's Hint button becomes **How to play**, which shows the rules in a pop-up.
 **Why:** Bekah's notes: listing the names is easier to scan, the big clues were dropped by choice, and the rules should always be one click away.
+
+## D49: Word puzzle guesses come from data/words.txt (ENABLE list)
+**Decided:** (Dec 19) The accepted guesses are the ~15,000 six-letter words of ENABLE, a free public-domain word-game dictionary, plus the earlier hand-written words. A small blocklist removes slurs and crude words. `WordPuzzle` reads `data/words.txt` once at start; if the file is missing, any 6 letters count as a word, so the puzzle still works.
+**Why:** Everyday words like RATION were being rejected, and a hand-written list would always miss some. The list is too big for a Java String constant, so it lives in a plain text file, like the save files.

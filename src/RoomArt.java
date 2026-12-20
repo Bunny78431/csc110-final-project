@@ -26,9 +26,9 @@ public class RoomArt {
     public static final int WIDTH = 800;
     public static final int HEIGHT = 480;
     public static final int FLOOR = 380;
-    public static final String WORD_PUZZLE = "Word puzzle";
-    public static final String PALETTE = "Color palette";
-    public static final String SORTER = "Shape sorter";
+    public static final String WORD_PUZZLE = House.WORD_PUZZLE;
+    public static final String PALETTE = House.PALETTE;
+    public static final String SORTER = House.SORTER;
 
     // Every door is the same size, shaped like a real door (about 2.3 times taller than wide).
     private static final Rectangle LEFT_DOOR = new Rectangle(24, 160, 94, 220);
@@ -180,7 +180,7 @@ public class RoomArt {
         woodFloor(g, new Color(112, 74, 50));
         rug(g, 250, 400, 300, 60, new Color(176, 98, 112), new Color(214, 160, 150));
         drawBookshelves(g);
-        drawKnickKnacks(g);
+        drawKnickKnacks(g, time);
         drawWordBoard(g, house);
         drawWindowAndCurtains(g, house.wasSearched("Pink curtains"), time);
         drawWindowSeat(g);
@@ -237,10 +237,10 @@ public class RoomArt {
         g.fillRect(352, 225, 66, 3);
     }
 
-    // On the bookshelf's second shelf: the fairy lying on grass, a little vase, and the calico cat missing an ear.
-    private static void drawKnickKnacks(Graphics2D g) {
+    // On the bookshelf's second shelf: a silver constellation, a little vase, and the calico cat missing an ear.
+    private static void drawKnickKnacks(Graphics2D g, double time) {
         int shelf = 178;
-        drawFairy(g, 152, shelf);
+        drawConstellation(g, 150, shelf, time);
         g.setColor(new Color(150, 190, 200));
         g.fillOval(222, shelf - 20, 18, 20);
         g.fillRect(227, shelf - 28, 8, 10);
@@ -251,41 +251,35 @@ public class RoomArt {
         drawCalicoCat(g, 256, shelf);
     }
 
-    // A ceramic fairy lying on her tummy on a grass mound: chin on her hands, feet kicked up behind her,
-    // a pink dress, golden hair, and two see-through wings. left is her feet's side, shelf is where she rests.
-    private static void drawFairy(Graphics2D g, int left, int shelf) {
-        g.setColor(new Color(104, 156, 86));
-        g.fillOval(left, shelf - 9, 62, 11);
-        g.setColor(new Color(80, 130, 66));
-        for (int x = left + 6; x < left + 58; x += 7) {
-            g.drawLine(x, shelf - 5, x + 2, shelf - 10);
+    // A small, dainty silver constellation on a thin stand: tiny stars joined by fine silver wire.
+    // The stars twinkle, so it sparkles. left is its left edge, shelf is where its base sits.
+    private static void drawConstellation(Graphics2D g, int left, int shelf, double time) {
+        Color silver = new Color(206, 212, 222);
+        g.setColor(new Color(150, 156, 166));
+        g.fillOval(left + 18, shelf - 5, 26, 6);
+        g.setColor(silver);
+        g.fillOval(left + 18, shelf - 6, 26, 5);
+        g.drawLine(left + 31, shelf - 6, left + 31, shelf - 30);
+        int[] xs = {left + 4, left + 15, left + 26, left + 34, left + 47, left + 56, left + 44};
+        int[] ys = {shelf - 30, shelf - 38, shelf - 33, shelf - 44, shelf - 38, shelf - 26, shelf - 22};
+        g.setColor(new Color(206, 212, 222, 200));
+        for (int i = 0; i < xs.length - 1; i++) {
+            g.drawLine(xs[i], ys[i], xs[i + 1], ys[i + 1]);
         }
-        Color skin = new Color(248, 222, 204);
-        g.setColor(skin);
-        g.setStroke(new BasicStroke(2.5f, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
-        g.drawLine(left + 14, shelf - 11, left + 8, shelf - 22);
-        g.drawLine(left + 18, shelf - 11, left + 15, shelf - 24);
-        g.setStroke(new BasicStroke(1));
-        g.setColor(new Color(232, 150, 176));
-        g.fillOval(left + 12, shelf - 17, 30, 10);
-        g.setColor(new Color(214, 120, 150));
-        g.fillOval(left + 12, shelf - 13, 14, 6);
-        g.setColor(skin);
-        g.fillOval(left + 40, shelf - 16, 8, 6);
-        g.fillOval(left + 42, shelf - 25, 11, 11);
-        g.setColor(new Color(226, 184, 96));
-        g.fillArc(left + 41, shelf - 27, 13, 10, 0, 180);
-        g.fillOval(left + 39, shelf - 25, 6, 10);
-        g.setColor(new Color(70, 50, 40));
-        g.fillOval(left + 49, shelf - 20, 2, 2);
-        AffineTransform saved = g.getTransform();
-        g.setColor(new Color(200, 230, 255, 150));
-        g.rotate(Math.toRadians(-35), left + 28, shelf - 16);
-        g.fillOval(left + 22, shelf - 36, 9, 22);
-        g.setTransform(saved);
-        g.rotate(Math.toRadians(-10), left + 30, shelf - 16);
-        g.fillOval(left + 28, shelf - 34, 8, 19);
-        g.setTransform(saved);
+        g.drawLine(xs[2], ys[2], xs[6], ys[6]);
+        for (int i = 0; i < xs.length; i++) {
+            double twinkle = 0.6 + 0.4 * Math.sin(time * 3 + i * 1.7);
+            sparkle(g, xs[i], ys[i], 2 + (int) Math.round(twinkle * 2), twinkle);
+        }
+    }
+
+    // A tiny four-pointed silver star with a soft glow. glow (0 to 1) sets how bright it is right now.
+    private static void sparkle(Graphics2D g, int cx, int cy, int size, double glow) {
+        g.setColor(new Color(255, 255, 255, (int) (70 * glow)));
+        g.fillOval(cx - size - 1, cy - size - 1, size * 2 + 2, size * 2 + 2);
+        g.setColor(new Color(235, 240, 250));
+        g.fillPolygon(new int[] {cx, cx + 1, cx + size, cx + 1, cx, cx - 1, cx - size, cx - 1},
+                new int[] {cy - size, cy - 1, cy, cy + 1, cy + size, cy + 1, cy, cy - 1}, 8);
     }
 
     // A white ceramic cat with orange and grey calico patches, sitting up. It's missing one ear.
@@ -1169,7 +1163,7 @@ public class RoomArt {
         padlock(g, box.x + box.width - 30, box.y + 104);
     }
 
-    // The front door: a heavy wooden door with a small arched stained-glass window near the top and two
+    // The front door: a heavy wooden door with a small half-round stained-glass window near the top and two
     // panels below. Two quiet brass keyholes sit right above the handle; the top one's plate is a little heart.
     private static void drawFrontDoor(Graphics2D g) {
         Rectangle box = LEFT_DOOR;
@@ -1177,10 +1171,10 @@ public class RoomArt {
         g.fillRect(box.x - 6, box.y - 6, box.width + 12, box.height + 6);
         g.setColor(new Color(96, 40, 40));
         g.fillRect(box.x, box.y, box.width, box.height);
-        drawMosaicWindow(g, box.x + 22, box.y + 16, 44, 62);
+        drawMosaicWindow(g, box.x + 21, box.y + 18, 46, 37);
         g.setColor(new Color(74, 30, 30));
-        g.drawRect(box.x + 12, box.y + 92, box.width - 40, 52);
-        g.drawRect(box.x + 12, box.y + 156, box.width - 24, 52);
+        g.drawRect(box.x + 12, box.y + 70, box.width - 40, 62);
+        g.drawRect(box.x + 12, box.y + 146, box.width - 24, 58);
 
         int handleX = box.x + box.width - 14;
         int handleY = box.y + 126;
@@ -1193,16 +1187,17 @@ public class RoomArt {
     }
 
     // Stained glass: jagged triangles of pink, blue and yellow glass between dark lead lines,
-    // inside an arch with a little round rose window at the top.
+    // inside a window shaped like a half circle sitting on a short, wide rectangle, with a little rose at the top.
     private static void drawMosaicWindow(Graphics2D g, int x, int y, int w, int h) {
         Area arch = new Area(new Ellipse2D.Double(x, y, w, w));
+        arch.intersect(new Area(new Rectangle(x, y, w, w / 2)));
         arch.add(new Area(new Rectangle(x, y + w / 2, w, h - w / 2)));
         Shape oldClip = g.getClip();
         g.clip(arch);
         Color[] glass = {new Color(226, 120, 150), new Color(110, 170, 210), new Color(244, 208, 110),
             new Color(246, 170, 190), new Color(160, 206, 226), new Color(250, 228, 160)};
         int cols = 3;
-        int rows = 4;
+        int rows = 3;
         int[][] px = new int[rows + 1][cols + 1];
         int[][] py = new int[rows + 1][cols + 1];
         Random random = new Random(11);
@@ -1224,9 +1219,9 @@ public class RoomArt {
             }
         }
         g.setColor(new Color(236, 110, 140));
-        g.fillOval(x + w / 2 - 7, y + w / 2 - 9, 14, 14);
+        g.fillOval(x + w / 2 - 6, y + w / 2 - 17, 12, 12);
         g.setColor(new Color(38, 30, 30));
-        g.drawOval(x + w / 2 - 7, y + w / 2 - 9, 14, 14);
+        g.drawOval(x + w / 2 - 6, y + w / 2 - 17, 12, 12);
         g.setClip(oldClip);
         g.setStroke(new BasicStroke(3));
         g.draw(arch);

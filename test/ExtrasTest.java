@@ -111,7 +111,8 @@ public class ExtrasTest {
     @Test
     void roomItemsListsEverythingInTheRoomIncludingNewItems() {
         House house = new House();
-        assertEquals(5, house.getRoomThingNames().size());
+        assertEquals(6, house.getRoomThingNames().size());   // 5 objects plus the Word puzzle
+        assertTrue(house.getRoomThingNames().contains(House.WORD_PUZZLE));
         house.guessWord("reveal");                 // the Master Key appears in the Library
         assertTrue(house.getRoomThingNames().contains("Master Key"));
     }

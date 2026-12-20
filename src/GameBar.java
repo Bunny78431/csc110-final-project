@@ -1,4 +1,4 @@
-// The strip above the Navigation map: the difficulty ("Easy Mode") on the left, then How to play
+// The strip above the Navigation map: the difficulty ("Easy") on the left, then How to play
 // and the Music / Sound switches. Play time is still counted for the stats screen, just not shown here.
 import java.awt.BorderLayout;
 import java.awt.Color;
@@ -40,9 +40,9 @@ public class GameBar extends JPanel {
         add(buttons, BorderLayout.EAST);
     }
 
-    // e.g. "Normal Mode", and the Music / Sound switches.
+    // e.g. "Normal" (short, so it never hides behind the buttons), and the Music / Sound switches.
     public void refresh(House house, boolean musicOn, boolean soundOn) {
-        statusLabel.setText(house.getDifficulty() + " Mode");
+        statusLabel.setText(house.getDifficulty());
         musicButton.setText(onOff("♪ Music", musicOn));
         soundButton.setText(onOff("Sound", soundOn));
         musicButton.setForeground(colorFor(musicOn));
