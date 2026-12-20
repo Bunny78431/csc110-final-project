@@ -30,9 +30,9 @@ public class RoomArt {
     public static final String PALETTE = "Color palette";
     public static final String SORTER = "Shape sorter";
 
-    private static final Rectangle LEFT_DOOR = new Rectangle(24, 170, 90, 210);
-    private static final Rectangle RIGHT_DOOR = new Rectangle(686, 170, 90, 210);
-    private static final Rectangle FRONT_DOOR = new Rectangle(24, 106, 90, 274);   // taller than the inside doors
+    // Every door is the same size, shaped like a real door (about 2.3 times taller than wide).
+    private static final Rectangle LEFT_DOOR = new Rectangle(24, 160, 94, 220);
+    private static final Rectangle RIGHT_DOOR = new Rectangle(682, 160, 94, 220);
     private static final int KNICK_KNACK_SHELF = 1;   // the bookshelf's second shelf (its bottom is at y = 178)
     private static final Color WOOD_DARK = new Color(84, 54, 36);
     private static final Color WOOD = new Color(128, 86, 56);
@@ -53,7 +53,7 @@ public class RoomArt {
         put(1, "Safe", 330, 278, 124, 102);
         put(1, WORD_PUZZLE, 334, 66, 160, 100);
         put(1, "Pink curtains", 500, 36, 170, 250);
-        put(1, "Master Key", 706, 118, 52, 44);
+        put(1, "Master Key", 703, 104, 52, 44);
         put(1, "Birthday card", 340, 402, 44, 34);
         put(1, "Cassette tape", 396, 410, 50, 30);
         put(1, "Letter from Mom", 458, 402, 50, 34);
@@ -129,7 +129,7 @@ public class RoomArt {
     // The left door goes back (or out the front door in Room 1); the right door leads on, once it appears.
     private static void addDoorSpots(ArrayList<Hotspot> spots, House house, int number) {
         if (number == 1) {
-            spots.add(new Hotspot("Front door", "Front door", Hotspot.FRONT_DOOR, FRONT_DOOR, 0));
+            spots.add(new Hotspot("Front door", "Front door", Hotspot.FRONT_DOOR, LEFT_DOOR, 0));
         } else {
             spots.add(new Hotspot("Back door", "Back to " + house.getRoom(number - 1).getName(), Hotspot.DOOR, LEFT_DOOR, number - 1));
         }
@@ -186,9 +186,8 @@ public class RoomArt {
         drawWindowSeat(g);
         drawSafe(g, house.isSafeOpen());
         drawBookPile(g);
-        // Just for looks (not clickable): little paintings above both doors.
-        drawLittleLandscape(g, 34, 40, 70, 52);
-        drawLittleFlowers(g, 698, 54, 66, 54);
+        // Just for looks (not clickable): a little flower painting above the front door.
+        drawLittleFlowers(g, 38, 64, 66, 60);
     }
 
     // The tall bookshelf. The second shelf has no books: the knick knacks sit there instead.
@@ -238,17 +237,10 @@ public class RoomArt {
         g.fillRect(352, 225, 66, 3);
     }
 
-    // On the bookshelf's second shelf: the fairy lying on grass, a little vase, and the cat missing an ear.
+    // On the bookshelf's second shelf: the fairy lying on grass, a little vase, and the calico cat missing an ear.
     private static void drawKnickKnacks(Graphics2D g) {
         int shelf = 178;
-        g.setColor(new Color(110, 160, 90));
-        g.fillOval(154, shelf - 10, 56, 10);
-        g.setColor(new Color(245, 232, 220));
-        g.fillOval(164, shelf - 16, 34, 9);
-        g.fillOval(196, shelf - 20, 10, 10);
-        g.setColor(new Color(200, 230, 255, 180));
-        g.fillOval(172, shelf - 28, 15, 15);
-
+        drawFairy(g, 152, shelf);
         g.setColor(new Color(150, 190, 200));
         g.fillOval(222, shelf - 20, 18, 20);
         g.fillRect(227, shelf - 28, 8, 10);
@@ -256,13 +248,70 @@ public class RoomArt {
         g.fillOval(225, shelf - 36, 6, 6);
         g.fillOval(231, shelf - 38, 6, 6);
 
+        drawCalicoCat(g, 256, shelf);
+    }
+
+    // A ceramic fairy lying on her tummy on a grass mound: chin on her hands, feet kicked up behind her,
+    // a pink dress, golden hair, and two see-through wings. left is her feet's side, shelf is where she rests.
+    private static void drawFairy(Graphics2D g, int left, int shelf) {
+        g.setColor(new Color(104, 156, 86));
+        g.fillOval(left, shelf - 9, 62, 11);
+        g.setColor(new Color(80, 130, 66));
+        for (int x = left + 6; x < left + 58; x += 7) {
+            g.drawLine(x, shelf - 5, x + 2, shelf - 10);
+        }
+        Color skin = new Color(248, 222, 204);
+        g.setColor(skin);
+        g.setStroke(new BasicStroke(2.5f, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
+        g.drawLine(left + 14, shelf - 11, left + 8, shelf - 22);
+        g.drawLine(left + 18, shelf - 11, left + 15, shelf - 24);
+        g.setStroke(new BasicStroke(1));
+        g.setColor(new Color(232, 150, 176));
+        g.fillOval(left + 12, shelf - 17, 30, 10);
+        g.setColor(new Color(214, 120, 150));
+        g.fillOval(left + 12, shelf - 13, 14, 6);
+        g.setColor(skin);
+        g.fillOval(left + 40, shelf - 16, 8, 6);
+        g.fillOval(left + 42, shelf - 25, 11, 11);
+        g.setColor(new Color(226, 184, 96));
+        g.fillArc(left + 41, shelf - 27, 13, 10, 0, 180);
+        g.fillOval(left + 39, shelf - 25, 6, 10);
+        g.setColor(new Color(70, 50, 40));
+        g.fillOval(left + 49, shelf - 20, 2, 2);
+        AffineTransform saved = g.getTransform();
+        g.setColor(new Color(200, 230, 255, 150));
+        g.rotate(Math.toRadians(-35), left + 28, shelf - 16);
+        g.fillOval(left + 22, shelf - 36, 9, 22);
+        g.setTransform(saved);
+        g.rotate(Math.toRadians(-10), left + 30, shelf - 16);
+        g.fillOval(left + 28, shelf - 34, 8, 19);
+        g.setTransform(saved);
+    }
+
+    // A white ceramic cat with orange and grey calico patches, sitting up. It's missing one ear.
+    private static void drawCalicoCat(Graphics2D g, int x, int shelf) {
         g.setColor(new Color(236, 236, 230));
-        g.fillOval(256, shelf - 26, 26, 26);
-        g.fillOval(260, shelf - 42, 20, 20);
-        g.fillPolygon(new int[] {262, 266, 270}, new int[] {shelf - 38, shelf - 50, shelf - 40}, 3);
+        g.fillOval(x, shelf - 26, 26, 26);
+        g.fillOval(x + 4, shelf - 42, 20, 20);
+        g.fillPolygon(new int[] {x + 6, x + 10, x + 14}, new int[] {shelf - 38, shelf - 50, shelf - 40}, 3);
+        g.setStroke(new BasicStroke(3, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
+        g.drawArc(x + 18, shelf - 16, 16, 14, -90, 150);
+        g.setStroke(new BasicStroke(1));
+        Color orange = new Color(226, 146, 74);
+        Color grey = new Color(120, 118, 116);
+        g.setColor(orange);
+        g.fillOval(x + 3, shelf - 22, 10, 9);
+        g.fillOval(x + 15, shelf - 10, 8, 7);
+        g.fillOval(x + 5, shelf - 41, 8, 7);
+        g.setColor(grey);
+        g.fillOval(x + 16, shelf - 23, 7, 7);
+        g.fillOval(x + 5, shelf - 9, 6, 5);
+        g.fillOval(x + 16, shelf - 40, 6, 5);
         g.setColor(new Color(60, 60, 60));
-        g.fillOval(266, shelf - 34, 3, 3);
-        g.fillOval(273, shelf - 34, 3, 3);
+        g.fillOval(x + 10, shelf - 34, 3, 3);
+        g.fillOval(x + 17, shelf - 34, 3, 3);
+        g.setColor(new Color(220, 140, 150));
+        g.fillOval(x + 13, shelf - 30, 3, 2);
     }
 
     // The letter board shows the last Wordle guess in its colors, or REVEAL in green once solved.
@@ -414,38 +463,21 @@ public class RoomArt {
         }
     }
 
-    // Decoration only: a cushioned window seat under the window, with a little pillow.
+    // Decoration only: a plain wooden bench under the window, in a light honey wood so it stands out
+    // from the dark wall and floor.
     private static void drawWindowSeat(Graphics2D g) {
-        g.setColor(WOOD_DARK);
-        g.fillRect(520, 326, 8, 54);
-        g.fillRect(642, 326, 8, 54);
-        g.setColor(WOOD);
-        g.fillRect(512, 314, 146, 16);
-        g.setColor(new Color(214, 150, 164));
-        g.fillRoundRect(516, 300, 138, 18, 10, 10);
-        g.setColor(new Color(245, 214, 190));
-        g.fillRoundRect(530, 286, 34, 22, 10, 10);
-        g.setColor(new Color(200, 120, 140));
-        heart(g, 547, 297, 8);
-    }
-
-    // Decoration only: a tiny framed landscape (sky, hills, sun).
-    private static void drawLittleLandscape(Graphics2D g, int x, int y, int w, int h) {
-        Shape oldClip = g.getClip();
-        g.clipRect(x, y, w, h);
-        g.setColor(new Color(170, 205, 225));
-        g.fillRect(x, y, w, h);
-        g.setColor(new Color(250, 220, 130));
-        g.fillOval(x + w - 24, y + 9, 12, 12);
-        g.setColor(new Color(110, 160, 100));
-        g.fillOval(x - 6, y + h / 2, w / 2 + 16, h);
-        g.setColor(new Color(90, 140, 86));
-        g.fillOval(x + w / 3, y + h / 2 + 4, w / 2 + 16, h);
-        g.setClip(oldClip);
-        g.setColor(GOLD);
-        g.setStroke(new BasicStroke(4));
-        g.drawRect(x + 2, y + 2, w - 4, h - 4);
-        g.setStroke(new BasicStroke(1));
+        Color honey = new Color(204, 160, 102);
+        Color honeyDark = new Color(150, 108, 62);
+        g.setColor(honeyDark);
+        g.fillRect(522, 322, 9, 58);
+        g.fillRect(639, 322, 9, 58);
+        g.fillRect(531, 352, 108, 5);
+        g.setColor(honey);
+        g.fillRoundRect(512, 306, 146, 16, 6, 6);
+        g.setColor(new Color(226, 186, 128));
+        g.drawLine(516, 309, 654, 309);
+        g.setColor(honeyDark);
+        g.drawRoundRect(512, 306, 146, 16, 6, 6);
     }
 
     // Decoration only: a tiny framed vase of pink flowers.
@@ -1137,21 +1169,21 @@ public class RoomArt {
         padlock(g, box.x + box.width - 30, box.y + 104);
     }
 
-    // The front door: tall and heavy, with an arched mosaic window like a church's. Two quiet brass keyholes
-    // sit right above the handle; the top one's plate is shaped like a little heart.
+    // The front door: a heavy wooden door with a small arched stained-glass window near the top and two
+    // panels below. Two quiet brass keyholes sit right above the handle; the top one's plate is a little heart.
     private static void drawFrontDoor(Graphics2D g) {
-        Rectangle box = FRONT_DOOR;
+        Rectangle box = LEFT_DOOR;
         g.setColor(new Color(50, 32, 24));
         g.fillRect(box.x - 6, box.y - 6, box.width + 12, box.height + 6);
         g.setColor(new Color(96, 40, 40));
         g.fillRect(box.x, box.y, box.width, box.height);
-        drawMosaicWindow(g, box.x + 14, box.y + 14, box.width - 28, 118);
+        drawMosaicWindow(g, box.x + 22, box.y + 16, 44, 62);
         g.setColor(new Color(74, 30, 30));
-        g.drawRect(box.x + 10, box.y + 146, box.width - 36, 56);
-        g.drawRect(box.x + 10, box.y + 214, box.width - 20, 48);
+        g.drawRect(box.x + 12, box.y + 92, box.width - 40, 52);
+        g.drawRect(box.x + 12, box.y + 156, box.width - 24, 52);
 
         int handleX = box.x + box.width - 14;
-        int handleY = box.y + 186;
+        int handleY = box.y + 126;
         keyhole(g, handleX, handleY - 42, true);
         keyhole(g, handleX, handleY - 20, false);
         g.setColor(GOLD_DARK);
@@ -1169,8 +1201,8 @@ public class RoomArt {
         g.clip(arch);
         Color[] glass = {new Color(226, 120, 150), new Color(110, 170, 210), new Color(244, 208, 110),
             new Color(246, 170, 190), new Color(160, 206, 226), new Color(250, 228, 160)};
-        int cols = 4;
-        int rows = 7;
+        int cols = 3;
+        int rows = 4;
         int[][] px = new int[rows + 1][cols + 1];
         int[][] py = new int[rows + 1][cols + 1];
         Random random = new Random(11);
@@ -1192,9 +1224,9 @@ public class RoomArt {
             }
         }
         g.setColor(new Color(236, 110, 140));
-        g.fillOval(x + w / 2 - 11, y + w / 2 - 15, 22, 22);
+        g.fillOval(x + w / 2 - 7, y + w / 2 - 9, 14, 14);
         g.setColor(new Color(38, 30, 30));
-        g.drawOval(x + w / 2 - 11, y + w / 2 - 15, 22, 22);
+        g.drawOval(x + w / 2 - 7, y + w / 2 - 9, 14, 14);
         g.setClip(oldClip);
         g.setStroke(new BasicStroke(3));
         g.draw(arch);
