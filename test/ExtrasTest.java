@@ -71,6 +71,21 @@ public class ExtrasTest {
     }
 
     @Test
+    void afterDoorThreeOpensTheHintSaysGoToTheKitchenFirst() {
+        House house = new House();
+        house.guessWord("reveal");
+        house.pickUp("Master Key");
+        house.unlockDoor(2);
+        house.moveTo(2);
+        house.pickUp("Neon Ink and Brush");
+        house.useItemOn("Neon Ink and Brush", "Woman's painting");
+        house.unlockDoor(3);
+        assertEquals(HintBook.KITCHEN, house.getHintStep());
+        house.moveTo(3);
+        assertEquals(HintBook.MIX, house.getHintStep());
+    }
+
+    @Test
     void hardModeClearsTheWordleAfterSixWrongGuesses() {
         House house = new House(House.HARD);
         // "leaver" uses only letters that are in REVEAL, so it never gets blocked by an earlier gray.

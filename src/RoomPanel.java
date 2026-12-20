@@ -2,7 +2,9 @@
 // "Look around" is the room as a clickable picture (click a thing for its bubble menu);
 // "Room Puzzle" holds the puzzle.
 import java.awt.BorderLayout;
+import java.awt.Color;
 import java.awt.Component;
+import java.awt.Container;
 import java.awt.Font;
 import java.util.ArrayList;
 import javax.swing.BorderFactory;
@@ -20,6 +22,11 @@ public class RoomPanel extends JPanel {
     private static final String USE = "Use";
     private static final String GO_TO_PUZZLE = "Go to Room Puzzle";
     private static final String STAY = "Stay";
+    // The Room Puzzle tab's background in each room (index 0 unused): a light version of that room's colors,
+    // so the puzzle feels like it's in the room. Library rose, Gallery teal, Kitchen yellow, Playroom sky
+    // blue, Family Room tan.
+    private static final Color[] PUZZLE_TINTS = {null, new Color(240, 220, 214), new Color(214, 232, 234),
+        new Color(255, 251, 226), new Color(214, 232, 246), new Color(238, 226, 210)};
 
     private GameWindow window;
     private RoomScene scene;
@@ -100,6 +107,19 @@ public class RoomPanel extends JPanel {
             puzzleTab.add(shapeBoardPanel, BorderLayout.NORTH);
         } else {
             puzzleTab.add(new JLabel("Search the house for the missing photo pieces.", JLabel.CENTER));
+        }
+        tint(puzzleTab, PUZZLE_TINTS[roomNumber]);
+    }
+
+    // Gives a panel and every panel inside it the same background color (buttons and labels keep their own).
+    private void tint(Component component, Color color) {
+        if (component instanceof JPanel) {
+            component.setBackground(color);
+        }
+        if (component instanceof Container) {
+            for (Component child : ((Container) component).getComponents()) {
+                tint(child, color);
+            }
         }
     }
 

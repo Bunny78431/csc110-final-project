@@ -49,7 +49,7 @@ public class Hotspot {
         return box.contains(x, y);
     }
 
-    // Smaller areas win when two overlap (the sink sits on top of the countertop).
+    // Smaller areas win when two overlap (the knick knacks sit on the bookshelves).
     public int area() {
         return box.width * box.height;
     }

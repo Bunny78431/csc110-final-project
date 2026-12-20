@@ -128,6 +128,16 @@ public class HouseTest {
     }
 
     @Test
+    void wrongMixesGetMoreFedUpAndRepeatsAreCaught() {
+        House house = houseInKitchen();
+        assertEquals(House.DONT_DO_THAT, house.mixColors("Red", "White"));
+        assertEquals(House.ALREADY_TRIED, house.mixColors("White", "Red"));   // same pair, other order
+        assertEquals(House.C_MON_MAN, house.mixColors("Pink", "Black"));
+        assertEquals(House.DUDE, house.mixColors("Orange", "Brown"));
+        assertEquals(House.DUDE, house.mixColors("Purple", "Purple"));
+    }
+
+    @Test
     void canvasNeedsAllThreeSpotsInAnyOrderBeforeDoorFourAppears() {
         House house = houseInKitchen();
         house.mixColors("Yellow", "Black");

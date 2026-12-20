@@ -39,7 +39,8 @@ public class RoomArt {
     private static final Color GOLD = new Color(201, 162, 82);
     private static final Color GOLD_DARK = new Color(140, 105, 45);
     private static final Color NEON = new Color(120, 255, 170);
-    private static final Color NEON_PINK = new Color(255, 110, 200);
+    // How far the woman's painting and the ferris wheel painting moved when they traded places.
+    private static final int GALLERY_SWAP = 300;
 
     // Where each thing sits, keyed "room:name". Objects and items not listed here just aren't drawn as clickable.
     private static final HashMap<String, Rectangle> BOXES = new HashMap<String, Rectangle>();
@@ -58,22 +59,26 @@ public class RoomArt {
         put(1, "Cassette tape", 396, 410, 50, 30);
         put(1, "Letter from Mom", 458, 402, 50, 34);
 
-        put(2, "Woman's painting", 140, 46, 130, 176);
+        // The Gallery: the ferris wheel hangs on the left, the woman's painting on the right (GALLERY_SWAP).
+        put(2, "Ferris wheel painting", 140, 40, 134, 164);
         put(2, "Child's drawing", 298, 66, 116, 124);
-        put(2, "Ferris wheel painting", 440, 40, 134, 164);
+        put(2, "Woman's painting", 440, 46, 130, 176);
         put(2, "Christmas tree painting", 590, 56, 84, 156);
         put(2, "Shelf", 290, 286, 220, 26);
         put(2, "Neon Ink and Brush", 360, 236, 80, 50);
 
+        // The Kitchen: all four upper cabinet doors are "Cabinet" (extra copies are named "Cabinet 2" and on).
         put(3, "Backsplash", 130, 148, 380, 70);
-        put(3, "Countertops", 130, 218, 380, 26);
-        put(3, "Sink", 290, 204, 100, 38);
-        put(3, "Cabinet", 400, 246, 100, 130);
+        put(3, "Sink", 296, 182, 52, 30);
+        put(3, "Cabinet", 134, 40, 87, 76);
+        put(3, "Cabinet 2", 229, 40, 87, 76);
+        put(3, "Cabinet 3", 324, 40, 87, 76);
+        put(3, "Cabinet 4", 419, 40, 87, 76);
         put(3, "Canvas", 540, 166, 114, 92);
         put(3, PALETTE, 552, 280, 86, 26);
 
         put(4, "Dollhouse", 130, 196, 154, 184);
-        put(4, "White bed frame", 316, 250, 226, 130);
+        put(4, "Gray bed frame", 316, 250, 226, 130);
         put(4, "Closet", 560, 56, 114, 324);
         put(4, SORTER, 378, 392, 108, 60);
 
@@ -109,10 +114,14 @@ public class RoomArt {
         return spots;
     }
 
+    // Adds the thing's box, plus any extra copies ("Cabinet 2", "Cabinet 3", ...) that all act as the same thing.
     private static void addSpot(ArrayList<Hotspot> spots, int room, String name, String kind) {
         Rectangle box = BOXES.get(room + ":" + name);
-        if (box != null) {
+        int copy = 2;
+        while (box != null) {
             spots.add(new Hotspot(name, name, kind, box, 0));
+            box = BOXES.get(room + ":" + name + " " + copy);
+            copy++;
         }
     }
 
@@ -155,7 +164,7 @@ public class RoomArt {
         } else if (number == 3) {
             drawKitchen(g, house, time);
         } else if (number == 4) {
-            drawPlayroom(g, house);
+            drawPlayroom(g, house, time);
         } else {
             drawFamilyRoom(g, house, time);
         }
@@ -509,9 +518,13 @@ public class RoomArt {
         spotlight(g, 356);
         spotlight(g, 507);
         spotlight(g, 632);
+        // The two paintings are drawn in each other's old spot: slide the "page" over, draw, slide it back.
+        g.translate(GALLERY_SWAP, 0);
         drawWomansPainting(g, house.isWomanPaintingDone(), time);
-        drawChildsDrawing(g);
+        g.translate(-GALLERY_SWAP * 2, 0);
         drawFerrisWheel(g, time);
+        g.translate(GALLERY_SWAP, 0);
+        drawChildsDrawing(g);
         drawChristmasTree(g, time);
         g.setColor(WOOD);
         g.fillRect(290, 286, 220, 10);
@@ -523,7 +536,7 @@ public class RoomArt {
     // "Covered in paintings": little frames everywhere that you can't inspect.
     private static void drawSmallFrames(Graphics2D g) {
         int[][] frames = {{140, 240, 40, 34}, {196, 250, 30, 40}, {560, 236, 46, 34}, {620, 244, 30, 30},
-            {430, 216, 26, 30}, {250, 236, 30, 26}, {300, 216, 40, 30}};
+            {520, 236, 26, 30}, {250, 236, 30, 26}, {300, 216, 40, 30}};
         Color[] fills = {new Color(190, 140, 110), new Color(120, 150, 170), new Color(200, 180, 120),
             new Color(150, 110, 140), new Color(110, 140, 100), new Color(210, 160, 150), new Color(170, 170, 200)};
         for (int i = 0; i < frames.length; i++) {
@@ -539,7 +552,7 @@ public class RoomArt {
         g.fillPolygon(new int[] {x - 12, x + 12, x + 80, x - 80}, new int[] {0, 0, 260, 260}, 4);
     }
 
-    // The blonde woman in a birthday hat. After the neon ink, "1989" glows across her painting.
+    // The blonde woman in a birthday hat. After the neon ink, a thin green stroke shows a small "1989".
     private static void drawWomansPainting(Graphics2D g, boolean inked, double time) {
         frame(g, 140, 46, 130, 176, GOLD, GOLD_DARK);
         g.setPaint(new GradientPaint(0, 58, new Color(250, 214, 200), 0, 210, new Color(236, 180, 170)));
@@ -561,8 +574,27 @@ public class RoomArt {
         g.setStroke(new BasicStroke(1));
         partyHat(g, 205, 70, 34, 44, new Color(120, 190, 210), new Color(250, 120, 160));
         if (inked) {
-            neonText(g, "1989", 205, 200, 30, NEON_PINK, time);
+            inkSwatch(g, 164, 186, 82, time);
         }
+    }
+
+    // One thin brush stroke of the green neon ink, with ragged ends and bristle streaks, and the small
+    // date it uncovered: "1989" shows only where the ink was painted.
+    private static void inkSwatch(Graphics2D g, int x, int y, int w, double time) {
+        int glow = (int) (190 + 40 * Math.sin(time * 3));
+        g.setColor(new Color(NEON.getRed(), NEON.getGreen(), NEON.getBlue(), glow / 4));
+        g.fillRoundRect(x - 3, y - 3, w + 6, 20, 12, 12);
+        int[] xs = {x, x + 6, x + w / 2, x + w - 4, x + w + 2, x + w - 2, x + w / 2, x + 4, x - 2};
+        int[] ys = {y + 2, y, y + 1, y - 1, y + 5, y + 13, y + 14, y + 15, y + 9};
+        g.setColor(new Color(NEON.getRed(), NEON.getGreen(), NEON.getBlue(), glow));
+        g.fillPolygon(xs, ys, xs.length);
+        g.setColor(new Color(60, 200, 110, 140));
+        for (int streak = 0; streak < 3; streak++) {
+            g.drawLine(x + 4, y + 4 + streak * 4, x + w - 6, y + 3 + streak * 4);
+        }
+        g.setFont(new Font("SansSerif", Font.BOLD, 11));
+        g.setColor(new Color(14, 84, 44));
+        centerText(g, "1989", x + w / 2, y + 12);
     }
 
     private static void drawChildsDrawing(Graphics2D g) {
@@ -601,7 +633,7 @@ public class RoomArt {
         g.setTransform(saved);
     }
 
-    // A ferris wheel at sunset. It turns slowly and its lights twinkle.
+    // A painting of a ferris wheel at sunset. The wheel stands still (it's a painting); its lights twinkle softly.
     private static void drawFerrisWheel(Graphics2D g, double time) {
         frame(g, 440, 40, 134, 164, GOLD, GOLD_DARK);
         g.setPaint(new GradientPaint(0, 52, new Color(250, 150, 110), 0, 192, new Color(160, 80, 130)));
@@ -618,9 +650,8 @@ public class RoomArt {
         g.drawOval(cx - radius, cy - radius, radius * 2, radius * 2);
         g.drawLine(cx, cy, cx - 22, 178);
         g.drawLine(cx, cy, cx + 22, 178);
-        double turn = time * 0.25;
         for (int spoke = 0; spoke < 8; spoke++) {
-            double angle = turn + spoke * Math.PI / 4;
+            double angle = 0.2 + spoke * Math.PI / 4;
             int x = cx + (int) (Math.cos(angle) * radius);
             int y = cy + (int) (Math.sin(angle) * radius);
             g.setColor(new Color(70, 40, 70));
@@ -654,24 +685,21 @@ public class RoomArt {
 
     // ---------- Room 3: The Kitchen ----------
 
+    // Light dusty rose cabinets: darker than the light yellow wall, lighter than the pink backsplash.
+    private static final Color CABINET = new Color(242, 198, 204);
+    private static final Color CABINET_LINE = new Color(196, 138, 150);
+    // The glued-on flowers along the upper cabinets' lace: {door, x inside the door, color number}.
+    private static final int[][] CABINET_FLOWERS = {{0, 16, 0}, {0, 66, 1}, {1, 42, 2}, {2, 22, 3}, {2, 70, 4}, {3, 48, 5}};
+    private static final Color[] FLOWER_COLORS = {new Color(240, 120, 150), new Color(176, 140, 226),
+        new Color(250, 140, 100), new Color(250, 204, 70), new Color(120, 180, 230), new Color(236, 96, 120)};
+
     private static void drawKitchen(Graphics2D g, House house, double time) {
-        wall(g, new Color(250, 238, 222), new Color(236, 220, 200));
+        wall(g, new Color(255, 251, 226), new Color(250, 243, 206));
         flowerWallpaper(g);
-        checkerFloor(g, new Color(246, 236, 224), new Color(222, 186, 186));
-        // Upper cabinets.
-        g.setColor(new Color(244, 232, 210));
-        g.fillRect(130, 36, 380, 84);
-        g.setColor(new Color(200, 180, 150));
-        for (int x = 130; x < 510; x += 95) {
-            g.drawRect(x + 4, 40, 87, 76);
-            g.fillOval(x + 82, 74, 5, 5);
-        }
+        plankFloor(g, new Color(222, 225, 230), new Color(190, 195, 204));
+        drawUpperCabinets(g, house.wasSearched("Cabinet"), time);
         drawBacksplash(g, time);
-        g.setColor(new Color(214, 184, 140));
-        g.fillRect(124, 218, 392, 26);
-        g.setColor(new Color(186, 154, 110));
-        g.drawLine(124, 243, 516, 243);
-        drawLowerCabinets(g, house.wasSearched("Cabinet"));
+        drawLowerCabinets(g, time);
         drawSink(g);
         drawTableAndCanvas(g, house);
     }
@@ -679,12 +707,12 @@ public class RoomArt {
     private static void flowerWallpaper(Graphics2D g) {
         for (int y = 20; y < FLOOR; y += 40) {
             for (int x = 10 + (y / 40 % 2) * 20; x < WIDTH; x += 40) {
-                g.setColor(new Color(232, 170, 180, 110));
+                g.setColor(new Color(238, 214, 130, 90));
                 for (int petal = 0; petal < 4; petal++) {
                     double angle = petal * Math.PI / 2;
                     g.fillOval(x + (int) (Math.cos(angle) * 4) - 3, y + (int) (Math.sin(angle) * 4) - 3, 6, 6);
                 }
-                g.setColor(new Color(240, 210, 120, 140));
+                g.setColor(new Color(255, 255, 240, 200));
                 g.fillOval(x - 2, y - 2, 4, 4);
             }
         }
@@ -715,106 +743,174 @@ public class RoomArt {
         }
     }
 
-    // Plain cabinet doors, and the special Cabinet: flowers glued to its corner and lace along the bottom.
-    private static void drawLowerCabinets(Graphics2D g, boolean searched) {
-        g.setColor(new Color(244, 232, 210));
-        g.fillRect(130, 244, 380, 136);
-        g.setColor(new Color(200, 180, 150));
-        for (int x = 130; x < 400; x += 90) {
-            g.drawRect(x + 4, 250, 82, 124);
-            g.fillOval(x + 74, 306, 5, 5);
+    // The four upper cabinets. Every one of them is the "Cabinet": lace along the top of each door, a few
+    // glued-on flowers, and a diamond handle. Once searched, the right-hand door hangs open.
+    private static void drawUpperCabinets(Graphics2D g, boolean searched, double time) {
+        g.setColor(CABINET);
+        g.fillRect(130, 36, 380, 84);
+        for (int door = 0; door < 4; door++) {
+            int x = 134 + door * 95;
+            if (searched && door == 3) {
+                drawOpenUpperDoor(g, x);
+            } else {
+                g.setColor(CABINET_LINE);
+                g.drawRect(x, 40, 87, 76);
+                cabinetLace(g, x + 1, 41, 86);
+                diamondHandle(g, x + 44, 104, time + door * 1.3);
+            }
         }
-        g.setColor(new Color(250, 240, 222));
-        if (searched) {
-            g.setColor(new Color(60, 50, 44));
-            g.fillRect(404, 250, 92, 124);
-            g.setColor(new Color(250, 240, 222));
-            g.fillPolygon(new int[] {404, 380, 380, 404}, new int[] {250, 258, 368, 374}, 4);
-        } else {
-            g.fillRect(404, 250, 92, 124);
-            g.setColor(new Color(200, 180, 150));
-            g.drawRect(404, 250, 92, 124);
-            g.fillOval(410, 306, 5, 5);
-        }
-        Color[] petals = {new Color(240, 120, 150), new Color(250, 200, 90), new Color(170, 130, 220)};
-        for (int i = 0; i < 3; i++) {
-            int x = 478 - i * 10;
-            int y = 258 + i * 8;
-            g.setColor(petals[i]);
-            g.fillOval(x - 5, y - 5, 10, 10);
-            g.setColor(new Color(255, 240, 160));
-            g.fillOval(x - 2, y - 2, 4, 4);
-        }
-        g.setColor(Color.WHITE);
-        for (int x = 400; x < 500; x += 7) {
-            g.drawOval(x, 368, 7, 7);
+        for (int[] flower : CABINET_FLOWERS) {
+            if (!(searched && flower[0] == 3)) {
+                fivePetalFlower(g, 134 + flower[0] * 95 + flower[1], 50, 4, FLOWER_COLORS[flower[2]]);
+            }
         }
     }
 
+    // The searched cabinet: a dark, empty inside, and its door swung out to the right.
+    private static void drawOpenUpperDoor(Graphics2D g, int x) {
+        g.setColor(new Color(60, 50, 44));
+        g.fillRect(x, 40, 87, 76);
+        g.setColor(new Color(90, 76, 66));
+        g.fillRect(x + 2, 76, 83, 3);
+        int[] xs = {x + 87, x + 106, x + 106, x + 87};
+        int[] ys = {40, 46, 110, 116};
+        g.setColor(CABINET);
+        g.fillPolygon(xs, ys, 4);
+        g.setColor(CABINET_LINE);
+        g.drawPolygon(xs, ys, 4);
+    }
+
+    // A narrow strip of lace along the top of a door: a scalloped bottom edge and a row of tiny holes.
+    private static void cabinetLace(Graphics2D g, int x, int y, int w) {
+        g.setColor(new Color(255, 252, 244));
+        g.fillRect(x, y, w, 7);
+        for (int sx = x; sx < x + w - 3; sx += 7) {
+            g.fillOval(sx, y + 3, 7, 8);
+        }
+        g.setColor(new Color(214, 200, 180));
+        for (int sx = x + 3; sx < x + w - 3; sx += 7) {
+            g.fillOval(sx, y + 3, 2, 2);
+        }
+    }
+
+    // A flower with five round petals and a yellow middle.
+    private static void fivePetalFlower(Graphics2D g, int cx, int cy, int petal, Color color) {
+        g.setColor(color);
+        for (int i = 0; i < 5; i++) {
+            double angle = i * Math.PI * 2 / 5 - Math.PI / 2;
+            int x = cx + (int) Math.round(Math.cos(angle) * petal);
+            int y = cy + (int) Math.round(Math.sin(angle) * petal);
+            g.fillOval(x - petal / 2 - 1, y - petal / 2 - 1, petal + 2, petal + 2);
+        }
+        g.setColor(new Color(255, 236, 140));
+        g.fillOval(cx - 2, cy - 2, 5, 5);
+    }
+
+    // A small, shiny diamond-shaped handle: a light top facet, a darker bottom one, and a twinkle now and then.
+    private static void diamondHandle(Graphics2D g, int cx, int cy, double time) {
+        int[] xs = {cx, cx + 5, cx, cx - 5};
+        int[] ys = {cy - 6, cy, cy + 6, cy};
+        g.setColor(new Color(176, 204, 232));
+        g.fillPolygon(xs, ys, 4);
+        g.setColor(new Color(236, 248, 255));
+        g.fillPolygon(new int[] {cx, cx + 5, cx - 5}, new int[] {cy - 6, cy, cy}, 3);
+        g.setColor(new Color(110, 140, 170));
+        g.drawPolygon(xs, ys, 4);
+        double glow = Math.sin(time * 2.2);
+        if (glow > 0.6) {
+            sparkle(g, cx + 3, cy - 4, 4, glow);
+        }
+    }
+
+    // Five plain lower cabinet doors under the countertop bar, with diamond handles (just decoration).
+    private static void drawLowerCabinets(Graphics2D g, double time) {
+        g.setColor(CABINET);
+        g.fillRect(130, 222, 380, 158);
+        for (int column = 0; column < 5; column++) {
+            int x = 134 + column * 76;
+            g.setColor(CABINET_LINE);
+            g.drawRect(x, 230, 68, 144);
+            diamondHandle(g, x + 34, 244, time + column * 0.9);
+        }
+    }
+
+    // The countertop is just a thin honey-wood bar (like the Library's window seat), and the sink shows only as
+    // its bronze gooseneck faucet standing on top of the bar.
     private static void drawSink(Graphics2D g) {
-        g.setPaint(new GradientPaint(0, 214, new Color(190, 130, 70), 0, 240, new Color(120, 76, 40)));
-        g.fillRoundRect(296, 218, 88, 18, 10, 10);
-        g.setColor(new Color(170, 116, 60));
+        Color honey = new Color(204, 160, 102);
+        Color honeyDark = new Color(150, 108, 62);
+        g.setColor(honey);
+        g.fillRoundRect(124, 212, 392, 12, 6, 6);
+        g.setColor(new Color(226, 186, 128));
+        g.drawLine(128, 215, 512, 215);
+        g.setColor(honeyDark);
+        g.drawRoundRect(124, 212, 392, 12, 6, 6);
+        g.setColor(new Color(130, 84, 42));
+        g.fillRect(314, 206, 12, 6);
         g.setStroke(new BasicStroke(4));
-        g.drawArc(326, 196, 24, 26, 0, 180);
-        g.drawLine(326, 210, 326, 220);
+        g.drawLine(320, 208, 320, 194);
+        g.drawArc(320, 184, 20, 20, 0, 180);
+        g.drawLine(340, 194, 340, 200);
+        g.setStroke(new BasicStroke(3));
+        g.drawLine(306, 210, 306, 202);
+        g.drawLine(334, 210, 334, 204);
         g.setStroke(new BasicStroke(1));
     }
 
-    // The dining table with the color palette, and the canvas on an easel (it turns green as you paint it).
+    // The dining table under its long lace cloth, a tabletop easel holding the canvas (it turns green as you
+    // paint it), and the color palette with all eight colors.
     private static void drawTableAndCanvas(Graphics2D g, House house) {
-        g.setColor(WOOD);
-        g.fillRect(540, 258, 6, 50);
-        g.fillRect(648, 258, 6, 50);
-        g.setColor(new Color(250, 248, 242));
-        g.fillRect(516, 296, 160, 14);
-        for (int x = 516; x < 676; x += 10) {
-            g.fillOval(x, 304, 10, 10);
-        }
         g.setColor(WOOD_DARK);
-        g.fillRect(528, 314, 8, 66);
-        g.fillRect(656, 314, 8, 66);
-        frame(g, 540, 166, 114, 92, new Color(240, 232, 220), new Color(180, 170, 160));
-        drawMiniCanvas(g, house, 546, 172, 102, 80);
+        g.fillRect(528, 330, 8, 50);
+        g.fillRect(656, 330, 8, 50);
+        g.setColor(WOOD);
+        g.fillRect(512, 290, 168, 6);
+        drawLace(g, 512, 294, 168, 38);
+        drawEaselAndCanvas(g, house);
         g.setColor(new Color(214, 180, 130));
         g.fill(new Ellipse2D.Double(552, 280, 86, 24));
-        Color[] paints = {Color.BLACK, Color.YELLOW, Color.WHITE, Color.RED};
+        g.setColor(new Color(176, 140, 96));
+        g.fillOval(624, 290, 8, 6);
+        Color[] paints = {new Color(220, 40, 40), new Color(250, 140, 30), Color.YELLOW, new Color(250, 150, 190),
+            new Color(140, 70, 180), new Color(124, 78, 44), Color.WHITE, Color.BLACK};
         for (int i = 0; i < paints.length; i++) {
             g.setColor(paints[i]);
-            g.fillOval(562 + i * 17, 286, 11, 11);
+            g.fillOval(558 + i * 8, 285 + (i % 2) * 7, 7, 7);
         }
     }
 
-    // The same landscape as CanvasPanel, small: sky, sun, path, and three spots that are white until painted.
-    private static void drawMiniCanvas(Graphics2D g, House house, int x, int y, int w, int h) {
-        int horizon = y + h * 60 / 100;
-        g.setColor(new Color(170, 215, 245));
-        g.fillRect(x, y, w, horizon - y);
-        g.setColor(Color.YELLOW);
-        g.fillOval(x + w * 78 / 100, y + 6, 12, 12);
-        g.setColor(spotColor(house, 0, new Color(70, 170, 70)));
-        g.fillRect(x, horizon, w, y + h - horizon);
-        g.setColor(new Color(170, 130, 90));
-        g.fillPolygon(new int[] {x + w * 48 / 100, x + w * 52 / 100, x + w * 64 / 100, x + w * 36 / 100},
-                new int[] {horizon, horizon, y + h, y + h}, 4);
-        g.setColor(spotColor(house, 1, new Color(35, 120, 50)));
-        g.fillOval(x + w * 8 / 100, y + h * 42 / 100, w * 22 / 100, h * 26 / 100);
-        g.setColor(spotColor(house, 2, new Color(35, 120, 50)));
-        g.fillOval(x + w * 68 / 100, y + h * 40 / 100, w * 24 / 100, h * 28 / 100);
-    }
-
-    private static Color spotColor(House house, int spot, Color green) {
-        if (house.isCanvasSpotPainted(spot)) {
-            return green;
+    // A wooden tabletop easel: a back leg and two slanted front legs, a ledge the canvas rests on, and a clamp
+    // holding the canvas's top edge. The canvas is the same picture as the Room Puzzle tab, just small.
+    private static void drawEaselAndCanvas(Graphics2D g, House house) {
+        g.setColor(WOOD_DARK);
+        g.setStroke(new BasicStroke(4));
+        g.drawLine(597, 150, 597, 290);
+        g.setColor(WOOD);
+        g.setStroke(new BasicStroke(5));
+        g.drawLine(597, 148, 556, 292);
+        g.drawLine(597, 148, 638, 292);
+        g.setStroke(new BasicStroke(1));
+        frame(g, 540, 166, 114, 92, new Color(240, 232, 220), new Color(180, 170, 160));
+        boolean[] painted = new boolean[LandscapePainting.SPOT_COUNT];
+        for (int spot = 0; spot < painted.length; spot++) {
+            painted[spot] = house.isCanvasSpotPainted(spot);
         }
-        return Color.WHITE;
+        new LandscapePainting(546, 172, 102, 80).draw(g, painted);
+        g.setColor(WOOD);
+        g.fillRect(532, 256, 130, 8);
+        g.fillRect(590, 160, 14, 10);
+        g.setColor(WOOD_DARK);
+        g.drawLine(532, 263, 661, 263);
+        g.drawRect(590, 160, 14, 10);
     }
 
     // ---------- Room 4: The Playroom ----------
 
-    private static void drawPlayroom(Graphics2D g, House house) {
+    private static void drawPlayroom(Graphics2D g, House house, double time) {
         wall(g, new Color(196, 220, 238), new Color(176, 200, 226));
         starWallpaper(g);
+        drawWallClouds(g);
+        drawFairyLights(g, time);
         woodFloor(g, new Color(186, 150, 112));
         rug(g, 300, 410, 260, 56, new Color(250, 200, 120), new Color(240, 150, 150));
         drawCrayonDrawings(g);
@@ -832,109 +928,431 @@ public class RoomArt {
             g.setColor(new Color(255, 255, 255, 120));
             star(g, x, y, 5 + random.nextInt(4));
         }
-        g.setColor(new Color(255, 255, 255, 140));
-        g.fillOval(330, 60, 60, 26);
-        g.fillOval(352, 48, 44, 32);
-        g.fillOval(460, 90, 50, 22);
     }
 
+    // Puffy cloud decals stuck all over the wall: {x, y, size}.
+    private static void drawWallClouds(Graphics2D g) {
+        int[][] clouds = {{40, 70, 10}, {180, 120, 8}, {250, 64, 12}, {400, 196, 9}, {480, 70, 11}, {300, 220, 7},
+            {700, 120, 9}, {520, 230, 7}, {56, 150, 6}};
+        g.setColor(new Color(255, 255, 255, 170));
+        for (int[] cloud : clouds) {
+            int x = cloud[0];
+            int y = cloud[1];
+            int s = cloud[2];
+            g.fillOval(x, y, s * 6, s * 3);
+            g.fillOval(x + s * 2, y - s * 2, s * 4, s * 4);
+            g.fillOval(x + s * 4, y - s, s * 4, s * 3);
+            g.fillRoundRect(x, y + s, s * 8, s * 2, s * 2, s * 2);
+        }
+    }
+
+    // Fairy lights strung along the top of the wall in little swoops. Each tiny bulb twinkles on its own.
+    private static void drawFairyLights(Graphics2D g, double time) {
+        Color[] colors = {new Color(255, 226, 120), new Color(255, 160, 200), new Color(160, 240, 200),
+            new Color(255, 190, 140), new Color(200, 170, 255)};
+        int bulb = 0;
+        for (int x = 0; x < WIDTH; x += 100) {
+            GeneralPath wire = new GeneralPath();
+            wire.moveTo(x, 12);
+            wire.quadTo(x + 50, 52, x + 100, 12);
+            g.setColor(new Color(80, 90, 110));
+            g.draw(wire);
+            // Points along the same curve: the bulbs hang from the wire.
+            for (int i = 1; i <= 4; i++) {
+                double t = i / 5.0;
+                double bx = (1 - t) * (1 - t) * x + 2 * (1 - t) * t * (x + 50) + t * t * (x + 100);
+                double by = (1 - t) * (1 - t) * 12 + 2 * (1 - t) * t * 52 + t * t * 12;
+                fairyBulb(g, (int) bx, (int) by + 3, colors[bulb % colors.length], time + bulb * 1.7);
+                bulb++;
+            }
+        }
+    }
+
+    private static void fairyBulb(Graphics2D g, int x, int y, Color color, double time) {
+        double glow = 0.55 + 0.45 * Math.sin(time * 2.6);
+        g.setColor(new Color(color.getRed(), color.getGreen(), color.getBlue(), (int) (70 * glow)));
+        g.fillOval(x - 7, y - 7, 14, 14);
+        g.setColor(new Color(color.getRed(), color.getGreen(), color.getBlue(), (int) (130 + 125 * glow)));
+        g.fillOval(x - 3, y - 3, 6, 7);
+    }
+
+    // Two crayon drawings taped to the wall, a little crooked: a house with a sun, and a rainbow over a
+    // smiling flower.
     private static void drawCrayonDrawings(Graphics2D g) {
-        g.setColor(new Color(252, 250, 244));
-        g.fillRect(320, 120, 70, 54);
-        g.fillRect(410, 104, 60, 70);
-        g.setStroke(new BasicStroke(2));
-        g.setColor(new Color(240, 90, 90));
-        g.drawPolygon(new int[] {330, 355, 380}, new int[] {164, 132, 164}, 3);
-        g.setColor(new Color(90, 140, 230));
-        g.drawOval(426, 116, 28, 28);
-        g.setColor(new Color(250, 190, 40));
-        g.drawLine(420, 160, 460, 160);
+        AffineTransform saved = g.getTransform();
+        g.rotate(-0.05, 354, 146);
+        paper(g, 314, 114, 80, 62);
+        drawCrayonHouse(g);
+        g.setTransform(saved);
+        g.rotate(0.06, 442, 140);
+        paper(g, 410, 100, 66, 78);
+        drawCrayonRainbow(g);
+        g.setTransform(saved);
         g.setStroke(new BasicStroke(1));
     }
 
-    // A pink dollhouse with a tiny front door. After it's searched, the tiny door stands open.
+    private static void paper(Graphics2D g, int x, int y, int w, int h) {
+        g.setColor(new Color(0, 0, 0, 30));
+        g.fillRect(x + 2, y + 3, w, h);
+        g.setColor(new Color(252, 250, 244));
+        g.fillRect(x, y, w, h);
+        g.setColor(new Color(230, 220, 160, 200));
+        g.fillRect(x + w / 2 - 10, y - 4, 20, 9);
+    }
+
+    // In crayon: a lopsided house with a scribbled roof, a big door and a window, a smiling sun with rays,
+    // and zigzag grass.
+    private static void drawCrayonHouse(Graphics2D g) {
+        g.setStroke(new BasicStroke(2, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
+        g.setColor(new Color(230, 70, 70));
+        g.drawPolyline(new int[] {326, 327, 357, 356, 326}, new int[] {144, 168, 167, 143, 144}, 5);
+        g.setColor(new Color(70, 110, 220));
+        g.drawPolyline(new int[] {322, 342, 361, 322}, new int[] {145, 126, 144, 145}, 4);
+        g.drawPolyline(new int[] {330, 336, 340, 344, 348, 353}, new int[] {142, 136, 142, 132, 142, 138}, 6);
+        g.setColor(new Color(140, 90, 50));
+        g.drawRect(336, 154, 9, 13);
+        g.setColor(new Color(250, 190, 40));
+        g.drawRect(347, 149, 7, 7);
+        g.drawOval(370, 118, 14, 14);
+        for (int ray = 0; ray < 8; ray++) {
+            double angle = ray * Math.PI / 4;
+            g.drawLine(377 + (int) (Math.cos(angle) * 10), 125 + (int) (Math.sin(angle) * 10),
+                    377 + (int) (Math.cos(angle) * 14), 125 + (int) (Math.sin(angle) * 14));
+        }
+        g.drawArc(373, 124, 8, 5, 200, 140);
+        g.setColor(new Color(70, 180, 80));
+        int[] grassX = new int[19];
+        int[] grassY = new int[19];
+        for (int i = 0; i < grassX.length; i++) {
+            grassX[i] = 318 + i * 4;
+            grassY[i] = 172 - (i % 2) * 5;
+        }
+        g.drawPolyline(grassX, grassY, grassX.length);
+    }
+
+    // In crayon: a rainbow, a flower with a smiley face, and a little heart.
+    private static void drawCrayonRainbow(Graphics2D g) {
+        g.setStroke(new BasicStroke(2.5f, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
+        Color[] bands = {new Color(230, 70, 70), new Color(250, 150, 50), new Color(250, 210, 50),
+            new Color(80, 180, 90), new Color(70, 120, 220)};
+        for (int i = 0; i < bands.length; i++) {
+            int r = 26 - i * 3;
+            g.setColor(bands[i]);
+            g.drawArc(443 - r, 138 - r, r * 2, r * 2, 0, 180);
+        }
+        g.setColor(new Color(70, 170, 80));
+        g.drawLine(443, 154, 444, 174);
+        g.drawOval(445, 162, 8, 4);
+        g.setColor(new Color(240, 110, 170));
+        for (int petal = 0; petal < 5; petal++) {
+            double angle = petal * Math.PI * 2 / 5;
+            g.fillOval(443 + (int) (Math.cos(angle) * 7) - 4, 150 + (int) (Math.sin(angle) * 7) - 4, 8, 8);
+        }
+        g.setColor(new Color(250, 210, 50));
+        g.fillOval(438, 145, 10, 10);
+        g.setColor(new Color(60, 50, 50));
+        g.setStroke(new BasicStroke(1));
+        g.fillRect(440, 148, 2, 2);
+        g.fillRect(445, 148, 2, 2);
+        g.drawArc(440, 149, 6, 4, 200, 140);
+        g.setColor(new Color(240, 80, 110));
+        heart(g, 464, 166, 9);
+    }
+
+    // A pink two-story dollhouse: a shingled roof with a chimney and a round attic window, white trim, windows
+    // with shutters, curtains and flower boxes, and a front door under a little porch roof.
+    // After it's searched, the tiny front door stands open.
     private static void drawDollhouse(Graphics2D g, boolean searched) {
-        g.setColor(new Color(150, 80, 90));
-        g.fillPolygon(new int[] {120, 207, 294}, new int[] {262, 196, 262}, 3);
+        g.setColor(new Color(170, 80, 70));
+        g.fillRect(246, 208, 14, 34);
+        drawDollhouseRoof(g);
         g.setColor(new Color(244, 182, 196));
-        g.fillRect(134, 262, 146, 118);
-        g.setColor(new Color(255, 250, 230));
-        g.fillRect(148, 276, 32, 28);
-        g.fillRect(234, 276, 32, 28);
-        g.fillRect(148, 322, 32, 28);
-        g.setColor(new Color(150, 80, 90));
-        g.drawLine(164, 276, 164, 304);
-        g.drawLine(250, 276, 250, 304);
-        if (searched) {
-            g.setColor(new Color(60, 40, 40));
-            g.fillRect(194, 330, 26, 50);
-            g.setColor(new Color(160, 110, 80));
-            g.fillPolygon(new int[] {194, 182, 182, 194}, new int[] {330, 334, 384, 380}, 4);
-        } else {
-            g.setColor(new Color(160, 110, 80));
-            g.fillRect(194, 330, 26, 50);
-            g.setColor(GOLD);
-            g.fillOval(214, 354, 4, 4);
+        g.fillRect(136, 264, 142, 110);
+        g.setColor(new Color(232, 164, 180));
+        for (int y = 272; y < 374; y += 8) {
+            g.drawLine(136, y, 277, y);
+        }
+        g.setColor(new Color(255, 250, 244));
+        g.fillRect(136, 314, 142, 5);
+        g.fillRect(136, 264, 5, 110);
+        g.fillRect(273, 264, 5, 110);
+        dollWindow(g, 152, 276);
+        dollWindow(g, 232, 276);
+        dollWindow(g, 152, 326);
+        dollhouseDoor(g, searched);
+        g.setColor(new Color(120, 70, 80));
+        g.fillRect(130, 374, 154, 6);
+    }
+
+    private static void drawDollhouseRoof(Graphics2D g) {
+        g.setColor(new Color(140, 74, 92));
+        g.fillPolygon(new int[] {124, 207, 290}, new int[] {264, 200, 264}, 3);
+        g.setColor(new Color(176, 104, 122));
+        for (int y = 216; y < 262; y += 9) {
+            int half = (y - 200) * 83 / 64;
+            for (int x = 207 - half + 4; x < 207 + half - 10; x += 10) {
+                g.drawArc(x, y - 4, 10, 8, 180, 180);
+            }
+        }
+        g.setColor(new Color(255, 250, 244));
+        g.fillRect(120, 262, 174, 4);
+        g.fillOval(198, 228, 18, 18);
+        g.setColor(new Color(176, 214, 236));
+        g.fillOval(201, 231, 12, 12);
+        g.setColor(new Color(255, 250, 244));
+        g.drawLine(207, 231, 207, 243);
+        g.drawLine(201, 237, 213, 237);
+    }
+
+    // One dollhouse window: shutters, white frame, pink curtains, a cross in the glass, and a flower box.
+    private static void dollWindow(Graphics2D g, int x, int y) {
+        g.setColor(new Color(140, 74, 92));
+        g.fillRect(x - 7, y, 6, 26);
+        g.fillRect(x + 31, y, 6, 26);
+        g.setColor(new Color(255, 250, 244));
+        g.fillRect(x, y, 30, 26);
+        g.setColor(new Color(176, 214, 236));
+        g.fillRect(x + 3, y + 3, 24, 20);
+        g.setColor(new Color(250, 200, 214));
+        g.fillPolygon(new int[] {x + 3, x + 11, x + 3}, new int[] {y + 3, y + 3, y + 22}, 3);
+        g.fillPolygon(new int[] {x + 27, x + 19, x + 27}, new int[] {y + 3, y + 3, y + 22}, 3);
+        g.setColor(new Color(255, 250, 244));
+        g.drawLine(x + 15, y + 3, x + 15, y + 23);
+        g.drawLine(x + 3, y + 13, x + 27, y + 13);
+        g.setColor(new Color(120, 80, 60));
+        g.fillRect(x - 2, y + 26, 34, 5);
+        g.setColor(new Color(240, 90, 120));
+        for (int i = 0; i < 4; i++) {
+            g.fillOval(x + 1 + i * 8, y + 23, 5, 5);
         }
     }
 
-    // A small bed with a white frame and a patchwork blanket.
+    private static void dollhouseDoor(Graphics2D g, boolean searched) {
+        g.setColor(new Color(140, 74, 92));
+        g.fillPolygon(new int[] {186, 207, 228}, new int[] {326, 314, 326}, 3);
+        g.setColor(new Color(255, 250, 244));
+        g.fillRect(190, 326, 34, 48);
+        if (searched) {
+            g.setColor(new Color(60, 40, 40));
+            g.fillRect(194, 330, 26, 44);
+            g.setColor(new Color(160, 110, 80));
+            g.fillPolygon(new int[] {194, 182, 182, 194}, new int[] {330, 334, 378, 374}, 4);
+        } else {
+            g.setColor(new Color(160, 110, 80));
+            g.fillRect(194, 330, 26, 44);
+            g.setColor(new Color(130, 86, 60));
+            g.drawRect(198, 335, 18, 14);
+            g.drawRect(198, 354, 18, 14);
+            g.setColor(GOLD);
+            g.fillOval(214, 352, 4, 4);
+        }
+        g.setColor(new Color(200, 190, 180));
+        g.fillRect(186, 372, 42, 4);
+    }
+
+    // A daybed (a couch-bed): a solid gray back and two gray arms, a white mattress, one fluffy white pillow
+    // leaning against the left arm, and the patchwork blanket hanging over the front.
     private static void drawBed(Graphics2D g) {
-        g.setColor(new Color(250, 250, 248));
-        g.fillRoundRect(316, 250, 18, 130, 8, 8);
-        g.fillRoundRect(524, 290, 18, 90, 8, 8);
-        g.fillRoundRect(316, 252, 60, 50, 20, 20);
-        g.setColor(Color.WHITE);
-        g.fillRoundRect(338, 290, 70, 26, 16, 16);
+        g.setColor(new Color(184, 186, 196));
+        g.fillRoundRect(320, 256, 218, 74, 20, 20);
+        g.setColor(new Color(206, 208, 216));
+        g.drawLine(332, 262, 526, 262);
+        g.setColor(new Color(140, 142, 154));
+        g.drawRoundRect(320, 256, 218, 74, 20, 20);
+        g.setColor(new Color(248, 246, 240));
+        g.fillRect(334, 318, 190, 22);
         Color[] patches = {new Color(240, 160, 170), new Color(160, 200, 230), new Color(250, 220, 140), new Color(180, 220, 170)};
-        for (int row = 0; row < 3; row++) {
+        for (int row = 0; row < 2; row++) {
             for (int col = 0; col < 6; col++) {
                 g.setColor(patches[(row + col) % patches.length]);
-                g.fillRect(334 + col * 32, 312 + row * 18, 32, 18);
+                g.fillRect(336 + col * 31, 338 + row * 18, 31, 18);
             }
         }
         g.setColor(new Color(220, 210, 200));
-        g.fillRect(334, 366, 192, 10);
+        g.fillRect(336, 372, 186, 5);
+        bedArm(g, 312);
+        bedArm(g, 522);
+        // The pillow is tipped over so its top rests on the left arm.
+        AffineTransform saved = g.getTransform();
+        g.rotate(-0.45, 356, 308);
+        pillow(g, 338, 282, 36, 52);
+        g.setTransform(saved);
     }
 
+    private static void bedArm(Graphics2D g, int x) {
+        g.setColor(new Color(176, 178, 188));
+        g.fillRoundRect(x, 282, 24, 98, 12, 12);
+        g.setColor(new Color(140, 142, 154));
+        g.drawRoundRect(x, 282, 24, 98, 12, 12);
+    }
+
+    private static void pillow(Graphics2D g, int x, int y, int w, int h) {
+        g.setColor(Color.WHITE);
+        g.fillRoundRect(x, y, w, h, 18, 18);
+        g.setColor(new Color(204, 204, 212));
+        g.drawRoundRect(x, y, w, h, 18, 18);
+        g.drawLine(x + w / 2, y + 6, x + w / 2 + 2, y + h - 6);
+    }
+
+    // The closet: a sliding door with a mirror (and stickers) on the left; on the right, two rods of small
+    // clothes and a pull-out "TOYS" box with a pair of little shoes on top.
     private static void drawCloset(Graphics2D g) {
         g.setColor(new Color(240, 236, 228));
         g.fillRect(560, 56, 114, 324);
         g.setColor(new Color(70, 60, 70));
         g.fillRect(620, 66, 46, 304);
-        g.setColor(new Color(180, 170, 160));
-        g.drawLine(622, 84, 664, 84);
-        Color[] clothes = {new Color(240, 140, 160), new Color(250, 220, 120), new Color(140, 190, 230)};
-        for (int i = 0; i < 3; i++) {
-            int x = 626 + i * 13;
-            g.setColor(clothes[i]);
-            g.fillPolygon(new int[] {x, x + 12, x + 14, x - 2}, new int[] {88, 88, 130, 130}, 4);
-        }
-        g.setColor(new Color(200, 80, 80));
-        g.fillOval(628, 352, 14, 8);
-        g.fillOval(644, 352, 14, 8);
-        g.setColor(new Color(200, 190, 180));
-        g.drawRect(566, 62, 52, 312);
-        g.fillOval(608, 210, 6, 6);
+        drawClosetClothes(g);
+        drawToyBox(g);
+        drawMirrorDoor(g);
+        drawStickers(g);
     }
 
-    // The shape sorter box: each placed shape shows in its hole, in color.
-    private static void drawShapeSorter(Graphics2D g, ShapeBoard board) {
-        g.setColor(new Color(220, 70, 70));
-        g.fillRoundRect(378, 404, 108, 48, 8, 8);
-        g.setColor(new Color(250, 210, 80));
-        g.fillRect(378, 396, 108, 10);
-        Color[] colors = {new Color(80, 150, 230), new Color(90, 190, 110), new Color(250, 200, 50),
-            new Color(240, 110, 160), new Color(170, 110, 220), new Color(250, 150, 70)};
-        for (int i = 0; i < ShapeBoard.SHAPES.length; i++) {
-            int x = 386 + (i % 3) * 32;
-            int y = 410 + (i / 3) * 20;
-            if (board.isPlaced(ShapeBoard.SHAPES[i])) {
-                g.setColor(colors[i]);
-            } else {
-                g.setColor(new Color(90, 30, 30));
+    // Two rods, each with three little outfits on hangers: dresses and T-shirts, taking turns.
+    private static void drawClosetClothes(Graphics2D g) {
+        Color[] colors = {new Color(240, 140, 160), new Color(250, 220, 120), new Color(140, 190, 230),
+            new Color(160, 220, 180), new Color(190, 150, 230), new Color(250, 170, 110)};
+        for (int rod = 0; rod < 2; rod++) {
+            int rodY = 82 + rod * 92;
+            g.setColor(new Color(190, 180, 170));
+            g.fillRect(622, rodY, 42, 3);
+            for (int i = 0; i < 3; i++) {
+                int x = 627 + i * 13;
+                int outfit = rod * 3 + i;
+                g.setColor(new Color(210, 210, 220));
+                g.drawLine(x + 5, rodY + 2, x, rodY + 8);
+                g.drawLine(x + 5, rodY + 2, x + 10, rodY + 8);
+                g.setColor(colors[outfit]);
+                if (outfit % 2 == 0) {
+                    g.fillPolygon(new int[] {x + 2, x + 8, x + 13, x - 3}, new int[] {rodY + 7, rodY + 7, rodY + 46, rodY + 46}, 4);
+                } else {
+                    g.fillRect(x - 2, rodY + 8, 14, 7);
+                    g.fillRect(x + 1, rodY + 8, 8, 28);
+                }
             }
-            g.fillOval(x, y, 22, 14);
+        }
+    }
+
+    // The pull-out toy box at the bottom of the closet (it sticks out a little), with a pair of small shoes on top.
+    private static void drawToyBox(Graphics2D g) {
+        g.setColor(new Color(250, 186, 80));
+        g.fillRoundRect(616, 318, 54, 50, 6, 6);
+        g.setColor(new Color(196, 128, 40));
+        g.drawRoundRect(616, 318, 54, 50, 6, 6);
+        g.setColor(new Color(255, 252, 240));
+        g.fillRect(627, 328, 32, 13);
+        g.setColor(new Color(196, 128, 40));
+        g.drawRect(627, 328, 32, 13);
+        g.setFont(new Font("SansSerif", Font.BOLD, 10));
+        g.setColor(new Color(90, 60, 40));
+        centerText(g, "TOYS", 643, 339);
+        g.setColor(new Color(150, 96, 30));
+        g.fillRoundRect(633, 352, 20, 6, 6, 6);
+        smallShoe(g, 622, 311);
+        smallShoe(g, 643, 312);
+    }
+
+    // A little red shoe with a strap and a gold buckle.
+    private static void smallShoe(Graphics2D g, int x, int y) {
+        g.setColor(new Color(214, 60, 80));
+        g.fillRoundRect(x, y, 19, 7, 7, 7);
+        g.setColor(new Color(160, 36, 56));
+        g.drawLine(x + 7, y + 1, x + 13, y + 1);
+        g.setColor(new Color(250, 220, 120));
+        g.fillOval(x + 12, y, 3, 3);
+    }
+
+    // The sliding door, closed over the left half of the closet, with a tall mirror on it.
+    private static void drawMirrorDoor(Graphics2D g) {
+        g.setColor(new Color(236, 230, 220));
+        g.fillRect(566, 62, 54, 312);
+        g.setColor(new Color(200, 190, 180));
+        g.drawRect(566, 62, 54, 312);
+        g.setPaint(new GradientPaint(572, 80, new Color(228, 236, 246), 614, 290, new Color(160, 176, 196)));
+        g.fillRoundRect(572, 78, 42, 220, 20, 20);
+        g.setColor(new Color(176, 156, 124));
+        g.setStroke(new BasicStroke(2));
+        g.drawRoundRect(572, 78, 42, 220, 20, 20);
+        g.setStroke(new BasicStroke(1));
+        g.setColor(new Color(255, 255, 255, 170));
+        g.drawLine(580, 130, 598, 100);
+        g.drawLine(582, 152, 606, 114);
+        g.setColor(new Color(200, 190, 180));
+        g.fillRect(612, 306, 4, 26);
+    }
+
+    // Stickers on the closet: stars, hearts, a smiley and a flower, each with a white sticker edge.
+    private static void drawStickers(Graphics2D g) {
+        stickerStar(g, 580, 318, 7, new Color(255, 210, 60));
+        stickerStar(g, 576, 364, 5, new Color(190, 150, 240));
+        stickerStar(g, 642, 61, 4, new Color(140, 220, 180));
+        stickerHeart(g, 602, 318, 12, new Color(250, 120, 160));
+        stickerHeart(g, 604, 92, 9, new Color(230, 70, 90));
+        g.setColor(Color.WHITE);
+        g.fillOval(579, 336, 20, 20);
+        g.setColor(new Color(255, 214, 60));
+        g.fillOval(581, 338, 16, 16);
+        g.setColor(new Color(80, 60, 40));
+        g.fillRect(585, 343, 2, 3);
+        g.fillRect(591, 343, 2, 3);
+        g.drawArc(584, 344, 10, 7, 200, 140);
+        g.setColor(Color.WHITE);
+        g.fillOval(598, 350, 18, 18);
+        fivePetalFlower(g, 607, 359, 3, new Color(250, 140, 100));
+    }
+
+    private static void stickerStar(Graphics2D g, int cx, int cy, int radius, Color color) {
+        g.setColor(Color.WHITE);
+        star(g, cx, cy, radius + 3);
+        g.setColor(color);
+        star(g, cx, cy, radius);
+    }
+
+    private static void stickerHeart(Graphics2D g, int cx, int cy, int size, Color color) {
+        g.setColor(Color.WHITE);
+        heart(g, cx, cy, size + 5);
+        g.setColor(color);
+        heart(g, cx, cy, size);
+    }
+
+    // The shape sorter on the floor: a bright teal box with a yellow lid and shape holes in 2 rows of 3.
+    // Each placed shape shows in its hole, in its own color.
+    private static void drawShapeSorter(Graphics2D g, ShapeBoard board) {
+        g.setColor(new Color(64, 190, 196));
+        g.fillRoundRect(378, 404, 108, 48, 12, 12);
+        g.setColor(new Color(255, 255, 255, 110));
+        for (int i = 0; i < 6; i++) {
+            g.fillOval(382 + i * 18, 446, 4, 4);
+        }
+        g.setColor(new Color(255, 214, 70));
+        g.fillRoundRect(374, 394, 116, 14, 10, 10);
+        for (int i = 0; i < ShapeBoard.SHAPES.length; i++) {
+            int cx = 396 + (i % 3) * 36;
+            int cy = 419 + (i / 3) * 18;
+            if (board.isPlaced(ShapeBoard.SHAPES[i])) {
+                g.setColor(ShapeBoardPanel.SHAPE_COLORS[i]);
+            } else {
+                g.setColor(new Color(30, 70, 90));
+            }
+            miniShape(g, ShapeBoard.SHAPES[i], cx, cy, 13);
+        }
+    }
+
+    // A small shape centered at (cx, cy), about size pixels across.
+    private static void miniShape(Graphics2D g, String shape, int cx, int cy, int size) {
+        int half = size / 2;
+        if (shape.equals("Circle")) {
+            g.fillOval(cx - half, cy - half, size, size);
+        } else if (shape.equals("Square")) {
+            g.fillRect(cx - half + 1, cy - half + 1, size - 2, size - 2);
+        } else if (shape.equals("Star")) {
+            star(g, cx, cy, half + 1);
+        } else if (shape.equals("Heart")) {
+            heart(g, cx, cy, size);
+        } else if (shape.equals("Triangle")) {
+            g.fillPolygon(new int[] {cx, cx + half, cx - half}, new int[] {cy - half, cy + half, cy + half}, 3);
+        } else {
+            g.fillPolygon(new int[] {cx - half / 2, cx + half / 2, cx + half, cx - half},
+                    new int[] {cy - half / 2, cy - half / 2, cy + half / 2, cy + half / 2}, 4);
         }
     }
 
@@ -1348,18 +1766,27 @@ public class RoomArt {
         g.fillRect(0, FLOOR - 6, WIDTH, 8);
     }
 
-    private static void checkerFloor(Graphics2D g, Color light, Color dark) {
-        for (int row = 0; row * 25 + FLOOR < HEIGHT; row++) {
-            for (int col = 0; col * 40 < WIDTH; col++) {
-                if ((row + col) % 2 == 0) {
+    // Planks laid like wood flooring: the two colors take turns along each row, and every row starts a bit
+    // further along than the one above, so the seams never line up.
+    private static void plankFloor(Graphics2D g, Color light, Color dark) {
+        int plank = 80;
+        int height = 20;
+        for (int row = 0; row * height + FLOOR < HEIGHT; row++) {
+            int shift = (row * 30) % plank;
+            int y = FLOOR + row * height;
+            for (int col = -1; col * plank - shift < WIDTH; col++) {
+                if ((row + col + 2) % 2 == 0) {
                     g.setColor(light);
                 } else {
                     g.setColor(dark);
                 }
-                g.fillRect(col * 40, FLOOR + row * 25, 40, 25);
+                int x = col * plank + shift;
+                g.fillRect(x, y, plank, height);
+                g.setColor(new Color(120, 124, 134, 110));
+                g.drawRect(x, y, plank, height);
             }
         }
-        g.setColor(new Color(200, 180, 160));
+        g.setColor(new Color(168, 172, 182));
         g.fillRect(0, FLOOR - 4, WIDTH, 5);
     }
 
@@ -1386,21 +1813,6 @@ public class RoomArt {
         g.drawLine(x - w / 4, y + h / 2, x + w / 4, y + h / 2 + 4);
         g.setColor(pom);
         g.fillOval(x - 4, y - 5, 8, 8);
-    }
-
-    // Glowing text: a soft blurred halo drawn a few times, then the bright letters on top.
-    private static void neonText(Graphics2D g, String text, int centerX, int baseline, int size, Color color, double time) {
-        g.setFont(new Font("SansSerif", Font.BOLD, size));
-        int pulse = (int) (60 + 50 * Math.sin(time * 3));
-        for (int spread = 4; spread >= 1; spread--) {
-            g.setColor(new Color(color.getRed(), color.getGreen(), color.getBlue(), pulse / spread));
-            for (int dx = -spread; dx <= spread; dx += spread) {
-                centerText(g, text, centerX + dx, baseline);
-                centerText(g, text, centerX, baseline + dx);
-            }
-        }
-        g.setColor(new Color(255, 240, 250));
-        centerText(g, text, centerX, baseline);
     }
 
     private static void centerText(Graphics2D g, String text, int centerX, int baseline) {

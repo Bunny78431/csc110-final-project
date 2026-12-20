@@ -166,6 +166,7 @@ public class GameWindow extends JFrame {
         SaveFile.save(house, SaveFile.SAVE_PATH);
         playSound(House.SOUND_TICK);
         roomPanel.openLookAround();
+        sidePanel.openObjectives();
         showStory(INTRO, "Click the screen to enter the house", NEXT_GAME);
     }
 

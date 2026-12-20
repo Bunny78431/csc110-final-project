@@ -304,3 +304,24 @@ You'll use these in your write-up and slides. Template:
   - Rewrote hint 2 of the word puzzle ("contains R and V") and the safe's description in my own words.
 - **What I learned:** (not filled in yet)
 - **Next:** Any last Room 1 notes, then Room 2 (the Gallery), the same way.
+
+## Dec 20, 2026 — Rooms 2, 3 and 4 polish
+- **Goal:** Polish Room 2 (Gallery) and Room 3 (Kitchen) together since Room 2 was simple, then move on to Room 4 (Playroom).
+- **What I asked for:** Four rounds of notes covering the paintings, a Kitchen hint, the floor, sink and cabinets, a much more
+  detailed canvas and palette, the wrong-mix replies, the closet, bed, dollhouse and fairy lights, the shape sorter, and puzzle
+  backgrounds that match each room. I also asked for two Room 1 fixes: a "Click!" lock sound instead of the shotgun-like one,
+  and New Game opening on Objectives.
+- **How I steered / corrected Claude:**
+  - Kept sending back art that didn't look right, round after round:
+    - The 3D sink became a flat sink with no countertop, and then a thin bar countertop with only the faucet.
+    - The cabinets were too pale, then too dark, and ended up a light dusty rose between the wall and the backsplash.
+    - The round bushes became hedges lining the cottage, and the unpainted hedges became coloring-book outlines.
+    - The painting spilled outside its border until I pointed it out.
+    - The bed lost the second pillow and the heart, and now has one pillow leaning on one arm.
+  - Caught a covered-up painting in the Gallery, and asked for the Kitchen wallpaper to be light yellow and the floor silver.
+  - Answered Claude's questions about Room 4: the TOYS box is just decoration, the cabinets are dusty rose, and the shape sorter
+    went side by side first. Later I changed it to a play mat stacked over the board.
+  - Wrote the wrong-mix escalation myself ("Don't do that again…" → "C'mon man." → "Dude.", plus "You've already tried that.").
+  - Renamed the bed to "Gray bed frame" once it turned gray.
+- **What I learned:** (not filled in yet)
+- **Next:** Room 5 (the Family Room), polished the same way.

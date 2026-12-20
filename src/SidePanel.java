@@ -28,11 +28,12 @@ public class SidePanel extends JPanel {
     private JPanel inventoryList;
     private JButton hintButton;
     private JPanel hintsList;
+    private JTabbedPane tabs;
 
     public SidePanel(GameWindow window) {
         this.window = window;
         setLayout(new BorderLayout());
-        JTabbedPane tabs = new JTabbedPane();
+        tabs = new JTabbedPane();
         tabs.addTab("Objectives", buildObjectivesTab());
         tabs.addTab("Room Items", buildRoomItemsTab());
         tabs.addTab("Inventory", buildInventoryTab());
@@ -97,6 +98,11 @@ public class SidePanel extends JPanel {
         scroller.getVerticalScrollBar().setUnitIncrement(SCROLL_SPEED);
         tab.add(scroller, BorderLayout.CENTER);
         return tab;
+    }
+
+    // A new game always starts on the Objectives tab.
+    public void openObjectives() {
+        tabs.setSelectedIndex(0);
     }
 
     // Redraws all four tabs from the House.

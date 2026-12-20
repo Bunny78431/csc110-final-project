@@ -17,6 +17,16 @@ import javax.swing.plaf.basic.BasicGraphicsUtils;
 
 public class ThemedButtonUI extends BasicButtonUI {
     private static final int ARC = 14;
+    // A button with this property set to Boolean.TRUE is drawn as a pill (fully rounded ends), like the paint colors.
+    public static final String PILL = "pill";
+
+    // How round this button's corners are: a pill uses its whole height.
+    private static int arcFor(JComponent c) {
+        if (Boolean.TRUE.equals(c.getClientProperty(PILL))) {
+            return c.getHeight();
+        }
+        return ARC;
+    }
 
     // Swing calls this for every new button, because Theme registered this class as the "ButtonUI".
     public static ComponentUI createUI(JComponent c) {
@@ -42,9 +52,10 @@ public class ThemedButtonUI extends BasicButtonUI {
         }
         Color fill = fillColor(button);
         g2.setColor(fill);
-        g2.fillRoundRect(0, 0, c.getWidth() - 1, c.getHeight() - 1, ARC, ARC);
+        int arc = arcFor(c);
+        g2.fillRoundRect(0, 0, c.getWidth() - 1, c.getHeight() - 1, arc, arc);
         g2.setColor(blend(fill, Color.BLACK, 0.22f));
-        g2.drawRoundRect(0, 0, c.getWidth() - 1, c.getHeight() - 1, ARC, ARC);
+        g2.drawRoundRect(0, 0, c.getWidth() - 1, c.getHeight() - 1, arc, arc);
         g2.dispose();
         paint(g, c);
     }
@@ -85,7 +96,8 @@ public class ThemedButtonUI extends BasicButtonUI {
         g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
         g2.setColor(Theme.TEAL);
         g2.setStroke(new BasicStroke(2));
-        g2.drawRoundRect(2, 2, button.getWidth() - 5, button.getHeight() - 5, ARC - 2, ARC - 2);
+        int arc = arcFor(button) - 2;
+        g2.drawRoundRect(2, 2, button.getWidth() - 5, button.getHeight() - 5, arc, arc);
         g2.dispose();
     }
 

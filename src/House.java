@@ -17,11 +17,16 @@ public class House {
     public static final String UNLOCKED = "Unlocked!";
     public static final String SECOND_LOCK = "The Master Key turns, but there's a second lock. It has a little heart around the keyhole.";
     public static final String DONT_DO_THAT = "Don't do that again. Don't ever do that again";
+    // The palette's next wrong mixes (after DONT_DO_THAT), and its reply to a pair you already tried.
+    public static final String C_MON_MAN = "C'mon man.";
+    public static final String DUDE = "Dude.";
+    public static final String ALREADY_TRIED = "You've already tried that.";
     public static final String LAMP_ON = "Click! The lamp flickers on.";
     public static final String FUZZY_FEELING = "This house gives me a weird fuzzy feeling";
     public static final String YOU_DIED = "You Died :(";
     public static final String FRONT_DOOR_LOCKED = "Front door status: Locked.";
-    private static final String[] POP_UP_LINES = { UNLOCKED, SECOND_LOCK, DONT_DO_THAT, LAMP_ON, FUZZY_FEELING };
+    private static final String[] POP_UP_LINES = { UNLOCKED, SECOND_LOCK, DONT_DO_THAT, C_MON_MAN, DUDE, LAMP_ON,
+        FUZZY_FEELING };
     public static final String HANDS_EMPTY = "Your hands are empty. Press Hold next to an item in the Inventory tab first.";
     public static final String OUT_OF_GUESSES = "Out of guesses! The letters fade from the board. Try again.";
     public static final String HINT_PREFIX = "Hint: ";
@@ -34,7 +39,7 @@ public class House {
     private static final String[] MISTAKE_LINES = { "No result", "Nothing happened", "Nothing here.", DONT_DO_THAT,
         ":( Wrong Shape. Try Again.", "You can't eat that.", "You can't use this here", "That door isn't open.",
         "The door is locked. You need a key.", "Click. Nothing happens.", HANDS_EMPTY, OUT_OF_GUESSES,
-        "You already have Green Paint." };
+        "You already have Green Paint.", C_MON_MAN, DUDE, ALREADY_TRIED };
     private static final String[] MISTAKE_STARTS = { "Your guess must be", "You already know" };
 
     // Difficulty, picked on the start screen. It changes hints, the Wordle and how the room pictures show things.
@@ -66,8 +71,10 @@ public class House {
     private boolean frontDoorLocked;
     private WordPuzzle wordPuzzle;
     private boolean womanPaintingDone;
-    // Room 3's canvas has 3 blank spots: 0 = grass, 1 = left shrub, 2 = right shrub. True = painted green.
+    // Room 3's canvas has 3 blank spots: 0 = grass, 1 = left hedge, 2 = right hedge. True = painted green.
     private boolean[] canvasPainted;
+    // Wrong color pairs already tried on the palette, in alphabetical order, e.g. "Black+Red".
+    private ArrayList<String> triedMixes;
     private ShapeBoard shapeBoard;
     // Room 5 puzzle: which photo-piece spots were already searched (each gives its piece once).
     private boolean curtainsSearched;
@@ -107,6 +114,7 @@ public class House {
         wordPuzzle = new WordPuzzle();
         womanPaintingDone = false;
         canvasPainted = new boolean[3];
+        triedMixes = new ArrayList<String>();
         shapeBoard = new ShapeBoard();
         curtainsSearched = false;
         sinkSearched = false;
@@ -150,17 +158,16 @@ public class House {
     }
 
     private void buildLaterRooms() {
-        Room kitchen = new Room(3, "The Kitchen", "There are tan countertops accented with a sparkly pink backsplash. Flower and lace patterns surround you. On the dining table there is a color palette and an unfinished canvas.");
+        Room kitchen = new Room(3, "The Kitchen", "A bronze sink sits under a sparkly pink backsplash. Flower and lace patterns surround you. On the dining table there is a color palette and an unfinished canvas.");
         kitchen.addObject(new RoomObject("Backsplash", "Pink tiles that sparkle when you move.", false));
-        kitchen.addObject(new RoomObject("Countertops", "Tan and spotless.", false));
         kitchen.addObject(new RoomObject("Canvas", "A landscape that's missing some color.", false));
         kitchen.addObject(new RoomObject("Sink", "A bronze sink that looks untouched.", false));
-        kitchen.addObject(new RoomObject("Cabinet", "A cabinet that has flowers glued to the corner and lace lining the bottom.", false));
+        kitchen.addObject(new RoomObject("Cabinet", "A cabinet that has flowers glued to the corner and lace lining the top.", false));
         rooms.add(kitchen);
 
-        Room childsRoom = new Room(4, "The Playroom", "There is an old dollhouse, a white bed frame, and a closet full of children's clothes. A shape-sorter sits on the floor.");
+        Room childsRoom = new Room(4, "The Playroom", "There is an old dollhouse, a gray bed frame, and a closet full of children's clothes. A shape-sorter sits on the floor.");
         childsRoom.addObject(new RoomObject("Dollhouse", "A dollhouse with a tiny front door.", false));
-        childsRoom.addObject(new RoomObject("White bed frame", "A small bed with a white frame and a handmade blanket.", false));
+        childsRoom.addObject(new RoomObject("Gray bed frame", "A small bed with a gray frame and a handmade blanket.", false));
         childsRoom.addObject(new RoomObject("Closet", "Children's clothes and small shoes.", false));
         rooms.add(childsRoom);
 
@@ -662,13 +669,32 @@ public class House {
         boolean yellowAndBlack = (first.equals("Yellow") && second.equals("Black"))
                 || (first.equals("Black") && second.equals("Yellow"));
         if (!yellowAndBlack) {
-            return DONT_DO_THAT;
+            return wrongMix(first, second);
         }
         if (hasItem("Green Paint")) {
             return "You already have Green Paint.";
         }
         inventory.add(makeItem("Green Paint"));
         return "Success! Green Paint has been added to your inventory.";
+    }
+
+    // A wrong mix. Trying the same pair again (in either order) gets "You've already tried that";
+    // each new wrong pair gets more fed up: the first, then "C'mon man.", then "Dude." from then on.
+    private String wrongMix(String first, String second) {
+        String pair = first + "+" + second;
+        if (first.compareTo(second) > 0) {
+            pair = second + "+" + first;
+        }
+        if (triedMixes.contains(pair)) {
+            return ALREADY_TRIED;
+        }
+        triedMixes.add(pair);
+        if (triedMixes.size() == 1) {
+            return DONT_DO_THAT;
+        } else if (triedMixes.size() == 2) {
+            return C_MON_MAN;
+        }
+        return DUDE;
     }
 
     // The Use button on the Canvas row: paints the first blank spot (the picture isn't visible from that tab).
@@ -877,6 +903,10 @@ public class House {
 
     private String getLaterHintStep() {
         if (getPaintedSpotCount() < 3) {
+            // The canvas hints only make sense once you're standing in the Kitchen.
+            if (currentRoom != 3) {
+                return HintBook.KITCHEN;
+            }
             if (!hasItem("Green Paint")) {
                 return HintBook.MIX;
             }
@@ -1099,6 +1129,9 @@ public class House {
             lines.add("GUESS|" + guess);
         }
         lines.add("CANVAS|" + canvasPainted[0] + "|" + canvasPainted[1] + "|" + canvasPainted[2]);
+        for (String pair : triedMixes) {
+            lines.add("MIX|" + pair);
+        }
         for (String shape : ShapeBoard.SHAPES) {
             if (shapeBoard.isPlaced(shape)) {
                 lines.add("SHAPE|" + shape);
@@ -1167,6 +1200,8 @@ public class House {
             for (int spot = 0; spot < canvasPainted.length; spot++) {
                 canvasPainted[spot] = parts[spot + 1].equals("true");
             }
+        } else if (kind.equals("MIX")) {
+            triedMixes.add(parts[1]);
         } else if (kind.equals("SHAPE")) {
             shapeBoard.placeShape(parts[1], parts[1]);
         } else if (kind.equals("FLAG")) {

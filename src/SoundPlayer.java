@@ -210,22 +210,26 @@ public class SoundPlayer {
         return buffer;
     }
 
-    // A heavy deadbolt sliding shut behind you: a short scrape, a deep "clunk", then a low, ominous note.
+    // The front door locking behind you: one crisp metal "Click!" (no scrape), then a faint, uneasy note.
     private float[] deadbolt() {
-        float[] buffer = new float[(int) (1.6 * RATE)];
-        int first = (int) (0.12 * RATE);
-        int count = (int) (0.16 * RATE);
+        float[] buffer = new float[(int) (1.4 * RATE)];
+        metalTick(buffer, 0, 2600, 0.9);
+        metalTick(buffer, 0.035, 1700, 0.5);
+        click(buffer, 0, 0.6);
+        addSoft(buffer, freq("D3"), 0.15, 1.1, 0.08);
+        addSoft(buffer, freq("D#3"), 0.15, 1.1, 0.05);
+        return buffer;
+    }
+
+    // A tiny, bright metal "tick": a high tone that dies away in a few milliseconds.
+    private void metalTick(float[] buffer, double start, double hz, double volume) {
+        int first = (int) (start * RATE);
+        int count = (int) (0.03 * RATE);
         for (int i = 0; i < count; i++) {
             double t = i / RATE;
-            double thump = Math.sin(2 * Math.PI * 70 * t) * Math.exp(-t * 18)
-                    + 0.5 * Math.sin(2 * Math.PI * 180 * t) * Math.exp(-t * 35);
-            addSample(buffer, first + i, thump * 0.9, false);
+            double wave = Math.sin(2 * Math.PI * hz * t) + 0.4 * Math.sin(2 * Math.PI * hz * 2.7 * t);
+            addSample(buffer, first + i, wave * Math.exp(-t * 160) * volume, false);
         }
-        clack(buffer, 0, 0.5);
-        click(buffer, 0.12, 0.9);
-        addSoft(buffer, freq("D3"), 0.2, 1.3, 0.16);
-        addSoft(buffer, freq("D#3"), 0.2, 1.3, 0.1);
-        return buffer;
     }
 
     // One metal "chk": a low thump under a scrape of noise and a sharp click.

@@ -7,6 +7,7 @@ public class HintBook {
     public static final String DOOR = "door";
     public static final String INK = "ink";
     public static final String NEON = "neon";
+    public static final String KITCHEN = "kitchen";
     public static final String MIX = "mix";
     public static final String PAINT = "paint";
     public static final String SHAPES = "shapes";
@@ -48,6 +49,12 @@ public class HintBook {
                 "One of these paintings is hiding something. Neon ink shows what you can't see.",
                 "Who is the party for? Try the painting of a person.",
                 "Hold the Neon Ink and Brush, then click the Woman's painting and choose Use." };
+        }
+        if (step.equals(KITCHEN)) {
+            return new String[] {
+                "The new door is open. Your next clue is in the next room.",
+                "The next room is The Kitchen.",
+                "Click the door to The Kitchen in the picture (or press Go on the Navigation map)." };
         }
         if (step.equals(MIX)) {
             return new String[] {
