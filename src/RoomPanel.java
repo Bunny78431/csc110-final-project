@@ -1,23 +1,20 @@
-// The left side of the game screen: the room's name and description on top, then three tabs.
-// "Look around" is the room as a clickable picture; "In this room" lists things to inspect or use your
-// held item on, and items to pick up; "Room Puzzle" holds the puzzle.
+// The left side of the game screen: the room's name and description on top, then two tabs.
+// "Look around" is the room as a clickable picture (click a thing for its bubble menu);
+// "Room Puzzle" holds the puzzle.
 import java.awt.BorderLayout;
 import java.awt.Component;
 import java.awt.Font;
-import java.awt.GridLayout;
 import java.util.ArrayList;
 import javax.swing.BorderFactory;
-import javax.swing.JButton;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
-import javax.swing.JScrollPane;
 import javax.swing.JTabbedPane;
 import javax.swing.JTextArea;
 
 // BEYOND CSC110: "extends JPanel" makes RoomPanel a kind of panel (inheritance).
 public class RoomPanel extends JPanel {
     private static final int SCENE_TAB = 0;
-    private static final int PUZZLE_TAB = 2;
+    private static final int PUZZLE_TAB = 1;
     // The action buttons. "Look closer" calls House.inspect().
     private static final String LOOK_CLOSER = "Look closer";
     private static final String USE = "Use";
@@ -26,8 +23,6 @@ public class RoomPanel extends JPanel {
     private RoomScene scene;
     private JLabel nameLabel;
     private JTextArea descriptionArea;
-    private JLabel holdingLabel;
-    private JPanel thingsPanel;
     private JPanel puzzleTab;
     private WordPuzzlePanel wordPuzzlePanel;
     private PalettePanel palettePanel;
@@ -47,7 +42,6 @@ public class RoomPanel extends JPanel {
         tabs = new JTabbedPane();
         scene = new RoomScene(this);
         tabs.addTab("Look around", scene);
-        tabs.addTab("In this room", buildThingsTab());
         tabs.addTab("Room Puzzle", buildPuzzleTab());
         TabStyle.highlightOpenTab(tabs);
         add(tabs, BorderLayout.CENTER);
@@ -68,27 +62,6 @@ public class RoomPanel extends JPanel {
         top.add(nameLabel, BorderLayout.NORTH);
         top.add(descriptionArea, BorderLayout.CENTER);
         return top;
-    }
-
-    // The "Holding:" line on top, then one row per thing. The scroll pane adds a scroll bar if the list gets long.
-    private JScrollPane buildThingsTab() {
-        holdingLabel = new JLabel();
-        TabStyle.makeHoldingBar(holdingLabel);
-
-        thingsPanel = new JPanel(new GridLayout(0, 1, 0, 4));
-        JPanel holder = new JPanel(new BorderLayout(0, 10));
-        holder.add(holdingLabel, BorderLayout.NORTH);
-        holder.add(thingsPanel, BorderLayout.CENTER);
-        JPanel top = new JPanel(new BorderLayout());
-        top.add(holder, BorderLayout.NORTH);
-        return new JScrollPane(top);
-    }
-
-    // Shows what you're holding (chosen with Hold in the Inventory tab). Hidden when your hands are empty.
-    private void refreshHoldingLabel() {
-        String held = window.getHeldItem();
-        holdingLabel.setText("Holding: " + held);
-        holdingLabel.setVisible(!held.equals(""));
     }
 
     private JPanel buildPuzzleTab() {
@@ -139,24 +112,13 @@ public class RoomPanel extends JPanel {
         scene.refresh(house);
         nameLabel.setText("Room " + room.getNumber() + ": " + room.getName());
         descriptionArea.setText(room.getDescription());
-
-        refreshHoldingLabel();
-        thingsPanel.removeAll();
-        for (RoomObject object : room.getObjects()) {
-            addThingRow(object.getName(), objectActions(house, object.getName()));
-        }
-        for (Item item : room.getItems()) {
-            ArrayList<String> pickUp = new ArrayList<String>();
-            pickUp.add("Pick up");
-            addThingRow(item.getName(), pickUp);
-        }
         showPuzzleFor(house);
-        // BEYOND CSC110: after adding/removing buttons, Swing must re-lay out and redraw the whole panel.
+        // BEYOND CSC110: after adding/removing parts, Swing must re-lay out and redraw the whole panel.
         revalidate();
         repaint();
     }
 
-    // What you can do to a room object, used by both the list and the picture's click menu:
+    // What you can do to a room object in its bubble menu:
     // Look closer, Use (your held item on it), Search once the photo hunt has started (D21), Flip for the light switch.
     private ArrayList<String> objectActions(House house, String name) {
         ArrayList<String> actions = new ArrayList<String>();
@@ -171,21 +133,8 @@ public class RoomPanel extends JPanel {
         return actions;
     }
 
-    // A row: the thing's name on the left, its button(s) pinned to the right.
-    private void addThingRow(String name, ArrayList<String> actions) {
-        JPanel row = new JPanel(new BorderLayout(10, 0));
-        row.setBorder(BorderFactory.createEmptyBorder(2, 6, 2, 6));
-        row.add(new JLabel(name), BorderLayout.CENTER);
-        JPanel buttons = new JPanel(new GridLayout(1, 0, 6, 0));
-        for (String action : actions) {
-            buttons.add(makeButton(name, action));
-        }
-        row.add(buttons, BorderLayout.EAST);
-        thingsPanel.add(row);
-    }
-
-    // A click in the picture. Items are picked up, doors are used and puzzles open right away;
-    // room objects get a small menu with the same buttons as the "In this room" list.
+    // A click in the picture. Items are picked up and doors are used right away;
+    // room objects get the bubble menu.
     public void sceneClicked(Hotspot spot, Component source, int x, int y) {
         House house = window.getHouse();
         String kind = spot.getKind();
@@ -222,14 +171,7 @@ public class RoomPanel extends JPanel {
         new ObjectMenu(this, name, labels, actions).show(source, x, y);
     }
 
-    private JButton makeButton(String name, String action) {
-        JButton button = new JButton(action);
-        // BEYOND CSC110: "e -> ..." is a lambda, a tiny method that runs when the button is clicked.
-        button.addActionListener(e -> doAction(name, action));
-        return button;
-    }
-
-    // Runs one action button, from the list or from the picture's bubble menu.
+    // Runs one action button from the picture's bubble menu.
     public void doAction(String name, String action) {
         House house = window.getHouse();
         if (action.equals(LOOK_CLOSER)) {

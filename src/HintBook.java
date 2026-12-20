@@ -27,27 +27,27 @@ public class HintBook {
         }
         if (step.equals(MASTER_KEY)) {
             return new String[] {
-                "Something new appeared in the Library. Check the In this room tab.",
+                "Something new appeared in the Library. Look around the picture.",
                 "A key is hanging above the new door's lock.",
-                "Press Pick up next to the Master Key." };
+                "Click the Master Key in the picture to pick it up." };
         }
         if (step.equals(DOOR)) {
             return new String[] {
                 "A door is waiting for you. Look at the Navigation map.",
                 "The Master Key opens every inside door.",
-                "Press Unlock next to the locked room on the Navigation map (or click the door in the picture)." };
+                "Click the locked door in the picture (or press Unlock on the Navigation map)." };
         }
         if (step.equals(INK)) {
             return new String[] {
                 "Something on the Gallery's shelf could be useful.",
                 "Pick up the Neon Ink and Brush.",
-                "Press Pick up next to the Neon Ink and Brush, then Hold it in the Inventory tab." };
+                "Click the Neon Ink and Brush on the shelf, then Hold it in the Inventory tab." };
         }
         if (step.equals(NEON)) {
             return new String[] {
                 "One of these paintings is hiding something. Neon ink shows what you can't see.",
                 "Who is the party for? Try the painting of a person.",
-                "Hold the Neon Ink and Brush, then press Use next to the Woman's painting." };
+                "Hold the Neon Ink and Brush, then click the Woman's painting and choose Use." };
         }
         if (step.equals(MIX)) {
             return new String[] {
@@ -71,37 +71,37 @@ public class HintBook {
             return new String[] {
                 "Four photo pieces are hidden around the house. Use Search on things in earlier rooms.",
                 "Two pieces are in the Kitchen, one is in the Library, and one is in the Playroom.",
-                "Search the Pink curtains, the Sink, the Cabinet and the Dollhouse." };
+                "Click the Pink curtains, the Sink, the Cabinet and the Dollhouse, and choose Search." };
         }
         if (step.equals(LIGHT)) {
             return new String[] {
                 "Something fell in the Family Room, but it's too dark to see.",
                 "There's a light switch on the wall.",
-                "In the Family Room, press Flip next to the Light switch." };
+                "In the Family Room, click the Light switch and choose Flip." };
         }
         if (step.equals(PAINTING)) {
             return new String[] {
                 "Now that the lights are on, take a closer look at the wall.",
                 "The painting looks a lot like your photo.",
-                "Press Inspect next to the Family painting." };
+                "Click the Family painting and choose Look closer." };
         }
         if (step.equals(HEART_KEY)) {
             return new String[] {
                 "Something small is hanging from the painting's frame.",
                 "It's shaped like a heart.",
-                "Press Pick up next to the Heart Key." };
+                "Click the Heart Key hanging from the frame." };
         }
         if (step.equals(ESCAPE)) {
             return new String[] {
                 "You have both keys. Where does a heart-shaped lock go?",
                 "The front door is back in the Library.",
-                "Go to Room 1 and press Unlock next to the front door. (Some say the neon ink still has one secret left...)" };
+                "Go to Room 1 and click the front door. (Some say the neon ink still has one secret left...)" };
         }
         if (step.equals(SAFE)) {
             return new String[] {
                 "A little silver key has to open something. Something heavy, in the first room.",
                 "The Library has a safe in the corner.",
-                "Hold the Silver Key, then press Use next to the Safe in the Library." };
+                "Hold the Silver Key, then click the Safe in the Library and choose Use." };
         }
         return new String[] {
             "You've found everything this house has to give.",

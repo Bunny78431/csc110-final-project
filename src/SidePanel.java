@@ -1,10 +1,12 @@
 // The right side under the map: three tabs. Objectives (with the All / Solved / Unsolved filter),
-// Found clues, and Inventory, where you pick the item you're holding (or eat it).
+// Found clues (big clues plus a glossary of what you've looked at), and Inventory, where you pick
+// the item you're holding (or eat it).
 import java.awt.BorderLayout;
 import java.awt.Color;
 import java.awt.Font;
 import java.awt.GridLayout;
 import javax.swing.BorderFactory;
+import javax.swing.BoxLayout;
 import javax.swing.JButton;
 import javax.swing.JComboBox;
 import javax.swing.JLabel;
@@ -51,7 +53,9 @@ public class SidePanel extends JPanel {
     }
 
     private JPanel buildCluesTab() {
-        cluesList = new JPanel(new GridLayout(0, 1, 0, 4));
+        cluesList = new JPanel();
+        // BEYOND CSC110: BoxLayout stacks the entries top to bottom, each only as tall as its text.
+        cluesList.setLayout(new BoxLayout(cluesList, BoxLayout.Y_AXIS));
         return buildTab(null, cluesList);
     }
 
@@ -120,17 +124,29 @@ public class SidePanel extends JPanel {
         objectivesList.repaint();
     }
 
+    // Big clues first, then a glossary of every thing you've looked closer at: its name in bold,
+    // its note underneath.
     private void showClues(House house) {
         cluesList.removeAll();
         for (String clue : house.getFoundClues()) {
-            cluesList.add(new JLabel("• " + clue));
+            cluesList.add(wrapped("<b>★</b> " + clue));
         }
-        if (house.getFoundClues().size() == 0) {
-            cluesList.add(new JLabel("No clues yet."));
+        for (String name : house.getGlossary()) {
+            cluesList.add(wrapped("<b>" + name + "</b><br>" + house.glossaryTextFor(name)));
+        }
+        if (cluesList.getComponentCount() == 0) {
+            cluesList.add(new JLabel("Nothing yet. Click things in the room and choose Look closer."));
         }
     }
 
-    // One row per item: its name, then Hold (make it the held item) and Look (read its description).
+    // A label whose text wraps to the tab's width. Swing labels understand a little HTML.
+    private JLabel wrapped(String html) {
+        JLabel label = new JLabel("<html><div style='width:230px'>" + html + "</div></html>");
+        label.setBorder(BorderFactory.createEmptyBorder(3, 4, 5, 4));
+        return label;
+    }
+
+    // One row per item: its name, then Hold (make it the held item) and Look closer (read its description).
     private void showInventory(House house) {
         String held = window.getHeldItem();
         if (held.equals("")) {
@@ -154,8 +170,8 @@ public class SidePanel extends JPanel {
         }
         JButton holdButton = new JButton("Hold");
         holdButton.addActionListener(e -> window.holdItem(item.getName()));
-        JButton lookButton = new JButton("Look");
-        lookButton.addActionListener(e -> window.showResult(item.getDescription()));
+        JButton lookButton = new JButton("Look closer");
+        lookButton.addActionListener(e -> window.showResult(window.getHouse().inspect(item.getName())));
 
         JPanel buttons = new JPanel(new GridLayout(1, 0, 6, 0));
         buttons.add(holdButton);

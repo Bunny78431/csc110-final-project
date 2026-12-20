@@ -55,6 +55,8 @@ public class House {
     private ArrayList<Item> inventory;
     private ArrayList<Objective> objectives;
     private ArrayList<String> foundClues;
+    // Names of the things you've looked closer at, in order. The Found clues tab lists them like a glossary.
+    private ArrayList<String> glossary;
     private int currentRoom;
     private String gameState;
     private boolean frontDoorLocked;
@@ -96,6 +98,7 @@ public class House {
         inventory = new ArrayList<Item>();
         objectives = new ArrayList<Objective>();
         foundClues = new ArrayList<String>();
+        glossary = new ArrayList<String>();
         currentRoom = 1;
         gameState = PLAYING;
         frontDoorLocked = false;
@@ -282,6 +285,34 @@ public class House {
         return foundClues;
     }
 
+    public ArrayList<String> getGlossary() {
+        return glossary;
+    }
+
+    // The glossary's short note for a thing: its plain description from whichever room it's in,
+    // or from your inventory. "" if there's no such thing.
+    public String glossaryTextFor(String name) {
+        for (Room room : rooms) {
+            RoomObject object = room.findObject(name);
+            if (object != null) {
+                return object.getDescription().replace(NEXT_PAGE, " ");
+            }
+        }
+        for (Item item : inventory) {
+            if (item.getName().equals(name)) {
+                return item.getDescription();
+            }
+        }
+        return "";
+    }
+
+    // Adds a thing to the glossary the first time you look closer at it.
+    private void addToGlossary(String name) {
+        if (!glossary.contains(name)) {
+            glossary.add(name);
+        }
+    }
+
     public boolean isCanvasSpotPainted(int spot) {
         return canvasPainted[spot];
     }
@@ -454,9 +485,17 @@ public class House {
 
     // ---------- Actions ----------
 
-    // Looks at an object in this room or an item you carry. Never changes the game,
-    // except the first look at the Family painting (D32).
+    // Looks at an object in this room or an item you carry (the "Look closer" button) and adds it to the
+    // glossary. Never changes the puzzles, except the first look at the Family painting (D32).
     public String inspect(String name) {
+        String result = lookCloser(name);
+        if (!result.equals("No result")) {
+            addToGlossary(name);
+        }
+        return result;
+    }
+
+    private String lookCloser(String name) {
         RoomObject object = getCurrentRoom().findObject(name);
         if (object != null && name.equals("Family painting")) {
             return inspectFamilyPainting(object);
@@ -1068,6 +1107,9 @@ public class House {
         for (String clue : foundClues) {
             lines.add("CLUE|" + clue);
         }
+        for (String name : glossary) {
+            lines.add("SEEN|" + name);
+        }
         for (Objective objective : objectives) {
             lines.add("OBJ|" + objective.getId() + "|" + objective.isRevealed() + "|" + objective.isDone());
         }
@@ -1132,6 +1174,8 @@ public class House {
             setFlag(parts[1], parts[2].equals("true"));
         } else if (kind.equals("CLUE")) {
             foundClues.add(parts[1]);
+        } else if (kind.equals("SEEN")) {
+            addToGlossary(parts[1]);
         } else if (kind.equals("OBJ")) {
             applyObjectiveLine(parts);
         } else if (kind.equals("DIFF")) {

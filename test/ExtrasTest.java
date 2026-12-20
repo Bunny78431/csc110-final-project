@@ -97,6 +97,22 @@ public class ExtrasTest {
     }
 
     @Test
+    void lookingCloserAddsEachThingToTheGlossaryOnceAndItIsSaved() {
+        House house = new House();
+        assertEquals(0, house.getGlossary().size());
+        String bookshelf = house.getCurrentRoom().getObjects().get(0).getName();
+        house.inspect(bookshelf);
+        house.inspect(bookshelf);
+        house.inspect("Nothing by that name");
+        assertEquals(1, house.getGlossary().size());
+        assertEquals(bookshelf, house.getGlossary().get(0));
+        assertFalse(house.glossaryTextFor(bookshelf).equals(""));
+        House copy = new House();
+        copy.applySaveLines(house.toSaveLines());
+        assertEquals(1, copy.getGlossary().size());
+    }
+
+    @Test
     void difficultyStatsAndSecretSurviveSaveAndLoad() {
         House house = houseWithFamilyPainting();
         house.useItemOn("Neon Ink and Brush", "Family painting");
