@@ -132,7 +132,7 @@ public class House {
         library.setDoorStatus(Room.OPEN);
         library.addObject(new RoomObject("Bookshelves", "Tall wooden shelves with engravings along the sides. The books seem loved, yet forgotten.", false));
         library.addObject(new RoomObject("Books", "Covered in dust, they have worn spines with crease lines from repetitive use.", false));
-        library.addObject(new RoomObject("Knick knacks", "Little ceramic pieces. A small constellation, another of a cat missing an ear.", false));
+        library.addObject(new RoomObject("Knick knacks", "Little keepsakes. A small silver constellation, and a ceramic cat missing an ear.", false));
         library.addObject(new RoomObject("Safe", "A big, heavy safe with a keypad and books stacked on top. A lace cloth is draped over it, failing to conceal it.", false));
         library.addObject(new RoomObject("Pink curtains", "Silky pink curtains. They look like something from a memory.", false));
         rooms.add(library);
