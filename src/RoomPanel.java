@@ -18,6 +18,8 @@ public class RoomPanel extends JPanel {
     // The action buttons. "Look closer" calls House.inspect().
     private static final String LOOK_CLOSER = "Look closer";
     private static final String USE = "Use";
+    private static final String GO_TO_PUZZLE = "Go to Room Puzzle";
+    private static final String STAY = "Stay";
 
     private GameWindow window;
     private RoomScene scene;
@@ -134,7 +136,7 @@ public class RoomPanel extends JPanel {
     }
 
     // A click in the picture. Items are picked up and doors are used right away;
-    // room objects get the bubble menu.
+    // room objects and puzzles get a bubble menu.
     public void sceneClicked(Hotspot spot, Component source, int x, int y) {
         House house = window.getHouse();
         String kind = spot.getKind();
@@ -150,8 +152,7 @@ public class RoomPanel extends JPanel {
                 window.showResult(house.moveTo(number));
             }
         } else if (kind.equals(Hotspot.PUZZLE)) {
-            window.playSound(House.SOUND_TICK);
-            tabs.setSelectedIndex(PUZZLE_TAB);
+            showPuzzleChoice(spot.getName(), source, x, y);
         } else {
             showObjectMenu(house, spot.getName(), source, x, y);
         }
@@ -171,10 +172,23 @@ public class RoomPanel extends JPanel {
         new ObjectMenu(this, name, labels, actions).show(source, x, y);
     }
 
+    // A puzzle in the picture asks first: open the Room Puzzle tab, or stay and keep looking around.
+    private void showPuzzleChoice(String name, Component source, int x, int y) {
+        ArrayList<String> actions = new ArrayList<String>();
+        actions.add(GO_TO_PUZZLE);
+        actions.add(STAY);
+        new ObjectMenu(this, name, actions, actions).show(source, x, y);
+    }
+
     // Runs one action button from the picture's bubble menu.
     public void doAction(String name, String action) {
         House house = window.getHouse();
-        if (action.equals(LOOK_CLOSER)) {
+        if (action.equals(GO_TO_PUZZLE)) {
+            window.playSound(House.SOUND_TICK);
+            tabs.setSelectedIndex(PUZZLE_TAB);
+        } else if (action.equals(STAY)) {
+            window.playSound(House.SOUND_TICK);
+        } else if (action.equals(LOOK_CLOSER)) {
             window.showResult(house.inspect(name));
         } else if (action.equals(USE)) {
             window.showResult(house.useItemOn(window.getHeldItem(), name));

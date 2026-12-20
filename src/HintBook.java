@@ -21,9 +21,9 @@ public class HintBook {
     public static String[] hintsFor(String step) {
         if (step.equals(WORDLE)) {
             return new String[] {
-                "The Room Puzzle tab has a 3-letter word to find. Green letters are in the right spot, yellow ones are in the word but somewhere else.",
-                "Think about what this house is full of: locks and doors.",
-                "The word is KEY." };
+                "The Room Puzzle tab has a 6-letter word to find. Green letters are in the right spot, yellow ones are in the word but somewhere else.",
+                "This house is hiding things. What do you want it to do with its secrets?",
+                "The word is REVEAL." };
         }
         if (step.equals(MASTER_KEY)) {
             return new String[] {

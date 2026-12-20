@@ -12,8 +12,8 @@ INV|Photo Piece 1
 INV|Photo Piece 2
 INV|Photo Piece 3
 INV|Photo Piece 4
-GUESS|cat
-GUESS|key
+GUESS|bishop
+GUESS|reveal
 CANVAS|true|true|true
 SHAPE|Circle
 SHAPE|Square

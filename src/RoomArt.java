@@ -246,25 +246,30 @@ public class RoomArt {
         g.fillOval(447, 120, 3, 3);
     }
 
-    // The letter board shows the last Wordle guess in its colors, or KEY in green once solved.
+    // The letter board shows the last Wordle guess in its colors, or REVEAL in green once solved.
+    // It's drawn inside its clickable box, so moving the box moves the board.
     private static void drawWordBoard(Graphics2D g, House house) {
-        frame(g, 350, 186, 130, 94, WOOD, WOOD_DARK);
+        Rectangle box = BOXES.get("1:" + WORD_PUZZLE);
+        frame(g, box.x, box.y, box.width, box.height, WOOD, WOOD_DARK);
         g.setColor(new Color(40, 34, 32));
-        g.fillRect(360, 196, 110, 74);
+        g.fillRect(box.x + 8, box.y + 8, box.width - 16, box.height - 16);
         WordPuzzle puzzle = house.getWordPuzzle();
-        String word = "???";
-        String colors = "   ";
+        String word = "??????";
+        String colors = "      ";
         if (puzzle.getGuesses().size() > 0) {
             word = puzzle.getGuesses().get(puzzle.getGuesses().size() - 1);
             colors = puzzle.colorLetters(word);
         }
-        g.setFont(new Font("SansSerif", Font.BOLD, 20));
-        for (int i = 0; i < 3; i++) {
-            int x = 368 + i * 33;
+        int gap = 3;
+        int tile = (box.width - 20 - gap * (WordPuzzle.LENGTH - 1)) / WordPuzzle.LENGTH;
+        int top = box.y + box.height / 2 - tile * 6 / 10;
+        g.setFont(new Font("SansSerif", Font.BOLD, tile * 3 / 4));
+        for (int i = 0; i < WordPuzzle.LENGTH; i++) {
+            int x = box.x + 10 + i * (tile + gap);
             g.setColor(tileColor(colors.charAt(i)));
-            g.fillRoundRect(x, 214, 28, 34, 5, 5);
+            g.fillRoundRect(x, top, tile, tile * 6 / 5, 4, 4);
             g.setColor(Color.WHITE);
-            centerText(g, ("" + word.charAt(i)).toUpperCase(), x + 14, 238);
+            centerText(g, ("" + word.charAt(i)).toUpperCase(), x + tile / 2, top + tile * 9 / 10);
         }
     }
 

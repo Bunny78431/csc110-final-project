@@ -1140,6 +1140,10 @@ public class House {
             // BEYOND CSC110: split takes a "regular expression", where | has a special meaning, so "\\|" means a plain |.
             applySaveLine(line.split("\\|"));
         }
+        // A save from before the word puzzle became REVEAL: it was solved, so it stays solved.
+        if (findObjective(1).isDone() && !wordPuzzle.isSolved()) {
+            wordPuzzle.addSavedGuess(WordPuzzle.ANSWER);
+        }
         if (findObjective(5).isDone()) {
             hangDarkThing();
         }

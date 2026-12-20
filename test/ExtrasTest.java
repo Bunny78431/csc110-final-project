@@ -46,7 +46,7 @@ public class ExtrasTest {
         assertNotEquals(first, second);
         assertEquals(second, third);            // stuck at Normal's limit of 2
         assertEquals(2, house.getHintsUsed());
-        assertFalse(third.contains("KEY"));
+        assertFalse(third.contains("REVEAL"));
     }
 
     @Test
@@ -54,7 +54,7 @@ public class ExtrasTest {
         House easy = new House(House.EASY);
         easy.getHint();
         easy.getHint();
-        assertTrue(easy.getHint().contains("KEY"));
+        assertTrue(easy.getHint().contains("REVEAL"));
 
         House hard = new House(House.HARD);
         hard.getHint();
@@ -64,7 +64,7 @@ public class ExtrasTest {
     @Test
     void hintsFollowTheGameNotTheObjectives() {
         House house = new House();
-        house.guessWord("key");                 // solved, but the Master Key is still on the wall
+        house.guessWord("reveal");                 // solved, but the Master Key is still on the wall
         assertEquals(HintBook.MASTER_KEY, house.getHintStep());
         house.pickUp("Master Key");
         assertEquals(HintBook.DOOR, house.getHintStep());
@@ -73,8 +73,8 @@ public class ExtrasTest {
     @Test
     void hardModeClearsTheWordleAfterSixWrongGuesses() {
         House house = new House(House.HARD);
-        // Every word keeps the green "e" and uses new letters, so none is blocked by an earlier gray.
-        String[] wrong = {"bed", "hem", "wet", "leg", "sea", "pen"};
+        // "leaver" uses only letters that are in REVEAL, so it never gets blocked by an earlier gray.
+        String[] wrong = {"leaver", "leaver", "leaver", "leaver", "leaver", "leaver"};
         String last = "";
         for (String guess : wrong) {
             last = house.guessWord(guess);

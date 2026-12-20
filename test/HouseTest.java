@@ -327,8 +327,8 @@ public class HouseTest {
     @Test
     void saveKeepsAGameStoppedInTheMiddleOfRoomThree() {
         House house = new House();
-        house.guessWord("cat");
-        house.guessWord("key");
+        house.guessWord("bishop");
+        house.guessWord("reveal");
         house.pickUp("Master Key");
         house.unlockDoor(2);
         house.moveTo(2);
