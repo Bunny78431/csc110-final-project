@@ -49,11 +49,10 @@ public class HouseTest {
     }
 
     @Test
-    void neonInkOnWomansPaintingRevealsDoorThreeAndClue() {
+    void neonInkOnWomansPaintingRevealsDoorThree() {
         House house = houseInGalleryWithInk();
         house.useItemOn("Neon Ink and Brush", "Woman's painting");
         assertEquals(Room.LOCKED, house.getRoom(3).getDoorStatus());
-        assertTrue(house.getFoundClues().contains("1989: glowing in neon ink across the woman's painting"));
         assertTrue(house.findObjective(2).isDone());
     }
 
@@ -63,7 +62,6 @@ public class HouseTest {
         house.useItemOn("Neon Ink and Brush", "Woman's painting");
         String second = house.useItemOn("Neon Ink and Brush", "Woman's painting");
         assertEquals("Completed", second);
-        assertEquals(1, house.getFoundClues().size());
     }
 
     @Test
@@ -172,11 +170,9 @@ public class HouseTest {
         for (int i = 0; i < 3; i++) {
             house.useItemOn("Green Paint", "Canvas");
         }
-        int cluesBefore = house.getFoundClues().size();
         assertEquals("Completed", house.useItemOn("Green Paint", "Canvas"));
         assertEquals("Completed", house.mixColors("Yellow", "Black"));
         assertEquals(3, house.getPaintedSpotCount());
-        assertEquals(cluesBefore, house.getFoundClues().size());
     }
 
     @Test
@@ -305,14 +301,11 @@ public class HouseTest {
         House house = houseWithAllPhotoPieces();
         house.moveTo(5);
         house.flipLightSwitch();
-        int cluesBefore = house.getFoundClues().size();
 
         house.inspect("Family painting");
         house.inspect("Family painting");
         assertNotNull(house.getRoom(5).findItem("Heart Key"));
         assertEquals(1, house.getRoom(5).getItems().size());    // only one Heart Key
-        assertEquals(cluesBefore + 1, house.getFoundClues().size());
-        assertTrue(house.getFoundClues().contains("May 10th, 1989: the date on the family painting"));
     }
 
     // ---------- Saving (round trip: save lines -> a fresh House -> compare) ----------
@@ -354,7 +347,6 @@ public class HouseTest {
         assertTrue(loaded.findObjective(2).isDone());
         assertTrue(loaded.findObjective(3).isRevealed());
         assertFalse(loaded.findObjective(3).isDone());
-        assertEquals(house.getFoundClues(), loaded.getFoundClues());
         assertEquals(house.toSaveLines(), loaded.toSaveLines());
     }
 

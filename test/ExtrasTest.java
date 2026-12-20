@@ -109,19 +109,23 @@ public class ExtrasTest {
     }
 
     @Test
-    void lookingCloserAddsEachThingToTheGlossaryOnceAndItIsSaved() {
+    void roomItemsListsEverythingInTheRoomIncludingNewItems() {
         House house = new House();
-        assertEquals(0, house.getGlossary().size());
-        String bookshelf = house.getCurrentRoom().getObjects().get(0).getName();
-        house.inspect(bookshelf);
-        house.inspect(bookshelf);
-        house.inspect("Nothing by that name");
-        assertEquals(1, house.getGlossary().size());
-        assertEquals(bookshelf, house.getGlossary().get(0));
-        assertFalse(house.glossaryTextFor(bookshelf).equals(""));
-        House copy = new House();
-        copy.applySaveLines(house.toSaveLines());
-        assertEquals(1, copy.getGlossary().size());
+        assertEquals(5, house.getRoomThingNames().size());
+        house.guessWord("reveal");                 // the Master Key appears in the Library
+        assertTrue(house.getRoomThingNames().contains("Master Key"));
+    }
+
+    @Test
+    void hintsTabShowsHintsSoFarAndClearsOnTheNextStep() {
+        House house = new House(House.EASY);
+        assertEquals(0, house.getHintsSoFar().size());
+        house.getHint();
+        house.getHint();
+        assertEquals(2, house.getHintsSoFar().size());
+        assertTrue(house.getHintsSoFar().get(1).contains("R and V"));
+        house.guessWord("reveal");                 // on to the next step: picking up the Master Key
+        assertEquals(0, house.getHintsSoFar().size());
     }
 
     @Test

@@ -22,7 +22,7 @@ public class HintBook {
         if (step.equals(WORDLE)) {
             return new String[] {
                 "The Room Puzzle tab has a 6-letter word to find. Green letters are in the right spot, yellow ones are in the word but somewhere else.",
-                "This house is hiding things. What do you want it to do with its secrets?",
+                "The word contains R and V.",
                 "The word is REVEAL." };
         }
         if (step.equals(MASTER_KEY)) {

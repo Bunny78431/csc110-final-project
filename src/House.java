@@ -56,9 +56,6 @@ public class House {
     private ArrayList<Room> rooms;
     private ArrayList<Item> inventory;
     private ArrayList<Objective> objectives;
-    private ArrayList<String> foundClues;
-    // Names of the things you've looked closer at, in order. The Found clues tab lists them like a glossary.
-    private ArrayList<String> glossary;
     private int currentRoom;
     private String gameState;
     private boolean frontDoorLocked;
@@ -99,8 +96,6 @@ public class House {
         rooms = new ArrayList<Room>();
         inventory = new ArrayList<Item>();
         objectives = new ArrayList<Objective>();
-        foundClues = new ArrayList<String>();
-        glossary = new ArrayList<String>();
         currentRoom = 1;
         gameState = PLAYING;
         frontDoorLocked = false;
@@ -295,36 +290,30 @@ public class House {
         return shapeBoard;
     }
 
-    public ArrayList<String> getFoundClues() {
-        return foundClues;
+    // The Room Items tab: the names of everything in the current room, objects first, then items lying there.
+    public ArrayList<String> getRoomThingNames() {
+        ArrayList<String> names = new ArrayList<String>();
+        for (RoomObject object : getCurrentRoom().getObjects()) {
+            names.add(object.getName());
+        }
+        for (Item item : getCurrentRoom().getItems()) {
+            names.add(item.getName());
+        }
+        return names;
     }
 
-    public ArrayList<String> getGlossary() {
-        return glossary;
-    }
-
-    // The glossary's short note for a thing: its plain description from whichever room it's in,
-    // or from your inventory. "" if there's no such thing.
-    public String glossaryTextFor(String name) {
-        for (Room room : rooms) {
-            RoomObject object = room.findObject(name);
-            if (object != null) {
-                return object.getDescription().replace(NEXT_PAGE, " ");
-            }
+    // The Hints tab: the hints you've already asked for on the step you're on now, in order.
+    // Once you move on to a new step, the list starts empty again.
+    public ArrayList<String> getHintsSoFar() {
+        ArrayList<String> hints = new ArrayList<String>();
+        if (!hintStep.equals(getHintStep())) {
+            return hints;
         }
-        for (Item item : inventory) {
-            if (item.getName().equals(name)) {
-                return item.getDescription();
-            }
+        String[] all = HintBook.hintsFor(hintStep);
+        for (int i = 0; i < hintTier; i++) {
+            hints.add(all[i]);
         }
-        return "";
-    }
-
-    // Adds a thing to the glossary the first time you look closer at it.
-    private void addToGlossary(String name) {
-        if (!glossary.contains(name)) {
-            glossary.add(name);
-        }
+        return hints;
     }
 
     public boolean isCanvasSpotPainted(int spot) {
@@ -499,17 +488,9 @@ public class House {
 
     // ---------- Actions ----------
 
-    // Looks at an object in this room or an item you carry (the "Look closer" button) and adds it to the
-    // glossary. Never changes the puzzles, except the first look at the Family painting (D32).
+    // Looks at an object in this room or an item you carry (the "Look closer" button). Never changes the game,
+    // except the first look at the Family painting (D32).
     public String inspect(String name) {
-        String result = lookCloser(name);
-        if (!result.equals("No result")) {
-            addToGlossary(name);
-        }
-        return result;
-    }
-
-    private String lookCloser(String name) {
         RoomObject object = getCurrentRoom().findObject(name);
         if (object != null && name.equals("Family painting")) {
             return inspectFamilyPainting(object);
@@ -647,7 +628,6 @@ public class House {
                 return "Completed";
             }
             womanPaintingDone = true;
-            foundClues.add("1989: glowing in neon ink across the woman's painting");
             getRoom(3).setDoorStatus(Room.LOCKED);
             findObjective(2).complete();
             return "The neon ink reveals a date: 1989" + NEXT_PAGE + "A door appears!";
@@ -714,7 +694,6 @@ public class House {
         if (getPaintedSpotCount() < 3) {
             return "";
         }
-        foundClues.add("The finished canvas: the green place the family went on vacation");
         getRoom(4).setDoorStatus(Room.LOCKED);
         findObjective(3).complete();
         return "I remember this! We vacationed here growing up!" + NEXT_PAGE + "A door appears!";
@@ -827,7 +806,6 @@ public class House {
         }
         paintingInspected = true;
         getRoom(5).addItem(makeItem("Heart Key"));
-        foundClues.add("May 10th, 1989: the date on the family painting");
         return painting.getDescription() + NEXT_PAGE + "A little heart-shaped key hangs from the frame.";
     }
 
@@ -842,7 +820,6 @@ public class House {
         familyInked = true;
         getRoom(5).addItem(makeItem("Silver Key"));
         findObjective(7).reveal();
-        foundClues.add("Tiny glowing handprints around the dog on the family painting");
         return "The neon ink glows across the painting. Tiny handprints appear all around the dog."
                 + NEXT_PAGE + "Something was taped behind the frame. A little silver key drops to the floor.";
     }
@@ -1118,12 +1095,6 @@ public class House {
             }
         }
         addFlagLines(lines);
-        for (String clue : foundClues) {
-            lines.add("CLUE|" + clue);
-        }
-        for (String name : glossary) {
-            lines.add("SEEN|" + name);
-        }
         for (Objective objective : objectives) {
             lines.add("OBJ|" + objective.getId() + "|" + objective.isRevealed() + "|" + objective.isDone());
         }
@@ -1190,10 +1161,6 @@ public class House {
             shapeBoard.placeShape(parts[1], parts[1]);
         } else if (kind.equals("FLAG")) {
             setFlag(parts[1], parts[2].equals("true"));
-        } else if (kind.equals("CLUE")) {
-            foundClues.add(parts[1]);
-        } else if (kind.equals("SEEN")) {
-            addToGlossary(parts[1]);
         } else if (kind.equals("OBJ")) {
             applyObjectiveLine(parts);
         } else if (kind.equals("DIFF")) {

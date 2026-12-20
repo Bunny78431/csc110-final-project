@@ -29,8 +29,6 @@ FLAG|cabinetSearched|true
 FLAG|dollhouseSearched|true
 FLAG|lightOn|false
 FLAG|paintingInspected|false
-CLUE|1989: glowing in neon ink across the woman's painting
-CLUE|The finished canvas: the green place the family went on vacation
 OBJ|1|true|true
 OBJ|2|true|true
 OBJ|3|true|true

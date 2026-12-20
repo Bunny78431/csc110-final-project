@@ -1,4 +1,4 @@
-// The strip above the Navigation map: the difficulty ("Easy Mode") on the left, then the Hint button
+// The strip above the Navigation map: the difficulty ("Easy Mode") on the left, then How to play
 // and the Music / Sound switches. Play time is still counted for the stats screen, just not shown here.
 import java.awt.BorderLayout;
 import java.awt.Color;
@@ -12,7 +12,6 @@ import javax.swing.JPanel;
 public class GameBar extends JPanel {
     private GameWindow window;
     private JLabel statusLabel;
-    private JButton hintButton;
     private JButton musicButton;
     private JButton soundButton;
 
@@ -26,25 +25,24 @@ public class GameBar extends JPanel {
         statusLabel.setForeground(Theme.ROSE_DEEP);
         add(statusLabel, BorderLayout.CENTER);
 
-        hintButton = new JButton("Hint");
-        hintButton.setBackground(Theme.GOLD);
-        hintButton.addActionListener(e -> window.showResult(window.getHouse().getHint()));
+        JButton howToPlayButton = new JButton("How to play");
+        howToPlayButton.setBackground(Theme.GOLD);
+        howToPlayButton.addActionListener(e -> window.showHowToPlay());
         musicButton = new JButton();
         musicButton.addActionListener(e -> window.toggleMusic());
         soundButton = new JButton();
         soundButton.addActionListener(e -> window.toggleSound());
 
         JPanel buttons = new JPanel(new FlowLayout(FlowLayout.RIGHT, 6, 0));
-        buttons.add(hintButton);
+        buttons.add(howToPlayButton);
         buttons.add(musicButton);
         buttons.add(soundButton);
         add(buttons, BorderLayout.EAST);
     }
 
-    // e.g. "Normal Mode", and greys out Hint on Hard (no hints there).
+    // e.g. "Normal Mode", and the Music / Sound switches.
     public void refresh(House house, boolean musicOn, boolean soundOn) {
         statusLabel.setText(house.getDifficulty() + " Mode");
-        hintButton.setEnabled(house.getHintLimit() > 0);
         musicButton.setText(onOff("♪ Music", musicOn));
         soundButton.setText(onOff("Sound", soundOn));
         musicButton.setForeground(colorFor(musicOn));

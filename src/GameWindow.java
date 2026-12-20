@@ -26,6 +26,12 @@ public class GameWindow extends JFrame {
             + "She passed from a quick-acting cancer after her daughter's 4th birthday.\n\n"
             + "Every room in the house held a memory she had left behind for her.\n\n"
             + "She was always in her daughter's heart. She just had to remember.";
+    // The How to play pop-up, one page per idea. (Draft text: Bekah may rewrite it.)
+    private static final String HOW_TO_PLAY = "Your goal is to escape the house."
+            + House.NEXT_PAGE + "Click things in the room to look closer at them or use what you're holding. "
+            + "Click items to pick them up."
+            + House.NEXT_PAGE + "Solve each room's puzzle to open the next door and make your way through the house."
+            + House.NEXT_PAGE + "Use your tabs to help you: Objectives, Room Items, Inventory and Hints.";
 
     // What a click on the story screen does next: go to the game, show the stats, or go back to the start screen.
     private static final String NEXT_GAME = "game";
@@ -134,6 +140,12 @@ public class GameWindow extends JFrame {
 
     public void playSound(String name) {
         sound.play(name);
+    }
+
+    // The How to play button: the rules in a pop-up. It isn't a move, so it skips showResult.
+    public void showHowToPlay() {
+        playSound(House.SOUND_TICK);
+        new MessageDialog(this, HOW_TO_PLAY).setVisible(true);
     }
 
     public void toggleMusic() {

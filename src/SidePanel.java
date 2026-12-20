@@ -1,6 +1,6 @@
-// The right side under the map: three tabs. Objectives (with the All / Solved / Unsolved filter),
-// Found clues (big clues plus a glossary of what you've looked at), and Inventory, where you pick
-// the item you're holding (or eat it).
+// The right side under the map: four tabs. Objectives (with the All / Solved / Unsolved filter),
+// Room Items (the names of everything in this room), Inventory, where you pick the item you're
+// holding (or eat it), and Hints, with a "Get a hint" button and the hints you've had so far.
 import java.awt.BorderLayout;
 import java.awt.Color;
 import java.awt.Font;
@@ -14,26 +14,29 @@ import javax.swing.JPanel;
 import javax.swing.JScrollPane;
 import javax.swing.JTabbedPane;
 
-// BEYOND CSC110: "extends JPanel" makes SidePanel a kind of panel (inheritance).
 public class SidePanel extends JPanel {
     // Gold behind the objective you're working on now.
     private static final Color CURRENT_BOX = Theme.GOLD;
+    // How far one notch of the mouse wheel scrolls a tab (Swing's default is a slow 1 pixel).
+    private static final int SCROLL_SPEED = 18;
 
     private GameWindow window;
     private JComboBox<String> filterBox;
     private JPanel objectivesList;
-    private JPanel cluesList;
+    private JPanel roomItemsList;
     private JLabel holdingLabel;
     private JPanel inventoryList;
+    private JButton hintButton;
+    private JPanel hintsList;
 
     public SidePanel(GameWindow window) {
         this.window = window;
         setLayout(new BorderLayout());
-        // BEYOND CSC110: JTabbedPane shows one tab at a time and remembers which one is open.
         JTabbedPane tabs = new JTabbedPane();
         tabs.addTab("Objectives", buildObjectivesTab());
-        tabs.addTab("Found clues", buildCluesTab());
+        tabs.addTab("Room Items", buildRoomItemsTab());
         tabs.addTab("Inventory", buildInventoryTab());
+        tabs.addTab("Hints", buildHintsTab());
         TabStyle.highlightOpenTab(tabs);
         add(tabs, BorderLayout.CENTER);
     }
@@ -43,7 +46,6 @@ public class SidePanel extends JPanel {
         filterBox.addItem(House.ALL);
         filterBox.addItem(House.SOLVED);
         filterBox.addItem(House.UNSOLVED);
-        // BEYOND CSC110: a lambda that runs when the player picks a different filter.
         filterBox.addActionListener(e -> showObjectives(window.getHouse()));
 
         JPanel filterRow = new JPanel(new BorderLayout());
@@ -52,11 +54,9 @@ public class SidePanel extends JPanel {
         return buildTab(filterRow, objectivesList);
     }
 
-    private JPanel buildCluesTab() {
-        cluesList = new JPanel();
-        // BEYOND CSC110: BoxLayout stacks the entries top to bottom, each only as tall as its text.
-        cluesList.setLayout(new BoxLayout(cluesList, BoxLayout.Y_AXIS));
-        return buildTab(null, cluesList);
+    private JPanel buildRoomItemsTab() {
+        roomItemsList = new JPanel(new GridLayout(0, 1, 0, 4));
+        return buildTab(null, roomItemsList);
     }
 
     private JPanel buildInventoryTab() {
@@ -71,6 +71,18 @@ public class SidePanel extends JPanel {
         return buildTab(holdingRow, inventoryList);
     }
 
+    private JPanel buildHintsTab() {
+        hintButton = new JButton("Get a hint");
+        hintButton.setBackground(Theme.GOLD);
+        hintButton.addActionListener(e -> window.showResult(window.getHouse().getHint()));
+        JPanel buttonRow = new JPanel(new BorderLayout());
+        buttonRow.add(hintButton, BorderLayout.CENTER);
+        hintsList = new JPanel();
+        // BoxLayout stacks the hints top to bottom, each only as tall as its text.
+        hintsList.setLayout(new BoxLayout(hintsList, BoxLayout.Y_AXIS));
+        return buildTab(buttonRow, hintsList);
+    }
+
     // Every tab has the same shape: a row on top (or null for none), then a list that scrolls if it gets long.
     private JPanel buildTab(JPanel topRow, JPanel list) {
         JPanel listHolder = new JPanel(new BorderLayout());
@@ -81,15 +93,18 @@ public class SidePanel extends JPanel {
             topRow.setBorder(BorderFactory.createEmptyBorder(6, 6, 2, 6));
             tab.add(topRow, BorderLayout.NORTH);
         }
-        tab.add(new JScrollPane(listHolder), BorderLayout.CENTER);
+        JScrollPane scroller = new JScrollPane(listHolder);
+        scroller.getVerticalScrollBar().setUnitIncrement(SCROLL_SPEED);
+        tab.add(scroller, BorderLayout.CENTER);
         return tab;
     }
 
-    // Redraws all three tabs from the House.
+    // Redraws all four tabs from the House.
     public void refresh(House house) {
         showObjectives(house);
-        showClues(house);
+        showRoomItems(house);
         showInventory(house);
+        showHints(house);
         revalidate();
         repaint();
     }
@@ -124,26 +139,13 @@ public class SidePanel extends JPanel {
         objectivesList.repaint();
     }
 
-    // Big clues first, then a glossary of every thing you've looked closer at: its name in bold,
-    // its note underneath.
-    private void showClues(House house) {
-        cluesList.removeAll();
-        for (String clue : house.getFoundClues()) {
-            cluesList.add(wrapped("<b>★</b> " + clue));
+    private void showRoomItems(House house) {
+        roomItemsList.removeAll();
+        for (String name : house.getRoomThingNames()) {
+            JLabel line = new JLabel("• " + name);
+            line.setBorder(BorderFactory.createEmptyBorder(2, 6, 2, 6));
+            roomItemsList.add(line);
         }
-        for (String name : house.getGlossary()) {
-            cluesList.add(wrapped("<b>" + name + "</b><br>" + house.glossaryTextFor(name)));
-        }
-        if (cluesList.getComponentCount() == 0) {
-            cluesList.add(new JLabel("Nothing yet. Click things in the room and choose Look closer."));
-        }
-    }
-
-    // A label whose text wraps to the tab's width. Swing labels understand a little HTML.
-    private JLabel wrapped(String html) {
-        JLabel label = new JLabel("<html><div style='width:230px'>" + html + "</div></html>");
-        label.setBorder(BorderFactory.createEmptyBorder(3, 4, 5, 4));
-        return label;
     }
 
     // One row per item: its name, then Hold (make it the held item) and Look closer (read its description).
@@ -180,5 +182,26 @@ public class SidePanel extends JPanel {
         row.add(name, BorderLayout.CENTER);
         row.add(buttons, BorderLayout.EAST);
         return row;
+    }
+
+    // The hints you've had for what you're doing now, numbered. Hard mode has none.
+    private void showHints(House house) {
+        hintsList.removeAll();
+        boolean hintsAllowed = house.getHintLimit() > 0;
+        hintButton.setEnabled(hintsAllowed);
+        if (!hintsAllowed) {
+            hintsList.add(new JLabel("No hints on Hard mode."));
+            return;
+        }
+        int number = 1;
+        for (String hint : house.getHintsSoFar()) {
+            JLabel line = new JLabel("<html><div style='width:230px'><b>" + number + ".</b> " + hint + "</div></html>");
+            line.setBorder(BorderFactory.createEmptyBorder(3, 4, 6, 4));
+            hintsList.add(line);
+            number++;
+        }
+        if (number == 1) {
+            hintsList.add(new JLabel("Stuck? Press Get a hint."));
+        }
     }
 }

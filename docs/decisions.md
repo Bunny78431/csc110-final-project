@@ -227,3 +227,7 @@ Newest at the bottom. Template:
 ## D47: "In this room" tab replaced by a Found clues glossary
 **Decided:** (Dec 19) The room's list tab is gone: you play by clicking the picture, and each thing opens a bubble menu (bold title, teal/pink buttons; "Inspect" is now "Look closer"). Every thing you look closer at is added once to a glossary in the Found clues tab, saved as `SEEN|name`. This lets rooms have decorations that can't be clicked (the window seat and little paintings in the Library).
 **Why:** Bekah's notes: the picture already shows what's in the room, and a list would give away which things are clickable.
+
+## D48: Room Items, Hints tab and How to play (replaces the glossary from D47)
+**Decided:** (Dec 19) The Found clues tab becomes **Room Items**: just the names of everything in the current room, listed automatically. The glossary (`SEEN|`) and the big story clues (`CLUE|`) are removed; old saves still load and skip those lines. A **Hints** tab on every mode has "Get a hint" and the hints you've had for your current step (Hard says no hints). The top bar's Hint button becomes **How to play**, which shows the rules in a pop-up.
+**Why:** Bekah's notes: listing the names is easier to scan, the big clues were dropped by choice, and the rules should always be one click away.
