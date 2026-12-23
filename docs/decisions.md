@@ -235,3 +235,12 @@ Newest at the bottom. Template:
 ## D49: Word puzzle guesses come from data/words.txt (ENABLE list)
 **Decided:** (Dec 19) The accepted guesses are the ~15,000 six-letter words of ENABLE, a free public-domain word-game dictionary, plus the earlier hand-written words. A small blocklist removes slurs and crude words. `WordPuzzle` reads `data/words.txt` once at start; if the file is missing, any 6 letters count as a word, so the puzzle still works.
 **Why:** Everyday words like RATION were being rejected, and a hand-written list would always miss some. The list is too big for a Java String constant, so it lives in a plain text file, like the save files.
+
+## D50: The safe opens with a keypad code (050889), not a Silver Key
+**Decided:** (Dec 22) Bekah's notes: there was no way to type a code into the safe, and the code should be **050889**, for May 8th, 1989. The Family painting's date changed from May 10th to **May 8th, 1989**. The Silver Key is gone. Neon ink on the Family painting still reveals the secret objective, and now the date glows as "05 08 89". The Safe's click menu has an **Enter code** button that opens a keypad pop-up (`SafeKeypadDialog`); `House.enterSafeCode` checks the code. A wrong code is a mistake. The right code works even before the ink, and it reveals and completes objective 7. Old saves that list the Silver Key skip it when loading.
+**Why:** A code typed on the keypad the safe already shows makes more sense than a hidden keyhole, and it ties the secret to the painting's date.
+
+## D51: Story dates, and the cassette plays in the TV
+**Decided:** (Dec 22) Bekah: the daughter is **4** in every painting and memory, and **25 in 2014**. So she was **born May 8th, 1989**: the safe code 050889 is her birthday, and Room 2's neon ink "1989" is the year she was born. The Woman's painting now shows Mom holding up a little **sonogram** (she's expecting her). The Family painting is her **4th birthday party, dated May 8th, 1993**. Mom looks the same in both paintings (blonde hair, blue top).
+The **Cassette tape** from the safe no longer changes the music just by being carried. Hold it and **Use** it on Room 5's TV: the lullaby plays and the screen shows music notes. Using it again stops it. The tape stays in the inventory, and "playing" is saved.
+**Why:** The ages didn't add up (a May 1989 party would be the day she was born), and a tape you play in the old TV is a nicer moment than music changing on its own.

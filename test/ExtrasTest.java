@@ -14,27 +14,55 @@ public class ExtrasTest {
     }
 
     @Test
-    void neonInkOnFamilyPaintingDropsSilverKeyAndRevealsSecretObjective() {
+    void neonInkOnFamilyPaintingShowsTheCodeAndRevealsSecretObjective() {
         House house = houseWithFamilyPainting();
         assertFalse(house.findObjective(7).isRevealed());
-        house.useItemOn("Neon Ink and Brush", "Family painting");
-        assertNotNull(house.getRoom(5).findItem("Silver Key"));
+        String reply = house.useItemOn("Neon Ink and Brush", "Family painting");
+        assertTrue(reply.contains("05 08 89"));
         assertTrue(house.findObjective(7).isRevealed());
         assertEquals("Completed", house.useItemOn("Neon Ink and Brush", "Family painting"));
     }
 
     @Test
-    void silverKeyOpensSafeOnceAndPutsKeepsakesInRoomOne() {
+    void onlyTheRightCodeOpensTheSafeOnceAndPutsKeepsakesInRoomOne() {
         House house = houseWithFamilyPainting();
-        house.useItemOn("Neon Ink and Brush", "Family painting");
-        house.pickUp("Silver Key");
+        assertEquals("The safe is in the Library.", house.enterSafeCode(House.SAFE_CODE));
         house.moveTo(1);
-        assertEquals("No result", house.useItemOn("Silver Key", "Pink curtains"));
-        house.useItemOn("Silver Key", "Safe");
+        assertEquals(House.WRONG_CODE, house.enterSafeCode("051089"));
+        assertFalse(house.isSafeOpen());
+        house.enterSafeCode("050889");
         assertTrue(house.isSafeOpen());
         assertNotNull(house.getRoom(1).findItem("Cassette tape"));
         assertTrue(house.findObjective(7).isDone());
-        assertEquals("Completed", house.useItemOn("Silver Key", "Safe"));
+        assertEquals("Completed", house.enterSafeCode("050889"));
+    }
+
+    @Test
+    void cassettePlaysOnlyInTheTvTogglesAndIsSaved() {
+        House house = houseWithFamilyPainting();
+        house.moveTo(1);
+        house.enterSafeCode(House.SAFE_CODE);
+        house.pickUp("Cassette tape");
+        house.moveTo(5);
+        assertEquals("No result", house.useItemOn("Cassette tape", "Lamp"));
+        house.useItemOn("Cassette tape", "TV");
+        assertTrue(house.isTapePlaying());
+        assertTrue(house.hasItem("Cassette tape"));
+        House copy = new House();
+        copy.applySaveLines(house.toSaveLines());
+        assertTrue(copy.isTapePlaying());
+        house.useItemOn("Cassette tape", "TV");
+        assertFalse(house.isTapePlaying());
+    }
+
+    @Test
+    void eatingPaintSavesTheDeathSoundForTheYouDiedPage() {
+        String reply = House.YUMMY + House.NEXT_PAGE + House.YOU_DIED;
+        assertEquals(House.SOUND_TICK, House.soundFor(reply));
+        assertEquals(House.SOUND_DEATH, House.soundForPage(reply, House.YOU_DIED));
+        String shot = "You have been shot on sight." + House.NEXT_PAGE + House.YOU_DIED;
+        assertEquals(House.SOUND_SHOT, House.soundFor(shot));
+        assertEquals("", House.soundForPage(shot, House.YOU_DIED));
     }
 
     @Test
@@ -107,8 +135,6 @@ public class ExtrasTest {
         assertEquals(2, house.getMoves());
         assertEquals(1, house.getMistakes());
         assertEquals(House.SOUND_MISTAKE, House.soundFor("No result"));
-        assertEquals(House.SOUND_DEATH, House.soundFor("MMMmm.. Yummy" + House.NEXT_PAGE + House.YOU_DIED));
-        assertEquals(House.SOUND_SHOT, House.soundFor("You have been shot on sight." + House.NEXT_PAGE + House.YOU_DIED));
     }
 
     @Test
@@ -119,8 +145,8 @@ public class ExtrasTest {
         String message = house.unlockDoor(2);
         assertEquals(House.SOUND_TICK, House.soundFor(message));
         String[] pages = message.split(House.NEXT_PAGE);
-        assertEquals(House.SOUND_DOOR_LOCK, House.soundForPage(pages[1]));
-        assertEquals("", House.soundForPage(pages[2]));
+        assertEquals(House.SOUND_DOOR_LOCK, House.soundForPage(message, pages[1]));
+        assertEquals("", House.soundForPage(message, pages[2]));
     }
 
     @Test

@@ -33,10 +33,9 @@ public class GameWindow extends JFrame {
             + House.NEXT_PAGE + "Solve each room's puzzle to open the next door and make your way through the house."
             + House.NEXT_PAGE + "Use your tabs to help you: Objectives, Room Items, Inventory and Hints.";
 
-    // What a click on the story screen does next: go to the game, show the stats, or go back to the start screen.
+    // What a click on the story screen does next: go to the game, or show the stats (StatsPanel).
     private static final String NEXT_GAME = "game";
     private static final String NEXT_STATS = "stats";
-    private static final String NEXT_START = "start";
 
     private House house;
     private String afterStory;
@@ -44,6 +43,7 @@ public class GameWindow extends JFrame {
     private JPanel screens;
     private StartPanel startPanel;
     private StoryPanel storyPanel;
+    private StatsPanel statsPanel;
     private RoomPanel roomPanel;
     private NavigationPanel navigationPanel;
     private SidePanel sidePanel;
@@ -61,6 +61,7 @@ public class GameWindow extends JFrame {
         sound = new SoundPlayer(Settings.load());
         startPanel = new StartPanel(this);
         storyPanel = new StoryPanel(this);
+        statsPanel = new StatsPanel(this);
         roomPanel = new RoomPanel(this);
         navigationPanel = new NavigationPanel(this);
         sidePanel = new SidePanel(this);
@@ -71,6 +72,7 @@ public class GameWindow extends JFrame {
         screens = new JPanel(cards);
         screens.add(startPanel, "start");
         screens.add(storyPanel, "story");
+        screens.add(statsPanel, "stats");
         screens.add(buildGameScreen(), "game");
         add(screens);
         toast = new Toast(getLayeredPane());
@@ -217,13 +219,17 @@ public class GameWindow extends JFrame {
 
     // Called when the player clicks a story screen (after the text has finished typing out).
     public void storyClicked() {
-        if (afterStory.equals(NEXT_START)) {
-            showStartScreen();
-        } else if (afterStory.equals(NEXT_STATS)) {
-            showStory(house.getStatsSummary(), "Click to go back to the start screen", NEXT_START);
+        if (afterStory.equals(NEXT_STATS)) {
+            statsPanel.setStats(house);
+            cards.show(screens, "stats");
         } else {
             showGame();
         }
+    }
+
+    // Called when the player clicks the stats screen.
+    public void statsClicked() {
+        showStartScreen();
     }
 
     // Every way into the game screen starts with no toast left over.
@@ -269,8 +275,8 @@ public class GameWindow extends JFrame {
         navigationPanel.refresh(house);
         sidePanel.refresh(house);
         refreshBar();
-        // The cassette from the safe swaps the music for its lullaby.
-        if (house.hasItem("Cassette tape")) {
+        // The cassette from the safe, playing in Room 5's TV, swaps the music for its lullaby.
+        if (house.isTapePlaying()) {
             sound.setTune(SoundPlayer.LULLABY);
         } else {
             sound.setTune(SoundPlayer.HOUSE_TUNE);

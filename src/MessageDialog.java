@@ -20,6 +20,7 @@ import javax.swing.JTextArea;
 
 // BEYOND CSC110: "extends JDialog" makes MessageDialog a kind of pop-up window (inheritance).
 public class MessageDialog extends JDialog {
+    private String message;
     private String[] pages;
     private int pageNumber;
     private JTextArea textArea;
@@ -30,6 +31,7 @@ public class MessageDialog extends JDialog {
         // BEYOND CSC110: "true" makes the dialog modal: the game waits until it closes.
         super(owner, "Hidden in the Colors", true);
         window = owner;
+        this.message = message;
         pages = message.split(House.NEXT_PAGE);
         pageNumber = 0;
 
@@ -115,7 +117,7 @@ public class MessageDialog extends JDialog {
         if (pageNumber < pages.length) {
             showPage();
             // Some pages have their own sound, like the deadbolt on "Front door status: Locked."
-            window.playSound(House.soundForPage(pages[pageNumber]));
+            window.playSound(House.soundForPage(message, pages[pageNumber]));
         } else {
             dispose();
         }

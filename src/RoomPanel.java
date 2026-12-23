@@ -22,6 +22,7 @@ public class RoomPanel extends JPanel {
     private static final String USE = "Use";
     private static final String GO_TO_PUZZLE = "Go to Room Puzzle";
     private static final String STAY = "Stay";
+    private static final String ENTER_CODE = "Enter code";
     // The Room Puzzle tab's background in each room (index 0 unused): a light version of that room's colors,
     // so the puzzle feels like it's in the room. Library rose, Gallery teal, Kitchen yellow, Playroom sky
     // blue, Family Room tan.
@@ -157,6 +158,9 @@ public class RoomPanel extends JPanel {
         if (name.equals("Light switch")) {
             actions.add("Flip");
         }
+        if (name.equals("Safe") && !house.isSafeOpen()) {
+            actions.add(ENTER_CODE);
+        }
         return actions;
     }
 
@@ -221,8 +225,20 @@ public class RoomPanel extends JPanel {
             window.showResult(house.search(name));
         } else if (action.equals("Flip")) {
             window.showResult(house.flipLightSwitch());
+        } else if (action.equals(ENTER_CODE)) {
+            enterSafeCode(house);
         } else {
             window.showResult(house.pickUp(name));
+        }
+    }
+
+    // The safe's keypad pop-up. Closing it without pressing Enter isn't a move.
+    private void enterSafeCode(House house) {
+        window.playSound(House.SOUND_TICK);
+        SafeKeypadDialog keypad = new SafeKeypadDialog(window);
+        keypad.setVisible(true);
+        if (!keypad.getCode().equals("")) {
+            window.showResult(house.enterSafeCode(keypad.getCode()));
         }
     }
 }

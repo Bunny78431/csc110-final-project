@@ -325,3 +325,22 @@ You'll use these in your write-up and slides. Template:
   - Renamed the bed to "Gray bed frame" once it turned gray.
 - **What I learned:** (not filled in yet)
 - **Next:** Room 5 (the Family Room), polished the same way.
+
+## Dec 22, 2026 — Room 5 polish, the safe keypad, and the story dates
+- **Goal:** Polish Room 5 (the Family Room), plus a few game-wide fixes.
+- **What I asked for:** The paint-death sound to wait for the "You Died :(" page; a visible night stand and bench in the dark,
+  a more worn couch, a moodier layout, a draped cloth, a detailed birthday painting, wall texture and a rug; a centered, bubbly
+  "Your Stats:" screen without mistakes; and a way to type a code into the safe (050889, May 8th). Then: the cassette playable
+  in the TV, a heart lamp base, a brown frame, a cuter rug, more spacing, the girl looking 4, Mom matching Room 2, no party hat
+  in Room 2, and a better ultrasound.
+- **How I steered / corrected Claude:**
+  - Redesigned the Room 5 layout myself: door, switch, a different-colored couch, then the TV and lamp together on a night
+    stand with a door, and a darker room.
+  - Caught a random box on the couch.
+  - Pointed out the safe had no way to type a code. Agreed with dropping the Silver Key.
+  - Sorted out the ages: she's 4 in every memory and 25 in 2014. I picked "born May 8th, 1989, party in 1993."
+  - Added my own idea: Mom holding a sonogram in the Gallery painting.
+  - Caught that the girl looked too old, and that Mom's hair didn't match Room 2 and covered her body.
+  - Asked to remove the Gallery party hat.
+- **What I learned:** (not filled in yet)
+- **Next:** Rewrite the draft text in `docs/new-text-drafts.md` in my own words. Play through the whole game once more.

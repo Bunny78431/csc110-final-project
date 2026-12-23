@@ -21,9 +21,14 @@ public class House {
     public static final String C_MON_MAN = "C'mon man.";
     public static final String DUDE = "Dude.";
     public static final String ALREADY_TRIED = "You've already tried that.";
+    // The safe's keypad code: the daughter's birthday, May 8th, 1989. (She turns 4 in the Family painting,
+    // dated May 8th, 1993, and is 25 in 2014.)
+    public static final String SAFE_CODE = "050889";
+    public static final String WRONG_CODE = "The keypad buzzes. Wrong code.";
     public static final String LAMP_ON = "Click! The lamp flickers on.";
     public static final String FUZZY_FEELING = "This house gives me a weird fuzzy feeling";
     public static final String YOU_DIED = "You Died :(";
+    public static final String YUMMY = "MMMmm.. Yummy";
     public static final String FRONT_DOOR_LOCKED = "Front door status: Locked.";
     private static final String[] POP_UP_LINES = { UNLOCKED, SECOND_LOCK, DONT_DO_THAT, C_MON_MAN, DUDE, LAMP_ON,
         FUZZY_FEELING };
@@ -39,7 +44,7 @@ public class House {
     private static final String[] MISTAKE_LINES = { "No result", "Nothing happened", "Nothing here.", DONT_DO_THAT,
         ":( Wrong Shape. Try Again.", "You can't eat that.", "You can't use this here", "That door isn't open.",
         "The door is locked. You need a key.", "Click. Nothing happens.", HANDS_EMPTY, OUT_OF_GUESSES,
-        "You already have Green Paint.", C_MON_MAN, DUDE, ALREADY_TRIED };
+        "You already have Green Paint.", C_MON_MAN, DUDE, ALREADY_TRIED, WRONG_CODE };
     private static final String[] MISTAKE_STARTS = { "Your guess must be", "You already know" };
 
     // Difficulty, picked on the start screen. It changes hints, the Wordle and how the room pictures show things.
@@ -85,9 +90,13 @@ public class House {
     private boolean lightOn;
     // True after the first look at the Family painting (that look shows the Heart Key).
     private boolean paintingInspected;
-    // The easter egg: neon ink on the Family painting drops the Silver Key, which opens Room 1's safe.
+    // The easter egg: neon ink on the Family painting shows the code to Room 1's safe.
     private boolean familyInked;
+    // Old saves may list the Silver Key, which the safe's keypad replaced (Dec 22). Loading skips it.
+    private static final String OLD_SILVER_KEY = "Silver Key";
     private boolean safeOpen;
+    // True while the cassette from the safe plays in Room 5's TV (the music becomes its lullaby).
+    private boolean tapePlaying;
     private String difficulty;
     // Hints: the step the last hint was for, and how many hints for that step you've seen.
     private String hintStep;
@@ -124,6 +133,7 @@ public class House {
         paintingInspected = false;
         familyInked = false;
         safeOpen = false;
+        tapePlaying = false;
         setDifficulty(difficulty);
         hintStep = "";
         hintTier = 0;
@@ -146,7 +156,7 @@ public class House {
         rooms.add(library);
 
         Room gallery = new Room(2, "The Gallery", "A tall room, covered in handmade paintings. One shelf hangs on the wall.");
-        gallery.addObject(new RoomObject("Woman's painting", "A blonde woman wearing a birthday hat. She's smiling at you.", true));
+        gallery.addObject(new RoomObject("Woman's painting", "A blonde woman. She's smiling at you. She holds up a tiny sonogram picture.", true));
         gallery.addObject(new RoomObject("Child's drawing", "Three stick figures and a dog, drawn in crayon by a little kid.", true));
         gallery.addObject(new RoomObject("Ferris wheel painting", "A ferris wheel at sunset. The lights have a nostalgic hue to them.", true));
         gallery.addObject(new RoomObject("Christmas tree painting", "A Christmas tree with a ton of ornaments. Everything sits slightly uneven.", true));
@@ -173,7 +183,7 @@ public class House {
 
         Room familiar = new Room(5, "The Family Room", "A very familiar room. You see a worn couch, a TV, and a night stand with a pretty lamp. It emits a dim glow.");
         familiar.addObject(new RoomObject("Worn couch", "The cushions sag in exactly the right places.", false));
-        familiar.addObject(new RoomObject("TV", "An old TV that sits on a small table.", false));
+        familiar.addObject(new RoomObject("TV", "An old TV that sits on the night stand, next to the lamp.", false));
         familiar.addObject(new RoomObject("Lamp", "The lamp shade is lined with lace and a soft white fabric. The light has almost burned out.", false));
         familiar.addObject(new RoomObject("Light switch", "A light switch on the wall.", false));
         rooms.add(familiar);
@@ -225,9 +235,12 @@ public class House {
     }
 
     // A sound for one later page of a pop-up, played when the player clicks to it. "" = no sound.
-    public static String soundForPage(String page) {
+    public static String soundForPage(String message, String page) {
         if (page.trim().equals(FRONT_DOOR_LOCKED)) {
             return SOUND_DOOR_LOCK;
+        }
+        if (page.trim().equals(YOU_DIED) && message.startsWith(YUMMY)) {
+            return SOUND_DEATH;
         }
         return "";
     }
@@ -236,6 +249,10 @@ public class House {
     public static String soundFor(String message) {
         if (message.contains("shot on sight")) {
             return SOUND_SHOT;
+        }
+        // Eating the paint just ticks; its "You Died :(" page plays the death sound (see soundForPage).
+        if (message.startsWith(YUMMY)) {
+            return SOUND_TICK;
         }
         if (message.contains(YOU_DIED)) {
             return SOUND_DEATH;
@@ -362,6 +379,10 @@ public class House {
 
     public boolean isFamilyInked() {
         return familyInked;
+    }
+
+    public boolean isTapePlaying() {
+        return tapePlaying;
     }
 
     public boolean isSafeOpen() {
@@ -632,10 +653,22 @@ public class House {
         if (itemName.equals("Green Paint")) {
             return useGreenPaint(target);
         }
-        if (itemName.equals("Silver Key")) {
-            return useSilverKey(target);
+        if (itemName.equals("Cassette tape")) {
+            return useCassette(target);
         }
         return "No result";
+    }
+
+    // The cassette plays in Room 5's old TV. Using it again stops it. The tape stays in your inventory. (Draft text.)
+    private String useCassette(String target) {
+        if (!target.equals("TV")) {
+            return "No result";
+        }
+        tapePlaying = !tapePlaying;
+        if (tapePlaying) {
+            return "You slide the tape into the slot under the screen. The static fades, and a soft lullaby begins to play.";
+        }
+        return "Click. You press stop, and the tape pops back out.";
     }
 
     // Room 2 puzzle. Only the woman's painting hides something, and only the first time.
@@ -765,7 +798,7 @@ public class House {
             return "You can't eat that.";
         }
         gameState = POISONED;
-        return "MMMmm.. Yummy" + NEXT_PAGE + YOU_DIED;
+        return YUMMY + NEXT_PAGE + YOU_DIED;
     }
 
     // Room 5 puzzle: the Search button. Four spots hide a photo piece, each found only once.
@@ -847,34 +880,38 @@ public class House {
 
     // ---------- The easter egg (game details, Part 6) ----------
 
-    // Neon ink on the Family painting: handprints glow, and a Silver Key drops from behind the frame.
+    // Neon ink on the Family painting: handprints glow, and the date glows as a six-digit code.
     // The secret objective appears. (Draft text.)
     private String inkFamilyPainting() {
         if (familyInked) {
             return "Completed";
         }
         familyInked = true;
-        getRoom(5).addItem(makeItem("Silver Key"));
         findObjective(7).reveal();
         return "The neon ink glows across the painting. Tiny handprints appear all around the dog."
-                + NEXT_PAGE + "Something was taped behind the frame. A little silver key drops to the floor.";
+                + NEXT_PAGE + "Under the date, glowing numbers appear: 05 08 89. It looks like a code.";
     }
 
-    // The Silver Key opens Room 1's safe, once. Inside: three keepsakes to pick up. (Draft text.)
-    private String useSilverKey(String target) {
-        if (!target.equals("Safe")) {
-            return "No result";
+    // The safe's keypad in Room 1 (its "Enter code" button). Guessing the code early works too.
+    // Inside: three keepsakes to pick up. (Draft text.)
+    public String enterSafeCode(String code) {
+        if (currentRoom != 1) {
+            return "The safe is in the Library.";
         }
         if (safeOpen) {
             return "Completed";
+        }
+        if (!code.equals(SAFE_CODE)) {
+            return WRONG_CODE;
         }
         safeOpen = true;
         Room library = getRoom(1);
         library.addItem(makeItem("Birthday card"));
         library.addItem(makeItem("Cassette tape"));
         library.addItem(makeItem("Letter from Mom"));
+        findObjective(7).reveal();
         findObjective(7).complete();
-        return "The silver key slides into a tiny keyhole under the keypad. Click!"
+        return "Beep beep beep. Click! The safe door swings open."
                 + NEXT_PAGE + "Inside the safe: a birthday card, a cassette tape, and a folded letter.";
     }
 
@@ -924,7 +961,7 @@ public class House {
         if (!paintingInspected) {
             return HintBook.PAINTING;
         }
-        if (hasItem("Silver Key") && !safeOpen) {
+        if (familyInked && !safeOpen) {
             return HintBook.SAFE;
         }
         if (!hasItem("Heart Key")) {
@@ -1004,20 +1041,20 @@ public class House {
         return "" + number;
     }
 
-    // The stats screen after the ending. (Draft text.)
-    public String getStatsSummary() {
-        String secret = "Not yet. Something in this house is still hiding...";
+    // The rows of the stats screen after the ending, each "label|value". Mistakes still count toward
+    // the title (getRating), but aren't shown. (Draft text.)
+    public ArrayList<String> getStatsRows() {
+        String secret = "Not yet...";
         if (safeOpen) {
             secret = "Yes! You opened the safe.";
         }
-        return "Your escape, in numbers\n\n"
-                + "Difficulty:  " + difficulty + "\n"
-                + "Time:  " + formatTime(secondsPlayed) + "\n"
-                + "Moves:  " + moves + "\n"
-                + "Mistakes:  " + mistakes + "\n"
-                + "Hints used:  " + hintsUsed + "\n"
-                + "Secret found:  " + secret + "\n\n"
-                + "Your title:  " + getRating();
+        ArrayList<String> rows = new ArrayList<String>();
+        rows.add("Difficulty|" + difficulty);
+        rows.add("Time|" + formatTime(secondsPlayed));
+        rows.add("Moves|" + moves);
+        rows.add("Hints used|" + hintsUsed);
+        rows.add("Secret found|" + secret);
+        return rows;
     }
 
     // A title for the stats screen, from how cleanly you played. (Draft text.)
@@ -1059,7 +1096,7 @@ public class House {
     private void showFamilyPainting() {
         Room familiar = getRoom(5);
         familiar.removeObject("???");
-        familiar.addObject(new RoomObject("Family painting", "A painting of a woman, your dad, a child and a dog. There are birthday hats stickered onto the painting. In the corner, a date: May 10th, 1989.", true));
+        familiar.addObject(new RoomObject("Family painting", "A painting of a woman, your dad, a child and a dog. There are birthday hats stickered onto the painting. In the corner, a date: May 8th, 1993.", true));
     }
 
     // Makes an item from its name. Every item is made here, so a save file only needs to store names.
@@ -1081,9 +1118,6 @@ public class House {
 
     // The easter egg's items (draft text). Anything else is a photo piece.
     private Item makeSecretItem(String name) {
-        if (name.equals("Silver Key")) {
-            return new Item(name, "A tiny silver key, still sticky from the tape.");
-        }
         if (name.equals("Birthday card")) {
             return new Item(name, "A pink card with a glittery 4 on the front. Inside: \"Happy birthday, my sweet girl. I love you more than all the colors. Love, Mom\"");
         }
@@ -1155,6 +1189,7 @@ public class House {
         lines.add("FLAG|paintingInspected|" + paintingInspected);
         lines.add("FLAG|familyInked|" + familyInked);
         lines.add("FLAG|safeOpen|" + safeOpen);
+        lines.add("FLAG|tapePlaying|" + tapePlaying);
     }
 
     // Makes this brand-new House match the saved lines. Items lying in rooms are all listed in the
@@ -1190,9 +1225,9 @@ public class House {
             gameState = parts[1];
         } else if (kind.equals("DOOR")) {
             getRoom(Integer.parseInt(parts[1])).setDoorStatus(parts[2]);
-        } else if (kind.equals("ROOMITEM")) {
+        } else if (kind.equals("ROOMITEM") && !parts[2].equals(OLD_SILVER_KEY)) {
             getRoom(Integer.parseInt(parts[1])).addItem(makeItem(parts[2]));
-        } else if (kind.equals("INV")) {
+        } else if (kind.equals("INV") && !parts[1].equals(OLD_SILVER_KEY)) {
             inventory.add(makeItem(parts[1]));
         } else if (kind.equals("GUESS")) {
             wordPuzzle.addSavedGuess(parts[1]);
@@ -1239,6 +1274,8 @@ public class House {
             familyInked = value;
         } else if (name.equals("safeOpen")) {
             safeOpen = value;
+        } else if (name.equals("tapePlaying")) {
+            tapePlaying = value;
         }
     }
 

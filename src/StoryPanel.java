@@ -1,4 +1,4 @@
-// One "click to continue" text screen, used for the intro, the ending and the stats, each with its own
+// One "click to continue" text screen, used for the intro and the ending, each with its own
 // hint line at the bottom. The text types itself out; a click finishes it, and the next click moves on.
 // GameWindow decides what that click does.
 import java.awt.BorderLayout;

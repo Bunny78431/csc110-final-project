@@ -106,9 +106,9 @@ public class HintBook {
         }
         if (step.equals(SAFE)) {
             return new String[] {
-                "A little silver key has to open something. Something heavy, in the first room.",
-                "The Library has a safe beside the bookshelf.",
-                "Hold the Silver Key, then click the Safe in the Library and choose Use." };
+                "Those glowing numbers look like a code. Something in the first room has a keypad.",
+                "The safe in the Library has a keypad. Try the numbers glowing on the painting.",
+                "Click the Safe in the Library, choose Enter code, and type 050889." };
         }
         return new String[] {
             "You've found everything this house has to give.",
